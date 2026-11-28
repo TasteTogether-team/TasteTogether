@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/models/post_models.dart';
+import 'package:tastetogether/utils/helpers.dart';
+import 'package:tastetogether/viewmodels/auth_controller.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/viewmodels/comments_view_model.dart';
 //import 'package:tastetogether/viewmodels/main_application_models/comments_viewmodel/comments_view_model.dart';
@@ -16,8 +18,15 @@ class Comments extends StatelessWidget {
   final Post post;
 
   late final CommentsViewModel controller = Get.put(
-    CommentsViewModel(initialCount: post.comments),
+    CommentsViewModel(
+      postId: post.id,
+      initialCount: post.comments,
+      postAuthorId: post.userId,
+    ),
+    tag: post.id, // har review ka apna controller
   );
+
+  final AuthController auth = Get.find<AuthController>();
 
   @override
   Widget build(BuildContext context) {
@@ -61,21 +70,55 @@ class Comments extends StatelessWidget {
 
           // comments list
           Expanded(
-            child: Obx(
-              () => ListView.builder(
-                controller: controller.scrollController,
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                itemCount: controller.comments.length,
-                itemBuilder: (_, i) {
-                  final c = controller.comments[i];
-                  return CommentTile(
-                    comment: c,
-                    onLike: () => controller.toggleLike(c.id),
-                    onReply: () => controller.startReply(c.username),
-                  );
-                },
-              ),
-            ),
+            child: Obx(() {
+              if (controller.comments.isEmpty) {
+                return controller.isLoading.value
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      )
+                    : RefreshIndicator(
+                        color: AppColors.primary,
+                        onRefresh: controller.loadComments,
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            SizedBox(height: 48.h),
+                            Center(
+                              child: Text(
+                                'No comments yet. Be the first!',
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+              }
+              return RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: controller.loadComments,
+                child: ListView.builder(
+                  controller: controller.scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                  itemCount: controller.comments.length,
+                  itemBuilder: (_, i) {
+                    final c = controller.comments[i];
+                    return CommentTile(
+                      comment: c,
+                      onLike: () => controller.toggleLike(c.id),
+                      onReply: () => controller.startReply(c),
+                      canDelete: controller.canDelete,
+                      onDelete: controller.deleteComment,
+                    );
+                  },
+                ),
+              );
+            }),
           ),
 
           // add comment bar
@@ -90,8 +133,20 @@ class Comments extends StatelessWidget {
               child: Row(
                 spacing: 10.w,
                 children: [
-                  // TODO: logged in user ke initials
-                  const UserAvatar(initials: 'LH', style: 1, fontSize: 13),
+                  Obx(() {
+                    final me = auth.currentUser.value;
+                    return UserAvatar(
+                      initials: me?.initials ?? '',
+                      style: 1,
+                      fontSize: 13,
+                      color: me?.avatarColor == null
+                          ? null
+                          : colorFromHex(
+                              me!.avatarColor,
+                              fallback: AppColors.primary,
+                            ),
+                    );
+                  }),
                   Expanded(
                     child: SizedBox(
                       height: 44.h,
@@ -142,10 +197,20 @@ class Comments extends StatelessWidget {
                       child: SizedBox(
                         width: 44.r,
                         height: 44.r,
-                        child: Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20.r,
-                          color: AppColors.surface,
+                        child: Obx(
+                          () => controller.isSending.value
+                              ? Padding(
+                                  padding: EdgeInsets.all(13.r),
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.surface,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20.r,
+                                  color: AppColors.surface,
+                                ),
                         ),
                       ),
                     ),

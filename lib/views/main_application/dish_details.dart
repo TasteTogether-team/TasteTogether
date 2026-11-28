@@ -180,6 +180,8 @@ class DishDetails extends StatelessWidget {
           () => CreateReview(
             restaurantName: dish.restaurantName,
             dishName: dish.name,
+            restaurantId: dish.restaurantId,
+            dishId: dish.id,
           ),
         ),
       ),

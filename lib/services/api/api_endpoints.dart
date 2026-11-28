@@ -28,4 +28,20 @@ class ApiEndpoints {
 
   // Saved
   static const String saved = '/api/saved'; // ?type=all&page=&limit=
+
+  // Review endpoints
+  static const String reviews = '/api/reviews'; // POST create, GET list
+  static String review(String id) => '/api/reviews/$id'; // DELETE
+  static String reviewLike(String id) => '/api/reviews/$id/like'; // POST like, DELETE unlike
+  static String reviewComments(String id) => '/api/reviews/$id/comments'; // GET list, POST add / reply
+
+  // Comment endpoints
+  static String commentLike(String id) => '/api/comments/$id/like'; // POST like, DELETE unlike
+  static String comment(String id) => '/api/comments/$id'; // DELETE
+
+  // Notification endpoints
+  static const String notifications = '/api/notifications';
+  static String notificationRead(String id) => '/api/notifications/$id/read'; // POST
+  static const String notificationsReadAll = '/api/notifications/read-all'; // POST
+  static const String notificationPrefs = '/api/notifications/prefs'; // GET, PATCH
 }

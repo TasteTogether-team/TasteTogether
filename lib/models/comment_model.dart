@@ -1,4 +1,7 @@
 // ignore_for_file: deprecated_member_use
+import 'package:tastetogether/utils/helpers.dart';
+import 'package:tastetogether/widgets/common/user_avatar.dart';
+
 class Comment {
   final String id;
   final String username;
@@ -16,6 +19,11 @@ class Comment {
 
   final List<Comment> replies;
 
+  // API se aane wali extra cheezein
+  final String userId; // comment likhne wale ka id (delete ka haq check karne ke liye)
+  final String? parentId; // reply ho to parent comment ka id
+  final String? avatarColor; // "#C96E5E"
+
   const Comment({
     required this.id,
     required this.username,
@@ -27,9 +35,17 @@ class Comment {
     this.isAuthor = false,
     this.avatarStyle = 0,
     this.replies = const [],
+    this.userId = '',
+    this.parentId,
+    this.avatarColor,
   });
 
-  Comment copyWith({int? likes, bool? isLiked, List<Comment>? replies}) {
+  Comment copyWith({
+    int? likes,
+    bool? isLiked,
+    bool? isAuthor,
+    List<Comment>? replies,
+  }) {
     return Comment(
       id: id,
       username: username,
@@ -38,77 +54,50 @@ class Comment {
       timeAgo: timeAgo,
       likes: likes ?? this.likes,
       isLiked: isLiked ?? this.isLiked,
-      isAuthor: isAuthor,
+      isAuthor: isAuthor ?? this.isAuthor,
       avatarStyle: avatarStyle,
       replies: replies ?? this.replies,
+      userId: userId,
+      parentId: parentId,
+      avatarColor: avatarColor,
     );
   }
 
-  ////  later on API use here ////
-  // factory Comment.fromJson(Map<String, dynamic> json) {
-  //   return Comment(
-  //     id: json['id'],
-  //     username: json['username'],
-  //     initials: json['initials'],
-  //     text: json['text'],
-  //     timeAgo: json['time_ago'],
-  //     likes: json['likes'] ?? 0,
-  //     isLiked: json['is_liked'] ?? false,
-  //     isAuthor: json['is_author'] ?? false,
-  //     replies: (json['replies'] as List? ?? [])
-  //         .map((e) => Comment.fromJson(e))
-  //         .toList(),
-  //   );
-  // }
+  /// Comments API ka ek comment:
+  /// { id, text, parentId, likeCount, isLiked, createdAt,
+  ///   author{id, fullName, username, avatarColor}, replies: [...] }
+  /// [authorId] = review likhne wale ka id, usi ko "Author" badge milta hai.
+  factory Comment.fromJson(Map<String, dynamic> json, {String authorId = ''}) {
+    final author = (json['author'] as Map?)?.cast<String, dynamic>() ??
+        (json['user'] as Map?)?.cast<String, dynamic>() ??
+        {};
+    final fullName = (author['fullName'] ?? '').toString();
+    final username = (author['username'] ?? json['username'] ?? '').toString();
+    final userId =
+        (json['userId'] ?? author['id'] ?? author['_id'] ?? '').toString();
+    final parent = json['parentId'] ?? json['parentCommentId'];
+
+    final rawReplies = json['replies'] as List? ?? const [];
+
+    return Comment(
+      id: (json['id'] ?? json['_id']).toString(),
+      username: username,
+      initials: UserAvatar.initialsOf(fullName.isNotEmpty ? fullName : username),
+      text: (json['text'] ?? json['content'] ?? '').toString(),
+      timeAgo: formatTimeAgo(json['createdAt']?.toString()),
+      likes: toIntSafe(json['likeCount'] ?? json['likes']),
+      isLiked: json['isLiked'] is bool ? json['isLiked'] as bool : false,
+      isAuthor: authorId.isNotEmpty && userId == authorId,
+      userId: userId,
+      parentId: parent == null || '$parent'.isEmpty ? null : '$parent',
+      avatarColor: author['avatarColor'] as String?,
+      replies: [
+        for (final r in rawReplies)
+          if (r is Map)
+            Comment.fromJson(r.cast<String, dynamic>(), authorId: authorId),
+      ],
+    );
+  }
 }
 
-/// Dummy data later remove and we use api ////
-const List<Comment> dummyComments = [
-  Comment(
-    id: 'c1',
-    username: 'danny_dines',
-    initials: 'DO',
-    text: 'Need to try this place this weekend!',
-    timeAgo: '18m',
-    likes: 6,
-    avatarStyle: 2,
-  ),
-  Comment(
-    id: 'c2',
-    username: 'sofia.bites',
-    initials: 'SM',
-    text: "Is the lamb spicy? Asking for a friend who can't handle heat.",
-    timeAgo: '1h',
-    likes: 3,
-    isLiked: true,
-    replies: [
-      Comment(
-        id: 'c2r1',
-        username: 'amina.eats',
-        initials: 'AR',
-        text: 'Mild! The chilli comes in the side sauce, so you control it.',
-        timeAgo: '50m',
-        isAuthor: true,
-        avatarStyle: 1,
-      ),
-    ],
-  ),
-  Comment(
-    id: 'c3',
-    username: 'lucas.m',
-    initials: 'LM',
-    text: 'That whipped feta looks unreal.',
-    timeAgo: '3h',
-    likes: 2,
-    avatarStyle: 1,
-  ),
-  Comment(
-    id: 'c4',
-    username: 'hira.cooks',
-    initials: 'HK',
-    text: 'Booked for Saturday because of this review.',
-    timeAgo: '5h',
-    likes: 9,
-    avatarStyle: 2,
-  ),
-];
+int toIntSafe(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;

@@ -115,6 +115,7 @@ class HomeFeed extends StatelessWidget {
                     posts: tabbarcontroller.followingPosts,
                     onLike: tabbarcontroller.toggleLike,
                     onSave: tabbarcontroller.toggleSave,
+                    onDelete: tabbarcontroller.deleteReview,
                     onRefresh: tabbarcontroller.refreshFeeds,
                     isLoading: tabbarcontroller.isLoading,
                     emptyState: EmptyState(
@@ -145,6 +146,7 @@ class HomeFeed extends StatelessWidget {
                           posts: tabbarcontroller.communityPosts,
                           onLike: tabbarcontroller.toggleLike,
                           onSave: tabbarcontroller.toggleSave,
+                          onDelete: tabbarcontroller.deleteReview,
                           onRefresh: tabbarcontroller.refreshFeeds,
                           isLoading: tabbarcontroller.isLoading,
                           emptyState: EmptyState(

@@ -217,8 +217,12 @@ class ResturantDetails extends StatelessWidget {
       bottomNavigationBar: BottomActionBar(
         label: 'Write a Review',
         icon: Icons.edit_outlined,
-        onPressed: () =>
-            Get.to(() => CreateReview(restaurantName: controller.restaurant.value.name)),
+        onPressed: () => Get.to(
+          () => CreateReview(
+            restaurantName: controller.restaurant.value.name,
+            restaurantId: controller.restaurant.value.id,
+          ),
+        ),
       ),
     );
   }

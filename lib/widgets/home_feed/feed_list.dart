@@ -9,6 +9,7 @@ import 'package:tastetogether/models/post_models.dart';
 import 'package:tastetogether/models/profile_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/helpers.dart';
+import 'package:tastetogether/viewmodels/auth_controller.dart';
 import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/widgets/home_feed/post_card.dart';
 
@@ -21,6 +22,7 @@ class FeedList extends StatelessWidget {
     required this.onRefresh,
     required this.emptyState,
     this.isLoading,
+    this.onDelete,
   });
 
   final RxList<Post> posts;
@@ -33,6 +35,30 @@ class FeedList extends StatelessWidget {
 
   /// true aur list khali ho to emptyState ki jagah spinner dikhta hai
   final RxBool? isLoading;
+
+  /// Apne review par "Delete post" ka option (post id). null = option nahi.
+  final ValueChanged<String>? onDelete;
+
+  bool isMine(Post p) {
+    if (!Get.isRegistered<AuthController>()) return false;
+    final me = Get.find<AuthController>().currentUser.value?.id;
+    return me != null && me.isNotEmpty && me == p.userId;
+  }
+
+  void confirmDelete(Post p) {
+    Get.defaultDialog(
+      title: 'Delete review?',
+      middleText: 'Ye review aur uske comments hamesha ke liye hat jayenge.',
+      textConfirm: 'Delete',
+      textCancel: 'Cancel',
+      confirmTextColor: Colors.white,
+      buttonColor: AppColors.primary,
+      onConfirm: () {
+        Get.back();
+        onDelete!(p.id);
+      },
+    );
+  }
 
   void openProfile(Post p) {
     // TODO: p.username se us user ka profile API se laana
@@ -64,6 +90,13 @@ class FeedList extends StatelessWidget {
           Get.snackbar('Link copied', 'Post ka link copy ho gaya.');
         },
       ),
+      if (onDelete != null && isMine(p))
+        SheetAction(
+          icon: Icons.delete_outline_rounded,
+          label: 'Delete post',
+          destructive: true,
+          onTap: () => confirmDelete(p),
+        ),
       SheetAction(
         icon: Icons.flag_outlined,
         label: 'Report post',

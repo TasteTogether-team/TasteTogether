@@ -6,6 +6,8 @@ import 'package:tastetogether/widgets/common/user_avatar.dart';
 class NewReview {
   final String restaurantName;
   final String dishName;
+  final String restaurantId; // khali = sirf naam maloom hai
+  final String dishId; // khali = sirf naam maloom hai
   final int rating;
   final String review;
   final int photoCount;
@@ -13,18 +15,25 @@ class NewReview {
   const NewReview({
     required this.restaurantName,
     required this.dishName,
+    this.restaurantId = '',
+    this.dishId = '',
     required this.rating,
     required this.review,
     this.photoCount = 0,
   });
 
-  ////  later on API use here ////
-  // TODO: restaurantName ki jagah restaurantId bheji jayegi, photos multipart me
+  /// POST /api/reviews ki body.
+  /// Id maloom ho to id bhejte hain, warna naam (user ne khud likha ho).
+  /// TODO: photos ka upload endpoint Postman mein nahi hai, is liye abhi
+  /// photoUrl nahi bheji jati.
   Map<String, dynamic> toJson() => {
-    'restaurant_name': restaurantName,
-    'dish_name': dishName,
+    if (restaurantId.isNotEmpty)
+      'restaurantId': restaurantId
+    else
+      'restaurantName': restaurantName,
+    if (dishId.isNotEmpty) 'dishId': dishId else 'dishName': dishName,
     'rating': rating,
-    'review': review,
+    'text': review,
   };
 }
 

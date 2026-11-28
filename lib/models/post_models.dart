@@ -77,7 +77,8 @@ class Post {
     );
   }
 
-  Post copyWith({bool? isLiked, bool? isSaved, int? likes}) => Post(
+  Post copyWith({bool? isLiked, bool? isSaved, int? likes, int? comments}) =>
+      Post(
     id: id,
     username: username,
     initials: initials,
@@ -87,7 +88,7 @@ class Post {
     rating: rating,
     review: review,
     likes: likes ?? this.likes,
-    comments: comments,
+    comments: comments ?? this.comments,
     imageUrl: imageUrl,
     isLiked: isLiked ?? this.isLiked,
     isSaved: isSaved ?? this.isSaved,

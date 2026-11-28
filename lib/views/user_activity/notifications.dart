@@ -14,14 +14,29 @@ import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/notifications/notification_tile.dart';
 
 /// Screen 08 · Notifications (Home ke bell se khulti hai)
-class Notifications extends StatelessWidget {
-  Notifications({super.key});
+class Notifications extends StatefulWidget {
+  const Notifications({super.key});
 
+  @override
+  State<Notifications> createState() => _NotificationsState();
+}
+
+class _NotificationsState extends State<Notifications> {
   // Home pehle hi isay bana deta hai (bell ka dot), warna yahan bana lo
   final NotificationsViewModel controller =
       Get.isRegistered<NotificationsViewModel>()
       ? Get.find<NotificationsViewModel>()
       : Get.put(NotificationsViewModel());
+
+  @override
+  void initState() {
+    super.initState();
+    // Home ka controller purana ho sakta hai: screen khulte hi taaza list
+    // (naya controller bana ho to wo khud load kar chuka hai)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!controller.isLoading.value) controller.fetch();
+    });
+  }
 
   static const thumbColors = [
     AppColors.photoPlaceholder2, // #DCC5B3
@@ -56,6 +71,11 @@ class Notifications extends StatelessWidget {
           final earlier = controller.earlier;
 
           if (unread.isEmpty && earlier.isEmpty) {
+            if (controller.isLoading.value) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppColors.primary),
+              );
+            }
             return SingleChildScrollView(
               child: EmptyState(
                 icon: Icons.notifications_none_rounded,
@@ -74,12 +94,19 @@ class Notifications extends StatelessWidget {
             notification: items[i],
             thumbnailColor: thumbColors[i % thumbColors.length],
             // TODO: like/comment par us review ki screen, follow par profile
-            onTap: () =>
-                Get.to(() => PublicProfile(profile: dummyPublicProfile)),
+            // (single review / profile API abhi Postman list mein nahi)
+            onTap: () {
+              controller.markRead(items[i].id);
+              Get.to(() => PublicProfile(profile: dummyPublicProfile));
+            },
           );
 
-          return ListView(
-            children: [
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: controller.fetch,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
               if (unread.isNotEmpty) ...[
                 const NotificationSectionLabel('New'),
                 for (var i = 0; i < unread.length; i++) tile(i, unread),
@@ -89,6 +116,7 @@ class Notifications extends StatelessWidget {
                 for (var i = 0; i < earlier.length; i++) tile(i, earlier),
               ],
             ],
+            ),
           );
         }),
       ),

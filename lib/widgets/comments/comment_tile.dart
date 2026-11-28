@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/models/comment_model.dart';
+import 'package:tastetogether/utils/helpers.dart';
+import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
@@ -12,11 +14,30 @@ class CommentTile extends StatelessWidget {
     required this.comment,
     required this.onLike,
     this.onReply,
+    this.canDelete,
+    this.onDelete,
   });
 
   final Comment comment;
   final VoidCallback onLike;
   final VoidCallback? onReply;
+
+  /// Apna comment ho to long press par "Delete comment" aata hai
+  final bool Function(Comment)? canDelete;
+  final void Function(Comment)? onDelete;
+
+  /// Comment (ya reply) par long press -> delete option (sirf apne comment par)
+  VoidCallback? deleteHandler(Comment c) {
+    if (onDelete == null || canDelete?.call(c) != true) return null;
+    return () => ActionSheet.show([
+      SheetAction(
+        icon: Icons.delete_outline_rounded,
+        label: 'Delete comment',
+        destructive: true,
+        onTap: () => onDelete!(c),
+      ),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +52,25 @@ class CommentTile extends StatelessWidget {
             size: 36,
             fontSize: 13,
             style: comment.avatarStyle,
+            color: comment.avatarColor == null
+                ? null
+                : colorFromHex(comment.avatarColor, fallback: AppColors.primary),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                NameLine(comment: comment),
-                Body(text: comment.text),
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onLongPress: deleteHandler(comment),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      NameLine(comment: comment),
+                      Body(text: comment.text),
+                    ],
+                  ),
+                ),
                 SizedBox(
                   height: 44.h,
                   child: Align(
@@ -56,7 +89,8 @@ class CommentTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (final reply in comment.replies) ReplyTile(reply: reply),
+                for (final reply in comment.replies)
+                  ReplyTile(reply: reply, onLongPress: deleteHandler(reply)),
               ],
             ),
           ),
@@ -167,13 +201,17 @@ class Body extends StatelessWidget {
 }
 
 class ReplyTile extends StatelessWidget {
-  const ReplyTile({super.key, required this.reply});
+  const ReplyTile({super.key, required this.reply, this.onLongPress});
 
   final Comment reply;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPress: onLongPress,
+      child: Padding(
       padding: EdgeInsets.only(top: 2.h, bottom: 4.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,6 +222,9 @@ class ReplyTile extends StatelessWidget {
             size: 28,
             fontSize: 11,
             style: reply.avatarStyle,
+            color: reply.avatarColor == null
+                ? null
+                : colorFromHex(reply.avatarColor, fallback: AppColors.primary),
           ),
           Expanded(
             child: Column(
@@ -195,6 +236,7 @@ class ReplyTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

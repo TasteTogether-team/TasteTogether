@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/models/notification_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/utils/helpers.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
 /// Notifications ki aik row: avatar + "**username** message" + time (+ unread dot) + thumbnail
@@ -38,6 +39,9 @@ class NotificationTile extends StatelessWidget {
               size: 44,
               fontSize: 15,
               style: n.avatarStyle,
+              color: n.avatarColor == null
+                  ? null
+                  : colorFromHex(n.avatarColor, fallback: AppColors.primary),
             ),
             Expanded(
               child: Column(

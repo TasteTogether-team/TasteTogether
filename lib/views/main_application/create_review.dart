@@ -11,14 +11,27 @@ import 'package:tastetogether/widgets/create_review/photo_tiles.dart';
 import 'package:tastetogether/widgets/create_review/star_rating_picker.dart';
 
 class CreateReview extends StatelessWidget {
-  CreateReview({super.key, this.restaurantName, this.dishName});
+  CreateReview({
+    super.key,
+    this.restaurantName,
+    this.dishName,
+    this.restaurantId = '',
+    this.dishId = '',
+  });
 
   /// Details screen se aaye to pehle se bhara hota hai, "+" button se aaye to null
   final String? restaurantName;
   final String? dishName;
+  final String restaurantId;
+  final String dishId;
 
   late final CreateReviewViewModel controller = Get.put(
-    CreateReviewViewModel(restaurantName: restaurantName, dishName: dishName),
+    CreateReviewViewModel(
+      restaurantName: restaurantName,
+      dishName: dishName,
+      restaurantId: restaurantId,
+      dishId: dishId,
+    ),
   );
 
   @override

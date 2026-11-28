@@ -3,12 +3,31 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tastetogether/models/review_model.dart';
+import 'package:tastetogether/services/api/api_exception.dart';
+import 'package:tastetogether/services/review_service.dart';
+import 'package:tastetogether/viewmodels/main_application_models_home_feed_viewmodel_tabbar_view_model.dart';
 import 'package:tastetogether/widgets/common/action_sheet.dart';
 
 class CreateReviewViewModel extends GetxController {
-  CreateReviewViewModel({String? restaurantName, String? dishName})
-    : restaurantController = TextEditingController(text: restaurantName),
-      dishController = TextEditingController(text: dishName);
+  CreateReviewViewModel({
+    String? restaurantName,
+    String? dishName,
+    this.restaurantId = '',
+    this.dishId = '',
+  }) : initialRestaurant = restaurantName?.trim() ?? '',
+       initialDish = dishName?.trim() ?? '',
+       restaurantController = TextEditingController(text: restaurantName),
+       dishController = TextEditingController(text: dishName);
+
+  /// Screen khulte waqt ke naam: user ne badal diye to id nahi bhejni.
+  final String initialRestaurant;
+  final String initialDish;
+
+  /// Details screen se aaye to id maloom hoti hai, "+" button se khali.
+  final String restaurantId;
+  final String dishId;
+
+  final _reviewService = ReviewService();
 
   static const int maxPhotos = 3;
   static const int maxReviewLength = 500;
@@ -95,24 +114,41 @@ class CreateReviewViewModel extends GetxController {
     if (!canSubmit || isSubmitting.value) return;
     isSubmitting.value = true;
 
-    // TODO: API par photos (photos[i].path) upload hongi
-    // ignore: unused_local_variable
+    // Agar user ne details screen wala naam badal diya to purani id na jaye
+    final restaurantUnchanged = restaurantText.value == initialRestaurant;
+    final dishUnchanged = dishText.value == initialDish;
     final review = NewReview(
       restaurantName: restaurantText.value,
       dishName: dishText.value,
+      restaurantId: restaurantUnchanged ? restaurantId : '',
+      dishId: dishUnchanged ? dishId : '',
       rating: rating.value,
       review: reviewText.value.trim(),
       photoCount: photos.length,
     );
 
-    // TODO: API
-    // await ApiServices.createReview(review.toJson());
-    // fake delay, API lagne par hata dena
-    await Future.delayed(const Duration(milliseconds: 600));
+    try {
+      // TODO: photos (photos[i].path) - upload endpoint milne par
+      await _reviewService.createReview(review);
 
-    isSubmitting.value = false;
-    Get.back();
-    Get.snackbar('Review published', 'Thanks for sharing your taste!');
+      // Naya review feed mein dikhe
+      if (Get.isRegistered<TabbarViewModel>()) {
+        Get.find<TabbarViewModel>().refreshFeeds();
+      }
+
+      Get.back();
+      Get.snackbar('Review published', 'Thanks for sharing your taste!');
+    } on ApiException catch (e) {
+      Get.snackbar('Oops', e.message, snackPosition: SnackPosition.BOTTOM);
+    } catch (_) {
+      Get.snackbar(
+        'Oops',
+        'Server ka jawab samajh nahi aaya. Dobara try karein.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isSubmitting.value = false;
+    }
   }
 
   @override
