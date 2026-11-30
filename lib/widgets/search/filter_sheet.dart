@@ -1,17 +1,12 @@
+// Used in 2 screens: Explore, Search Results.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/models/main_application/search_filters_model.dart';
-
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
 
-
-
-/// Filters bottom sheet. Explore ka filter button poora sheet kholta hai,
-/// Search ka "Best match" sirf Sort wala hissa (sortOnly: true).
-/// Apply dabane par naye SearchFilters wapas milte hain.
 class FilterSheet extends StatefulWidget {
   const FilterSheet({super.key, required this.initial, this.sortOnly = false});
 
@@ -39,8 +34,6 @@ class FilterSheet extends StatefulWidget {
 class FilterSheetState extends State<FilterSheet> {
   static const ratings = [0.0, 4.0, 4.5, 4.8];
   static const ratingLabels = ['Any', '4.0+', '4.5+', '4.8+'];
-  static const distances = [0.0, 1.0, 2.0, 5.0];
-  static const distanceLabels = ['Any', '1 km', '2 km', '5 km'];
 
   late SearchFilters draft = widget.initial;
 
@@ -129,17 +122,6 @@ class FilterSheetState extends State<FilterSheet> {
                   selectedIndex: ratings.indexOf(draft.minRating),
                   onSelected: (i) => setState(
                     () => draft = draft.copyWith(minRating: ratings[i]),
-                  ),
-                ),
-              ),
-              section(
-                'Distance',
-                ChipRow(
-                  padding: EdgeInsets.zero,
-                  labels: distanceLabels,
-                  selectedIndex: distances.indexOf(draft.maxDistanceKm),
-                  onSelected: (i) => setState(
-                    () => draft = draft.copyWith(maxDistanceKm: distances[i]),
                   ),
                 ),
               ),

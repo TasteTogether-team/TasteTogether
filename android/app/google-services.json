@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "594409199143",
+    "project_id": "e-commerce-1bd25",
+    "storage_bucket": "e-commerce-1bd25.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594409199143:android:e430cac0a47edcebeea002",
+        "android_client_info": {
+          "package_name": "com.example.flutter_weather_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXqsf-a4i54VGaho1J291PRBfdFJEt2-8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594409199143:android:d5cd22af2fe17efceea002",
+        "android_client_info": {
+          "package_name": "com.example.tastetogether"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXqsf-a4i54VGaho1J291PRBfdFJEt2-8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

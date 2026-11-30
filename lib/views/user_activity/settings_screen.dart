@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/user_activity/setting_controller.dart';
+import 'package:tastetogether/viewmodels/user_activity/setting_ui_viewmodel.dart';
 import 'package:tastetogether/views/user_activity/notification_preferences.dart';
 import 'package:tastetogether/views/user_activity/edit_profile_screen.dart';
 import 'package:tastetogether/views/user_activity/help_support_screen.dart';
@@ -13,8 +13,6 @@ import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
-
-
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -51,7 +49,7 @@ class SettingsScreen extends StatelessWidget {
               SettingsRow(
                 icon: Icons.shield_outlined,
                 title: 'Privacy settings',
-                // TODO: this screen is not part of this task. Add its route later.
+
                 onTap: null,
               ),
             ],
@@ -73,7 +71,7 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 title: 'About TasteTogether',
                 trailingText: SettingsController.appVersion,
-                // TODO: no "About" screen exists in this task.
+
                 onTap: null,
               ),
             ],
@@ -92,7 +90,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  /// Top card: avatar, name, email. Tap = open Edit Profile.
   Widget buildProfileCard() {
     return AppCard(
       child: InkWell(
@@ -173,10 +170,8 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// One row inside a settings card: icon box, title, optional grey text, chevron.
-/// Private (_) because only this file uses it.
 class SettingsRow extends StatelessWidget {
-  const SettingsRow({super.key, 
+  const SettingsRow({super.key,
     required this.icon,
     required this.title,
     required this.onTap,
@@ -186,7 +181,7 @@ class SettingsRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? trailingText;
-  final VoidCallback? onTap; // null = nothing happens yet
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

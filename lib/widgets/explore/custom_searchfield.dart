@@ -1,3 +1,4 @@
+// Used in 2 screens: Explore, Followers.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
@@ -38,7 +39,7 @@ final String hintText;
           child: prefixIcon,
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-        // filter button right se 4px
+
         suffixIcon: suffixIcon == null
             ? null
             : Padding(

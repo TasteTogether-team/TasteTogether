@@ -1,9 +1,9 @@
+// Used in the Notification Preferences screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-
 
 class PreferenceTile extends StatelessWidget {
   const PreferenceTile({
@@ -65,8 +65,6 @@ class PreferenceTile extends StatelessWidget {
   }
 }
 
-/// Design ka switch: 52x32 track (on = terracotta, off = #C9A892),
-/// 26 white knob, 3 gap. Tap poori row par hota hai (PreferenceTile).
 class PreferenceSwitch extends StatelessWidget {
   const PreferenceSwitch({super.key, required this.value});
 

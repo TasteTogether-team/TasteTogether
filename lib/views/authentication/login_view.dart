@@ -13,11 +13,8 @@ import 'package:tastetogether/widgets/common/app_logo.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
 import 'package:tastetogether/widgets/common/custom_text_field.dart';
 
-/// Screen 2 of 4 - "02 · Login".
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
-
-  // Creates the controller (or reuses it if it already exists)
 
   AuthController get controller => Get.put(AuthController(), permanent: true);
 
@@ -50,7 +47,6 @@ class LoginScreen extends StatelessWidget {
         ),
         SizedBox(height: 32.h),
 
-        // Form groups the fields so all validators run with one call.
         Form(
           key: controller.loginFormKey,
           child: Column(
@@ -62,7 +58,7 @@ class LoginScreen extends StatelessWidget {
                 controller: controller.loginEmailController,
                 validator: controller.validateEmail,
                 keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next, // Next key -> password
+                textInputAction: TextInputAction.next,
               ),
               SizedBox(height: 16.h),
               CustomTextField(
@@ -73,7 +69,7 @@ class LoginScreen extends StatelessWidget {
                 validator: controller.validateLoginPassword,
                 isPassword: true,
                 textInputAction: TextInputAction.done,
-                // Pressing "Done" on the keyboard also logs in.
+
                 onFieldSubmitted: (_) => controller.login(),
               ),
             ],
@@ -104,7 +100,6 @@ class LoginScreen extends StatelessWidget {
           ),
         ),
 
-        // Obx rebuilds only this button when isLoading changes.
         Obx(
           () => CustomButton(
             text: 'Log in',
@@ -117,7 +112,7 @@ class LoginScreen extends StatelessWidget {
         AuthFooterLink(
           question: 'New to TasteTogether?',
           linkText: 'Sign up',
-          // Replaces the login screen so the Back button does not return to Login.
+
           onTap: () => Get.off(() => SignupScreen()),
         ),
       ],

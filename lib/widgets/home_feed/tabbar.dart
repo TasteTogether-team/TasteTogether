@@ -1,3 +1,4 @@
+// Used in 2 screens: Home Feed, Followers.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,7 +15,6 @@ class AppTabBar extends StatelessWidget {
   final List<String> tabs;
   final TabController controller;
 
-  /// false ho to saare tabs barabar chaude (Followers / Following)
   final bool isScrollable;
 
   @override

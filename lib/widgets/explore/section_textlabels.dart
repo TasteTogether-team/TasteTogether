@@ -1,3 +1,4 @@
+// Not used in any screen at the moment.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,7 +21,7 @@ class SectionTextlabels extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // left side labels//
+
           Flexible(
             child: Text(
               title,
@@ -34,7 +35,6 @@ class SectionTextlabels extends StatelessWidget {
             ),
           ),
 
-          // for see all labels and getx navigation///
           TextButton(
             onPressed: onSeeAllPressed,
             style: TextButton.styleFrom(
@@ -42,7 +42,7 @@ class SectionTextlabels extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            // primaryDeep: chhota text hai, primary par contrast kam tha
+
             child: Text(
               'See all',
               style: TextStyle(

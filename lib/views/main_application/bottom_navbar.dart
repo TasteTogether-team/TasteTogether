@@ -4,14 +4,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/app_assets.dart';
-import 'package:tastetogether/viewmodels/main_application/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
-//import 'package:tastetogether/viewmodels/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_tabbar_viewmodel.dart';
 import 'package:tastetogether/views/main_application/create_review.dart';
 import 'package:tastetogether/views/main_application/explore.dart';
 import 'package:tastetogether/views/main_application/home_feed.dart';
 import 'package:tastetogether/views/user_activity/profile.dart';
 import 'package:tastetogether/views/user_activity/saved.dart';
-//import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/bottomnavbar_view_model.dart';
 
 class BottomNavbarScreen extends StatelessWidget {
   BottomNavbarScreen({super.key});
@@ -26,8 +25,6 @@ class BottomNavbarScreen extends StatelessWidget {
     Profile(),
   ];
 
-  /// Design: active icon = primary (#B65C45), active label = primaryDeep.
-  /// Is liye activeIcon alag rang mein; label ka rang selectedItemColor se.
   BottomNavigationBarItem navItem(String asset, String label) {
     return BottomNavigationBarItem(
       icon: ImageIcon(AssetImage(asset)),
@@ -51,9 +48,13 @@ class BottomNavbarScreen extends StatelessWidget {
         child: Obx(
           () => BottomNavigationBar(
             currentIndex: controller.currentIndex.value,
-            onTap: (index) {
+            onTap: (index) async {
               if (index == 2) {
-                Get.to(() => CreateReview());
+                final created = await Get.to(() => CreateReview());
+
+                if (created != null && Get.isRegistered<TabbarViewModel>()) {
+                  Get.find<TabbarViewModel>().refreshFeeds();
+                }
               } else {
                 controller.changeIndex(index);
               }

@@ -6,13 +6,12 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/user_activity/support_models.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/user_activity/support_controller.dart';
-//import 'package:tastetogether/viewmodels/support_controller.dart';
+import 'package:tastetogether/viewmodels/user_activity/support_ui_viewmodel.dart';
+
 import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
-
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key});
@@ -70,8 +69,6 @@ class HelpSupportScreen extends StatelessWidget {
     );
   }
 
-  /// The expandable question list. Obx rebuilds it when the search text or the
-  /// open question changes.
   Widget buildFaqList() {
     return Obx(() {
       final faqs = controller.filteredFaqs;
@@ -140,7 +137,7 @@ class HelpSupportScreen extends StatelessWidget {
             ),
           ),
         ),
-        // Only the open question shows its answer.
+
         if (isOpen)
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 14.h),
@@ -176,8 +173,7 @@ class HelpSupportScreen extends StatelessWidget {
             ).copyWith(fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 2.h),
-          // TODO(backend/support): this promise is copied from the design.
-          // Make sure it matches the real support response time.
+
           Text(
             'Our team replies within one working day.',
             style: GoogleFonts.dmSans(

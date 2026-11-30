@@ -1,3 +1,4 @@
+// Used in the Dish Details screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,8 +6,6 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import '../common/star_row.dart';
 
-
-/// Badi rating (4.7) + stars + 5 se 1 tak ke bars
 class RatingSummaryCard extends StatelessWidget {
   const RatingSummaryCard({
     super.key,
@@ -18,7 +17,6 @@ class RatingSummaryCard extends StatelessWidget {
   final double rating;
   final int ratingCount;
 
-  /// 5 star se 1 star tak (0 se 1)
   final List<double> share;
 
   @override

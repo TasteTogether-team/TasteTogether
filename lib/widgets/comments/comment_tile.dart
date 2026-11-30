@@ -1,37 +1,64 @@
+// Used in the Comments screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/user_activity/comment_model.dart';
+import 'package:tastetogether/models/main_application/commentsapimodel/comment_model.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/utils/helpers.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
-/// Aik comment (replies samet). Reply par sirf username + text dikhta hai.
+String commentInitials(CommentModel c) {
+  final name = c.author.fullName.trim().isNotEmpty
+      ? c.author.fullName
+      : c.author.username;
+  final initials = UserAvatar.initialsOf(name);
+  return initials.isEmpty ? '?' : initials;
+}
+
+Color? commentAvatarColor(CommentModel c) {
+  final hex = c.author.avatarColor;
+  if (hex == null || hex.isEmpty) return null;
+  return colorFromHex(hex, fallback: AppColors.primary);
+}
+
 class CommentTile extends StatelessWidget {
   const CommentTile({
     super.key,
     required this.comment,
     required this.onLike,
     this.onReply,
+    this.currentUserId,
+    this.onDelete,
   });
 
-  final Comment comment;
+  final CommentModel comment;
   final VoidCallback onLike;
   final VoidCallback? onReply;
 
+  final String? currentUserId;
+  final ValueChanged<CommentModel>? onDelete;
+
+  bool isOwnComment(CommentModel c) =>
+      onDelete != null && currentUserId != null && c.userId == currentUserId;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPress: isOwnComment(comment) ? () => onDelete!(comment) : null,
+      child: Padding(
       padding: EdgeInsets.symmetric(vertical: 12.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12.w,
         children: [
           UserAvatar(
-            initials: comment.initials,
+            initials: commentInitials(comment),
             size: 36,
             fontSize: 13,
-            style: comment.avatarStyle,
+            color: commentAvatarColor(comment),
+            imageUrl: comment.author.avatarUrl,
           ),
           Expanded(
             child: Column(
@@ -57,11 +84,15 @@ class CommentTile extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (final reply in comment.replies) ReplyTile(reply: reply),
+                for (final reply in comment.replies)
+                  ReplyTile(
+                    reply: reply,
+                    onLongPress: isOwnComment(reply) ? () => onDelete!(reply) : null,
+                  ),
               ],
             ),
           ),
-          // like button 44 x 44
+
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onLike,
@@ -79,7 +110,7 @@ class CommentTile extends StatelessWidget {
                         : AppColors.textPrimary,
                   ),
                   Text(
-                    '${comment.likes}',
+                    '${comment.likeCount}',
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: AppColors.textPrimary,
@@ -91,6 +122,7 @@ class CommentTile extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -98,7 +130,7 @@ class CommentTile extends StatelessWidget {
 class NameLine extends StatelessWidget {
   const NameLine({super.key, required this.comment});
 
-  final Comment comment;
+  final CommentModel comment;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +139,7 @@ class NameLine extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            comment.username,
+            comment.author.username,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -118,7 +150,7 @@ class NameLine extends StatelessWidget {
             ),
           ),
         ),
-        if (comment.isAuthor)
+        if (comment.isAuthorReply)
           Container(
             height: 18.h,
             padding: EdgeInsets.symmetric(horizontal: 6.w),
@@ -137,7 +169,7 @@ class NameLine extends StatelessWidget {
             ),
           ),
         Text(
-          '· ${comment.timeAgo}',
+          '· ${formatTimeAgo(comment.createdAt.toIso8601String())}',
           maxLines: 1,
           style: TextStyle(fontSize: 12.sp, color: AppColors.textMuted),
         ),
@@ -168,23 +200,28 @@ class Body extends StatelessWidget {
 }
 
 class ReplyTile extends StatelessWidget {
-  const ReplyTile({super.key, required this.reply});
+  const ReplyTile({super.key, required this.reply, this.onLongPress});
 
-  final Comment reply;
+  final CommentModel reply;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onLongPress: onLongPress,
+      child: Padding(
       padding: EdgeInsets.only(top: 2.h, bottom: 4.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10.w,
         children: [
           UserAvatar(
-            initials: reply.initials,
+            initials: commentInitials(reply),
             size: 28,
             fontSize: 11,
-            style: reply.avatarStyle,
+            color: commentAvatarColor(reply),
+            imageUrl: reply.author.avatarUrl,
           ),
           Expanded(
             child: Column(
@@ -196,6 +233,7 @@ class ReplyTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

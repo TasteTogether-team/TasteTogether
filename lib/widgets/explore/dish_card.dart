@@ -1,15 +1,15 @@
+// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/main_application/dish_model.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
 
-
 class DishCard extends StatelessWidget {
-  final Dish dish;
+  final ExploreDishModel dish;
   final Color placeholderColor;
   final VoidCallback? onTap;
 
@@ -28,13 +28,13 @@ class DishCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Photo (124 : 104, radius 14)
+
           AspectRatio(
             aspectRatio: 124 / 104,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14.r),
               child: PhotoPlaceholder(
-                imageUrl: dish.imageUrl,
+                imageUrl: dish.photoUrl,
                 placeholderColor: placeholderColor,
                 iconSize: 22,
                 spacing: 4,
@@ -43,7 +43,6 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
-          // Dish ka naam (photo ke baad 6)
           Padding(
             padding: EdgeInsets.only(top: 6.h),
             child: Text(
@@ -59,7 +58,6 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
-          // Restaurant ka naam
           Text(
             dish.restaurantName,
             maxLines: 1,
@@ -71,7 +69,6 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
-          // Rating (upar 2)
           Padding(
             padding: EdgeInsets.only(top: 2.h),
             child: Row(
@@ -79,7 +76,7 @@ class DishCard extends StatelessWidget {
               children: [
                 Icon(Icons.star_rounded, size: 12.r, color: AppColors.primary),
                 Text(
-                  dish.rating.toStringAsFixed(1),
+                  dish.avgRating.toStringAsFixed(1),
                   style: TextStyle(
                     fontSize: 12.sp,
                     height: 16 / 12,

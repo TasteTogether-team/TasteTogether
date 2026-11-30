@@ -1,9 +1,9 @@
+// Used in the Search Results screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
-/// Back arrow + orange border wala search box + clear (X) button
 class SearchInputBar extends StatelessWidget {
   const SearchInputBar({
     super.key,
@@ -11,12 +11,15 @@ class SearchInputBar extends StatelessWidget {
     required this.onBack,
     required this.onClear,
     required this.onSubmitted,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final VoidCallback onBack;
   final VoidCallback onClear;
   final ValueChanged<String> onSubmitted;
+
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +63,7 @@ class SearchInputBar extends StatelessWidget {
                         autofocus: controller.text.isEmpty,
                         textInputAction: TextInputAction.search,
                         onSubmitted: onSubmitted,
+                        onChanged: onChanged,
                         cursorColor: AppColors.primary,
                         style: TextStyle(
                           fontSize: 15.sp,

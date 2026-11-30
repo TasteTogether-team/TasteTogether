@@ -1,3 +1,4 @@
+// Used in the Create Review screen.
 // ignore_for_file: deprecated_member_use
 import 'dart:io';
 import 'dart:ui' show PathMetric;
@@ -6,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
-/// Select ki hui photo + remove button
 class SelectedPhotoTile extends StatelessWidget {
   const SelectedPhotoTile({
     super.key,
@@ -54,7 +54,6 @@ class SelectedPhotoTile extends StatelessWidget {
   }
 }
 
-/// Dashed border wala "Add photo" dabba
 class AddPhotoTile extends StatelessWidget {
   const AddPhotoTile({super.key, required this.onTap});
 

@@ -1,152 +1,71 @@
 // ignore_for_file: deprecated_member_use
+import 'package:tastetogether/models/main_application/dishesapimodels/dish_reviews_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_reviews_model.dart';
 
-/// Ek review. Home feed aur Restaurant ke reviews dono ka shape yehi hai.
-/// `restaurant` sirf Home feed mein aata hai, `dish` sirf tab jab review kisi
-/// dish ka ho. Dono na hon to null.
 class Review {
   const Review({
     required this.id,
-    required this.userId,
-    required this.restaurantId,
-    this.dishId,
+    required this.username,
+    required this.initials,
+    required this.date,
     required this.rating,
     required this.text,
-    this.photoUrl,
-    required this.likeCount,
-    required this.commentCount,
-    required this.isLiked,
-    this.createdAt,
-    required this.author,
-    this.restaurant,
-    this.dish,
-  });
-
-  final String id;
-  final String userId;
-  final String restaurantId;
-  final String? dishId;
-  final double rating;
-  final String text;
-  final String? photoUrl;
-  final int likeCount;
-  final int commentCount;
-  final bool isLiked;
-  final DateTime? createdAt;
-  final Author author;
-  final ReviewRestaurant? restaurant;
-  final ReviewDish? dish;
-
-  factory Review.fromJson(Map<String, dynamic> json) {
-    return Review(
-      id: json['id'].toString(),
-      userId: (json['userId'] ?? '').toString(),
-      restaurantId: (json['restaurantId'] ?? '').toString(),
-      dishId: json['dishId']?.toString(),
-      rating: ((json['rating'] ?? 0) as num).toDouble(),
-      text: (json['text'] ?? '') as String,
-      photoUrl: json['photoUrl'] as String?,
-      likeCount: ((json['likeCount'] ?? 0) as num).toInt(),
-      commentCount: ((json['commentCount'] ?? 0) as num).toInt(),
-      isLiked: (json['isLiked'] ?? false) as bool,
-      createdAt: DateTime.tryParse('${json['createdAt']}'),
-      author: Author.fromJson(json['author'] as Map<String, dynamic>),
-      restaurant: json['restaurant'] == null
-          ? null
-          : ReviewRestaurant.fromJson(
-              json['restaurant'] as Map<String, dynamic>,
-            ),
-      dish: json['dish'] == null
-          ? null
-          : ReviewDish.fromJson(json['dish'] as Map<String, dynamic>),
-    );
-  }
-}
-
-class Author {
-  const Author({
-    required this.id,
-    required this.fullName,
-    required this.username,
-    this.avatarUrl,
+    this.avatarStyle = 0,
     this.avatarColor,
-  });
-
-  final String id;
-  final String fullName;
-  final String username;
-  final String? avatarUrl;
-
-  /// hex jaise "#D97757"
-  final String? avatarColor;
-
-  factory Author.fromJson(Map<String, dynamic> json) {
-    return Author(
-      id: json['id'].toString(),
-      fullName: (json['fullName'] ?? '') as String,
-      username: (json['username'] ?? '') as String,
-      avatarUrl: json['avatarUrl'] as String?,
-      avatarColor: json['avatarColor'] as String?,
-    );
-  }
-}
-
-/// Review ke andar ka chhota restaurant (sirf id, name, photoUrl).
-class ReviewRestaurant {
-  const ReviewRestaurant({
-    required this.id,
-    required this.name,
+    this.photoLabel,
     this.photoUrl,
   });
 
   final String id;
-  final String name;
+  final String username;
+  final String initials;
+
+  final String date;
+  final int rating;
+  final String text;
+
+  final int avatarStyle;
+
+  final String? avatarColor;
+  final String? photoLabel;
   final String? photoUrl;
 
-  factory ReviewRestaurant.fromJson(Map<String, dynamic> json) {
-    return ReviewRestaurant(
-      id: json['id'].toString(),
-      name: (json['name'] ?? '') as String,
-      photoUrl: json['photoUrl'] as String?,
-    );
+  static const List<String> monthNames = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  static String formatDate(DateTime d) {
+    final local = d.toLocal();
+    return '${local.day} ${monthNames[local.month - 1]} ${local.year}';
   }
-}
 
-/// Review ke andar ki chhoti dish (sirf id, name).
-class ReviewDish {
-  const ReviewDish({required this.id, required this.name});
-
-  final String id;
-  final String name;
-
-  factory ReviewDish.fromJson(Map<String, dynamic> json) {
-    return ReviewDish(
-      id: json['id'].toString(),
-      name: (json['name'] ?? '') as String,
-    );
+  static String buildInitials(String fullName, String username) {
+    final source = fullName.trim().isNotEmpty ? fullName : username;
+    final parts = source.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
-}
 
-/// GET /api/restaurants/{id}/reviews?page=&limit=
-/// Response: { reviews: [...], page, limit }
-class ReviewListModel {
-  const ReviewListModel({
-    required this.reviews,
-    required this.page,
-    required this.limit,
-  });
+  factory Review.fromDishReview(DishReviewModel r) => Review(
+    id: r.id,
+    username: r.author.username,
+    initials: buildInitials(r.author.fullName, r.author.username),
+    date: formatDate(r.createdAt),
+    rating: r.rating,
+    text: r.text,
+    avatarColor: r.author.avatarColor.isEmpty ? null : r.author.avatarColor,
+    photoUrl: r.photoUrl,
+  );
 
-  final List<Review> reviews;
-  final int page;
-  final int limit;
-
-  factory ReviewListModel.fromJson(Map<String, dynamic> json) {
-    final list = json['reviews'] as List? ?? const [];
-    return ReviewListModel(
-      reviews: list
-          .map((e) => Review.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      page: (json['page'] as num?)?.toInt() ?? 1,
-      limit: (json['limit'] as num?)?.toInt() ?? 20,
-    );
-  }
+  factory Review.fromRestaurantReview(RestaurantReviewModel r) => Review(
+    id: r.id,
+    username: r.author.username,
+    initials: buildInitials(r.author.fullName, r.author.username),
+    date: formatDate(r.createdAt),
+    rating: r.rating,
+    text: r.text,
+    avatarColor: r.author.avatarColor.isEmpty ? null : r.author.avatarColor,
+    photoUrl: r.photoUrl,
+  );
 }

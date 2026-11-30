@@ -1,3 +1,4 @@
+// Used in 3 screens: Dish Details, Restaurant Details, All Reviews.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,9 +10,6 @@ import 'package:tastetogether/widgets/common/star_row.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
 
-
-
-/// Customer review card (Restaurant Details aur Dish Details dono me)
 class ReviewCard extends StatelessWidget {
   const ReviewCard({super.key, required this.review});
 

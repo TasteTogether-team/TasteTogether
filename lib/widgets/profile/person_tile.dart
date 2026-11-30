@@ -1,26 +1,30 @@
+// Used in the Followers screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/models/user_activity/person_model.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/utils/helpers.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
 import 'follow_button.dart';
 
-/// Followers / Following list ki row: avatar + naam/username + Follow button
 class PersonTile extends StatelessWidget {
   const PersonTile({
     super.key,
     required this.person,
     required this.onTap,
     required this.onToggleFollow,
+    required this.isFollowing,
   });
 
   final Person person;
   final VoidCallback onTap;
   final VoidCallback onToggleFollow;
+
+  final bool isFollowing;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,13 @@ class PersonTile extends StatelessWidget {
                     initials: person.initials,
                     size: 48,
                     fontSize: 16,
-                    style: person.avatarStyle,
+                    imageUrl: person.avatarUrl,
+                    color: (person.avatarColor ?? '').isEmpty
+                        ? null
+                        : colorFromHex(
+                            person.avatarColor,
+                            fallback: AppColors.primary,
+                          ),
                   ),
                   Expanded(
                     child: Column(
@@ -73,7 +83,7 @@ class PersonTile extends StatelessWidget {
           ),
           FollowButton(
             compact: true,
-            isFollowing: person.isFollowing,
+            isFollowing: isFollowing,
             onPressed: onToggleFollow,
           ),
         ],

@@ -1,7 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:tastetogether/viewmodels/main_application/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
-import 'package:tastetogether/viewmodels/user_activity/saved_view_model.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
+import 'package:tastetogether/viewmodels/user_activity/saved_viewmodel.dart';
 import 'package:tastetogether/views/main_application/resturant_details.dart';
 import 'package:tastetogether/views/main_application/dish_details.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,17 +12,16 @@ import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
 
-/// Screen 11 · Saved Places (bottom navbar ka 4th tab)
 class Saved extends StatelessWidget {
   Saved({super.key});
 
   final SavedViewModel controller = Get.put(SavedViewModel());
 
   static const colors = [
-    AppColors.photoPlaceholder2, // #DCC5B3
-    AppColors.photoPlaceholder3, // #C9A892
-    AppColors.fieldBorder, // #D2B7A3
-    AppColors.photoPlaceholder1, // #E2CDBD
+    AppColors.photoPlaceholder2,
+    AppColors.photoPlaceholder3,
+    AppColors.fieldBorder,
+    AppColors.photoPlaceholder1,
   ];
 
   @override
@@ -72,10 +71,28 @@ class Saved extends StatelessWidget {
           ),
           Expanded(
             child: Obx(() {
-              final list = controller.visible;
+              final list = controller.visible
+                  .where((item) => item.restaurant != null || item.dish != null)
+                  .toList();
               if (list.isEmpty && controller.isLoading.value) {
                 return const Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
+                );
+              }
+              if (list.isEmpty && controller.errorMessage.value.isNotEmpty) {
+                return RefreshIndicator(
+                  color: AppColors.primary,
+                  onRefresh: controller.fetchSaved,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: EmptyState(
+                      icon: Icons.cloud_off_rounded,
+                      title: 'Could not load saved places',
+                      message: controller.errorMessage.value,
+                      actionLabel: 'Try again',
+                      onAction: controller.fetchSaved,
+                    ),
+                  ),
                 );
               }
               if (list.isEmpty) {
@@ -89,7 +106,7 @@ class Saved extends StatelessWidget {
                     title: 'Nothing saved yet',
                     message: 'Tap the bookmark on any restaurant or dish and it will show up here.',
                     actionLabel: 'Explore restaurants',
-                    // Explore bottom navbar ka 2nd tab hai
+
                     onAction: () =>
                         Get.find<BottomNavbarViewModel>().changeIndex(1),
                   ),
@@ -99,26 +116,53 @@ class Saved extends StatelessWidget {
               return RefreshIndicator(
                 color: AppColors.primary,
                 onRefresh: controller.fetchSaved,
-                child: ListView.builder(
+
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
+                      controller.loadMoreSaved();
+                    }
+                    return false;
+                  },
+                  child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                // har card ke neeche 12 (Padding), isliye last par 16 - 12 = 4
+
                 padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
-                itemCount: list.length,
+                itemCount: list.length + (controller.isLoadingMore.value ? 1 : 0),
                 itemBuilder: (_, i) {
+                  if (i == list.length) {
+                    return Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12.h),
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    );
+                  }
                   final place = list[i];
+                  final dish = place.dish;
+                  final restaurant = place.restaurant;
+                  final isDish = place.type == 'dish' && dish != null;
                   return Padding(
                     padding: EdgeInsets.only(bottom: 12.h),
                     child: ResultTile(
-                      name: place.name,
-                      subtitle: place.subtitle,
-                      rating: place.rating,
-                      countLabel: place.countLabel,
+                      name: isDish ? dish.name : restaurant!.name,
+                      subtitle: isDish
+                          ? 'Dish · ${dish.restaurantName}'
+                          : (restaurant!.neighborhood.isEmpty
+                              ? 'Restaurant'
+                              : 'Restaurant · ${restaurant.neighborhood}'),
+                      rating: isDish ? dish.avgRating : restaurant!.avgRating,
+                      countLabel:
+                          '(${isDish ? dish.reviewCount : restaurant!.reviewCount})',
+                      imageUrl: isDish ? dish.photoUrl : restaurant!.photoUrl,
                       placeholderColor: colors[i % colors.length],
-                      onTap: () => place.isDish
-                          ? Get.to(() => DishDetails(dish: place.dish!))
+                      onTap: () => isDish
+                          ? Get.to(() => DishDetails(dishId: dish.id))
                           : Get.to(
                               () => ResturantDetails(
-                                restaurant: place.restaurant!,
+                                restaurantId: restaurant!.id,
                               ),
                             ),
                       trailing: IconButton(
@@ -133,6 +177,7 @@ class Saved extends StatelessWidget {
                     ),
                   );
                 },
+                  ),
                 ),
               );
             }),

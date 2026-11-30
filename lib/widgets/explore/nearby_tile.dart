@@ -1,22 +1,21 @@
+// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-//import 'package:tastetogether/models/resturant_model.dart';
+
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/models/main_application/resturant_model.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
+
 class NearbyTile extends StatelessWidget {
-  final Restaurant restaurant;
+  final ExploreRestaurantModel restaurant;
   final VoidCallback? onTap;
 
   const NearbyTile({super.key, required this.restaurant, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final distance = restaurant.distanceKm;
-    final imageUrl = restaurant.imageUrl;
-    final subtitle = distance == null
-        ? restaurant.cuisine
-        : '${restaurant.cuisine} · ${distance.toStringAsFixed(1)} km';
+    final imageUrl = restaurant.photoUrl;
+    final subtitle = restaurant.cuisine;
 
     return Material(
       color: AppColors.surface,
@@ -32,7 +31,7 @@ class NearbyTile extends StatelessWidget {
           child: Row(
             spacing: 12.w,
             children: [
-              // Photo 72 x 72, radius 12
+
               ConstrainedBox(
                 constraints: BoxConstraints.tightFor(width: 72.r, height: 72.r),
                 child: ClipRRect(
@@ -47,7 +46,6 @@ class NearbyTile extends StatelessWidget {
                 ),
               ),
 
-              // Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +92,7 @@ class NearbyTile extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         Text(
-                          restaurant.rating.toStringAsFixed(1),
+                          restaurant.avgRating.toStringAsFixed(1),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,

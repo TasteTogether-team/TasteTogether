@@ -1,3 +1,4 @@
+// Used in 2 screens: Dish Details, Restaurant Details.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -5,9 +6,6 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
 
-
-/// Details screens ka common layout: upar 280 ki photo, uske upar back/save
-/// buttons, aur neeche rounded sheet (24 radius) jo photo par 24 chadhti hai.
 class HeroSheet extends StatelessWidget {
   const HeroSheet({
     super.key,
@@ -21,7 +19,7 @@ class HeroSheet extends StatelessWidget {
   });
 
   final String photoLabel;
-  final String photoPrefix; // 'Cover photo' / 'Dish photo'
+  final String photoPrefix;
   final String? imageUrl;
   final bool isSaved;
   final VoidCallback onBack;
@@ -34,7 +32,7 @@ class HeroSheet extends StatelessWidget {
 
     return Stack(
       children: [
-        // photo
+
         Positioned(
           top: 0,
           left: 0,
@@ -44,14 +42,13 @@ class HeroSheet extends StatelessWidget {
             label: photoLabel,
             labelPrefix: photoPrefix,
             imageUrl: imageUrl,
-            placeholderColor: AppColors.fieldBorder, // #D2B7A3
+            placeholderColor: AppColors.fieldBorder,
             iconSize: 32,
             spacing: 6,
             fontSize: 12,
           ),
         ),
 
-        // sheet
         Padding(
           padding: EdgeInsets.only(top: 256.h),
           child: Container(
@@ -65,7 +62,6 @@ class HeroSheet extends StatelessWidget {
           ),
         ),
 
-        // back + save
         Positioned(
           top: topInset + 8.h,
           left: 16.w,
