@@ -4,7 +4,6 @@ import 'package:tastetogether/services/api/api_endpoints.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 
 class AuthService {
-  // Convert API response into Map
   Map<String, dynamic> asMap(dynamic response) {
     if (response is Map<String, dynamic>) {
       return response;
@@ -13,7 +12,6 @@ class AuthService {
     throw ApiException('Invalid server response.');
   }
 
-  // Login
   Future<AuthResponse> login({
     required String email,
     required String password,
@@ -27,7 +25,6 @@ class AuthService {
     return AuthResponse.fromJson(asMap(response));
   }
 
-  // Signup
   Future<AuthResponse> signup({
     required String fullName,
     required String username,
@@ -48,12 +45,10 @@ class AuthService {
     return AuthResponse.fromJson(asMap(response));
   }
 
-  // Logout
   Future<void> logout() async {
     await ApiClient.post(ApiEndpoints.logout);
   }
 
-  // Forgot Password
   Future<String?> forgotPassword({required String email}) async {
     final response = await ApiClient.post(
       ApiEndpoints.forgotPassword,
@@ -66,7 +61,6 @@ class AuthService {
     return data['resetToken'] as String?;
   }
 
-  // Reset Password
   Future<void> resetPassword({
     required String token,
     required String newPassword,

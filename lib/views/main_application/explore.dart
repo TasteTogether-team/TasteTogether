@@ -1,9 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:tastetogether/models/main_application/dish_model.dart';
-
 import 'package:tastetogether/models/main_application/search_filters_model.dart';
 import 'package:tastetogether/viewmodels/main_application/explore_viewmodel.dart';
+import 'package:tastetogether/views/main_application/dish_details.dart';
 import 'package:tastetogether/views/main_application/resturant_details.dart';
 import 'package:tastetogether/views/main_application/search_results.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,8 +23,6 @@ class Explore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // card ki width screen ke fraction se (232/393, 124/393).
-    // Height ab kahin fixed nahi: card apne content ke hisaab se khud barhta hai
     final cardWidth = MediaQuery.sizeOf(context).width * 0.59;
     final tileWidth = MediaQuery.sizeOf(context).width * 0.315;
 
@@ -41,10 +38,11 @@ class Explore extends StatelessWidget {
           child: Column(
             spacing: 8.h,
             children: [
-              // Search bar
+
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SearchTextField(
+                  controller: controller.searchController,
                   hintText: 'Search restaurants or dishes',
                   onSubmitted: (value) {
                     if (value.trim().isEmpty) return;
@@ -56,13 +54,18 @@ class Explore extends StatelessWidget {
                     color: AppColors.textMuted,
                   ),
                   suffixIcon: GestureDetector(
-                    // Filters sheet -> Apply par filtered Search Results khulte hain
+
                     onTap: () async {
                       final filters = await FilterSheet.show(
                         const SearchFilters(),
                       );
                       if (filters != null) {
-                        Get.to(() => SearchResults(filters: filters));
+                        Get.to(
+                          () => SearchResults(
+                            query: controller.searchController.text.trim(),
+                            filters: filters,
+                          ),
+                        );
                       }
                     },
                     child: Image.asset(
@@ -74,7 +77,6 @@ class Explore extends StatelessWidget {
                 ),
               ),
 
-              // Pehli baar data aane tak
               Obx(
                 () => controller.isLoading.value && controller.restaurants.isEmpty
                     ? Padding(
@@ -86,7 +88,34 @@ class Explore extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
 
-              // Category chips
+              Obx(() {
+                final error = controller.errorMessage.value;
+                if (error.isEmpty ||
+                    controller.isLoading.value ||
+                    controller.restaurants.isNotEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Column(
+                    children: [
+                      Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: controller.fetchExplore,
+                        child: const Text('Try again'),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+
               Obx(
                 () => ChipRow(
                   labels: controller.categories.toList(),
@@ -95,7 +124,6 @@ class Explore extends StatelessWidget {
                 ),
               ),
 
-              // Popular restaurants
               Column(
                 spacing: 4.h,
                 children: [
@@ -128,8 +156,9 @@ class Explore extends StatelessWidget {
                                 restaurant: restaurant,
                                 placeholderColor: AppColors.photoPlaceholder2,
                                 onTap: () => Get.to(
-                                  () =>
-                                      ResturantDetails(restaurant: restaurant),
+                                  () => ResturantDetails(
+                                    restaurantId: restaurant.id,
+                                  ),
                                 ),
                               ),
                             ),
@@ -140,7 +169,6 @@ class Explore extends StatelessWidget {
                 ],
               ),
 
-              //////// Trending dishes//////
               Column(
                 spacing: 4.h,
                 children: [
@@ -169,37 +197,12 @@ class Explore extends StatelessWidget {
                               constraints: BoxConstraints.tightFor(
                                 width: tileWidth,
                               ),
-                              child: 
-                              DishCard(
-  dish: Dish.fromJson({
-    'id': dish.id,
-    'restaurantId': dish.restaurantId,
-    'name': dish.name,
-    'photoUrl': dish.photoUrl,
-    'priceCents': dish.priceCents,
-    'avgRating': dish.avgRating,
-    'reviewCount': dish.reviewCount,
-    'isSaved': dish.isSaved,
-    'restaurantName': dish.restaurantName,
-  }),
-  placeholderColor: AppColors.photoPlaceholder2,
-  onTap: () => Get.to(
-    () => ResturantDetails(
-      restaurant: controller.restaurantOfDish(dish),
-    ),
-  ),
-),
-                              //DishCard(
-                              //   dish: dish,
-                              //   placeholderColor: AppColors.photoPlaceholder2,
-                              //   onTap: () => Get.to(
-                              //     () => ResturantDetails(
-                              //       restaurant: controller.restaurantOfDish(
-                              //         dish,
-                              //       ),
-                              //     ),
-                              //   ),
-                              // ),
+                              child: DishCard(
+                                dish: dish,
+                                placeholderColor: AppColors.photoPlaceholder2,
+                                onTap: () =>
+                                    Get.to(() => DishDetails(dishId: dish.id)),
+                              ),
                             ),
                         ],
                       ),
@@ -208,7 +211,6 @@ class Explore extends StatelessWidget {
                 ],
               ),
 
-              ///////Nearby ///////
               Column(
                 spacing: 4.h,
                 children: [
@@ -221,7 +223,7 @@ class Explore extends StatelessWidget {
                       title: 'Nearby',
                       trailingText: 'See all',
                       onTrailingTap: () =>
-                          Get.to(() => SearchResults(initialFilter: 3)),
+                          Get.to(() => SearchResults(initialFilter: 2)),
                     ),
                   ),
                   Obx(
@@ -236,7 +238,7 @@ class Explore extends StatelessWidget {
                           restaurant: controller.nearby[i],
                           onTap: () => Get.to(
                             () => ResturantDetails(
-                              restaurant: controller.nearby[i],
+                              restaurantId: controller.nearby[i].id,
                             ),
                           ),
                         ),

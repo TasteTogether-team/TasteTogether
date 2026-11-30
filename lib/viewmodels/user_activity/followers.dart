@@ -2,24 +2,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/models/user_activity/person_model.dart';
-
+import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
 
 class FollowersViewModel extends GetxController
     with GetSingleTickerProviderStateMixin {
-  FollowersViewModel({this.initialTab = 0});
+  FollowersViewModel({required this.userId, this.initialTab = 0});
 
+  final String userId;
   final int initialTab;
+
+  late final UserViewModel user;
 
   late final TabController tabController;
   final RxInt currentTab = 0.obs;
   final RxString query = ''.obs;
   final searchController = TextEditingController();
-  final RxList<Person> followers = <Person>[].obs;
-  final RxList<Person> following = <Person>[].obs;
 
-  /// Search aur current tab ke hisaab se jo list dikhni hai
   List<Person> get visible {
-    final source = currentTab.value == 0 ? followers : following;
+    final source = currentTab.value == 0
+        ? user.userFollowers.map(Person.fromFollower)
+        : user.userFollowing.map(Person.fromFollowing);
     final q = query.value.trim().toLowerCase();
     if (q.isEmpty) return source.toList();
     return source
@@ -31,9 +33,15 @@ class FollowersViewModel extends GetxController
         .toList();
   }
 
+  bool get isListLoading => currentTab.value == 0
+      ? user.isFollowersLoading.value
+      : user.isFollowingLoading.value;
+
   @override
   void onInit() {
     super.onInit();
+    user = Get.put(UserViewModel(), tag: userId);
+
     tabController = TabController(
       length: 2,
       vsync: this,
@@ -46,10 +54,9 @@ class FollowersViewModel extends GetxController
       }
     });
 
-    // TODO: Get data from api//
-    // dumy data///
-    followers.assignAll(dummyFollowers);
-    following.assignAll(dummyFollowing);
+    if (user.viewedUser.value?.id != userId) user.loadUserById(userId);
+    user.loadUserFollowers(otherUserId: userId);
+    user.loadUserFollowing(otherUserId: userId);
   }
 
   void search(String value) => query.value = value;
@@ -59,12 +66,23 @@ class FollowersViewModel extends GetxController
     query.value = '';
   }
 
-  void toggleFollow(Person person) {
-    // TODO: API - follow / unfollow
-    final list = currentTab.value == 0 ? followers : following;
-    final i = list.indexWhere((p) => p.id == person.id);
-    if (i == -1) return;
-    list[i] = person.copyWith(isFollowing: !person.isFollowing);
+  bool isFollowing(Person person) =>
+      user.isFollowingUser(person.id, fallback: person.isFollowing);
+
+  void toggleFollow(Person person) =>
+      user.toggleFollow(person.id, fallback: person.isFollowing);
+
+  void loadMore() {
+    if (currentTab.value == 0) {
+      user.loadMoreFollowers(userId);
+    } else {
+      user.loadMoreFollowing(userId);
+    }
+  }
+
+  void reload() {
+    user.loadUserFollowers(otherUserId: userId);
+    user.loadUserFollowing(otherUserId: userId);
   }
 
   @override

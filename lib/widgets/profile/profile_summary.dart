@@ -1,29 +1,41 @@
+// Used in 2 screens: Profile, Public Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/user_activity/profile_model.dart';
+import 'package:tastetogether/models/auth/auth_models.dart';
+import 'package:tastetogether/utils/helpers.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
-/// Avatar + 3 stats (Reviews / Followers / Following) + naam + bio.
-/// Profile aur Other user's profile dono yehi use karte hain.
 class ProfileSummary extends StatelessWidget {
   const ProfileSummary({
     super.key,
     required this.profile,
+    this.followerCount,
     this.avatarStyle = 1,
+    this.bioWithLabel = false,
     this.onFollowersTap,
     this.onFollowingTap,
   });
 
-  final UserProfile profile;
+  final UserModel profile;
 
-  /// UserAvatar ka style: 1 = terracotta, 2 = charcoal
+  final int? followerCount;
+
   final int avatarStyle;
+
+  final bool bioWithLabel;
   final VoidCallback? onFollowersTap;
   final VoidCallback? onFollowingTap;
+
+  static String buildInitials(UserModel u) {
+    final source = u.fullName.trim().isNotEmpty ? u.fullName : u.username;
+    final parts = source.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +46,17 @@ class ProfileSummary extends StatelessWidget {
           spacing: 20.w,
           children: [
             UserAvatar(
-              initials: profile.initials,
+              initials: buildInitials(profile),
+              color: (profile.avatarColor ?? '').isEmpty
+                  ? null
+                  : colorFromHex(
+                      profile.avatarColor,
+                      fallback: AppColors.primary,
+                    ),
               size: 88,
               fontSize: 30,
               style: avatarStyle,
+              imageUrl: profile.avatarUrl,
             ),
             Expanded(
               child: Row(
@@ -48,12 +67,12 @@ class ProfileSummary extends StatelessWidget {
                     label: 'Reviews',
                   ),
                   Stat(
-                    value: compactCount(profile.followers),
+                    value: compactCount(followerCount ?? profile.followerCount),
                     label: 'Followers',
                     onTap: onFollowersTap,
                   ),
                   Stat(
-                    value: compactCount(profile.following),
+                    value: compactCount(profile.followingCount),
                     label: 'Following',
                     onTap: onFollowingTap,
                   ),
@@ -65,7 +84,7 @@ class ProfileSummary extends StatelessWidget {
         Padding(
           padding: EdgeInsets.only(top: 12.h),
           child: Text(
-            profile.name,
+            profile.fullName,
             style: TextStyle(
               fontSize: 18.sp,
               height: 24 / 18,
@@ -74,17 +93,18 @@ class ProfileSummary extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: EdgeInsets.only(top: 2.h),
-          child: Text(
-            profile.bio,
-            style: TextStyle(
-              fontSize: 14.sp,
-              height: 21 / 14,
-              color: AppColors.textPrimary,
+        if (!bioWithLabel || profile.bio.trim().isNotEmpty)
+          Padding(
+            padding: EdgeInsets.only(top: 2.h),
+            child: Text(
+              bioWithLabel ? 'Bio : ${profile.bio.trim()}' : profile.bio,
+              style: TextStyle(
+                fontSize: 14.sp,
+                height: 21 / 14,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

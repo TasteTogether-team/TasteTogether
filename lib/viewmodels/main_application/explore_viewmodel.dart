@@ -1,27 +1,29 @@
 // ignore_for_file: deprecated_member_use
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
-import 'package:tastetogether/models/main_application/dish_model.dart';
-import 'package:tastetogether/models/main_application/resturant_model.dart';
-import 'package:tastetogether/services/api/api_exception.dart';
-import 'package:tastetogether/services/api_services/feed_service.dart';
+
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
+import 'package:tastetogether/viewmodels/main_application/explorefeed_viewmodel.dart';
 
 class ExploreController extends GetxController {
-  /// Chips: pehla "All", baaki API ki categories (jaise "Indian · Curry House").
   final categories = <String>['All'].obs;
   final RxInt selectedCategory = 0.obs;
 
-  /// Popular restaurants (category chip se filter hoti hain)
-  final restaurants = <Restaurant>[].obs;
-  final dishes = <Dish>[].obs;
-  final nearby = <Restaurant>[].obs;
+  final restaurants = <ExploreRestaurantModel>[].obs;
+  final dishes = <ExploreDishModel>[].obs;
+  final nearby = <ExploreRestaurantModel>[].obs;
 
-  /// true jab tak data aa raha hai
   final RxBool isLoading = false.obs;
 
-  final _feedService = FeedService();
+  final RxString errorMessage = ''.obs;
 
-  /// API se aayi poori popular list (filter se pehle)
-  List<Restaurant> _allRestaurants = [];
+  final ExploreFeedViewModel exploreFeedViewModel = ExploreFeedViewModel();
+
+  List<ExploreRestaurantModel> allRestaurants = [];
+
+  final TextEditingController searchController = TextEditingController();
+
+  String baseCuisine(String s) => s.split('·').first.trim();
 
   @override
   void onInit() {
@@ -29,61 +31,51 @@ class ExploreController extends GetxController {
     fetchExplore();
   }
 
-  /// Screen khulte waqt aur pull to refresh
   Future<void> fetchExplore() async {
     isLoading.value = true;
     try {
-      final feed = await _feedService.getExploreFeed();
+      await exploreFeedViewModel.fetchExploreFeed();
+      errorMessage.value = exploreFeedViewModel.errorMessage.value;
+      if (errorMessage.value.isNotEmpty) {
+        Get.snackbar(
+          'Oops',
+          errorMessage.value,
+          snackPosition: SnackPosition.BOTTOM,
+        );
+        return;
+      }
 
-      categories.assignAll(['All', ...feed.categories]);
+      final bases = <String>{};
+      for (final c in exploreFeedViewModel.categories) {
+        final b = baseCuisine(c);
+        if (b.isNotEmpty) bases.add(b);
+      }
+      categories.assignAll(['All', ...bases]);
       selectedCategory.value = 0;
-      _allRestaurants = feed.popularRestaurants;
-      restaurants.assignAll(_allRestaurants);
-      dishes.assignAll(feed.trendingDishes);
-      nearby.assignAll(feed.nearby);
-    } on ApiException catch (e) {
-      _showError(e.message);
-    } catch (_) {
-      _showError('Server ka jawab samajh nahi aaya. Dobara try karein.');
+      allRestaurants = exploreFeedViewModel.popularRestaurants.toList();
+      restaurants.assignAll(allRestaurants);
+      dishes.assignAll(exploreFeedViewModel.trendingDishes);
+      nearby.assignAll(exploreFeedViewModel.nearby);
     } finally {
       isLoading.value = false;
     }
   }
 
-  /// "All" par sab, warna sirf us cuisine ke popular restaurants.
   void selectCategory(int index) {
     selectedCategory.value = index;
     if (index == 0) {
-      restaurants.assignAll(_allRestaurants);
+      restaurants.assignAll(allRestaurants);
     } else {
-      final category = categories[index];
+      final category = categories[index].toLowerCase();
       restaurants.assignAll(
-        _allRestaurants.where((r) => r.cuisine == category),
+        allRestaurants.where((r) => baseCuisine(r.cuisine).toLowerCase() == category),
       );
     }
   }
 
-  /// Dish ka restaurant: pehle restaurantId se, na mile to naam se.
-  Restaurant restaurantOfDish(Dish dish) {
-    final all = [..._allRestaurants, ...nearby];
-    return all.firstWhere(
-      (r) => r.id.isNotEmpty && r.id == dish.restaurantId,
-      orElse: () => all.firstWhere(
-        (r) => r.name == dish.restaurantName,
-        // TODO: restaurant details API aane par restaurantId se fetch hoga
-        orElse: () => Restaurant(
-          id: dish.restaurantId,
-          name: dish.restaurantName,
-          cuisine: 'Restaurant',
-          area: '',
-          rating: dish.rating,
-          reviewCount: 0,
-        ),
-      ),
-    );
-  }
-
-  void _showError(String message) {
-    Get.snackbar('Oops', message, snackPosition: SnackPosition.BOTTOM);
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
   }
 }

@@ -1,7 +1,9 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:tastetogether/models/user_activity/profile_model.dart';
-import 'package:tastetogether/viewmodels/user_activity/public_profile_view_model.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
+
+import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
+import 'package:tastetogether/views/main_application/resturant_details.dart';
 import 'package:tastetogether/views/main_application/dish_details.dart';
 import 'package:tastetogether/views/user_activity/followers.dart';
 import 'package:flutter/services.dart';
@@ -11,23 +13,78 @@ import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
+import 'package:tastetogether/widgets/common/confirm_sheet.dart';
 import 'package:tastetogether/widgets/profile/follow_button.dart';
 import 'package:tastetogether/widgets/profile/profile_summary.dart';
 import 'package:tastetogether/widgets/profile/reviews_section.dart';
 
-/// Screen 17 · Other User's Profile
 class PublicProfile extends StatelessWidget {
-  PublicProfile({super.key, required this.profile});
+  PublicProfile({super.key, required this.userId});
 
-  final UserProfile profile;
+  final String userId;
 
-  late final PublicProfileViewModel controller = Get.put(
-    PublicProfileViewModel(profile),
-  );
+  late final UserViewModel controller = createController();
+
+  UserViewModel createController() {
+    final userViewModel = Get.put(UserViewModel(), tag: userId);
+
+    userViewModel.clearViewedUser();
+
+    Future.microtask(() {
+      userViewModel.loadUserById(userId);
+      userViewModel.loadUserReviews(otherUserId: userId);
+    });
+    return userViewModel;
+  }
+
+  Widget buildStatusView() {
+    final error = controller.errorMessage.value;
+    final failed = error.isNotEmpty && !controller.isViewedUserLoading.value;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(leading: const AppBackButton()),
+      body: Center(
+        child: failed
+            ? Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32.w),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      error,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        controller.loadUserById(userId);
+                        controller.loadUserReviews(otherUserId: userId);
+                      },
+                      child: const Text('Try again'),
+                    ),
+                  ],
+                ),
+              )
+            : const CircularProgressIndicator(color: AppColors.primary),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Obx(() {
+      final profile = controller.viewedUser.value;
+      if (profile == null || profile.id != userId) return buildStatusView();
+
+      final myId = Get.isRegistered<UserViewModel>()
+          ? Get.find<UserViewModel>().currentUser.value?.id
+          : null;
+      final isSelf = myId != null && myId == userId;
+
+      return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         leading: const AppBackButton(),
@@ -40,48 +97,31 @@ class PublicProfile extends StatelessWidget {
           ),
         ),
         actions: [
-          IconButton(
-            tooltip: 'More options',
-            onPressed: () => ActionSheet.show([
-              SheetAction(
-                icon: Icons.link_rounded,
-                label: 'Copy profile link',
-                onTap: () {
-                  // TODO: asli deep link jab backend ready ho
-                  Clipboard.setData(
-                    ClipboardData(
-                      text: 'https://tastetogether.app/u/${profile.username}',
-                    ),
-                  );
-                  Get.snackbar('Link copied', 'Profile ka link copy ho gaya.');
-                },
-              ),
-              SheetAction(
-                icon: Icons.block_rounded,
-                label: 'Block ${profile.username}',
-                destructive: true,
-                // TODO: API - block user
-                onTap: () => Get.snackbar(
-                  'Blocked',
-                  '${profile.username} ko block kar diya.',
-                ),
-              ),
-              SheetAction(
-                icon: Icons.flag_outlined,
-                label: 'Report',
-                destructive: true,
-                // TODO: API - report user
-                onTap: () => Get.snackbar(
-                  'Reported',
-                  'Thanks, we will review this profile.',
-                ),
-              ),
-            ]),
-            icon: Icon(Icons.more_horiz_rounded, size: 22.r),
-          ),
+          if (!isSelf)
+            IconButton(
+              tooltip: 'More options',
+              onPressed: () => openOptions(profile.username),
+              icon: Icon(Icons.more_horiz_rounded, size: 22.r),
+            ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: NotificationListener<ScrollNotification>(
+
+        onNotification: (n) {
+          if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
+            controller.loadMoreUserReviews(userId);
+          }
+          return false;
+        },
+        child: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () => Future.wait([
+          controller.loadUserById(userId),
+          controller.loadUserReviews(otherUserId: userId),
+        ]),
+        child: SingleChildScrollView(
+
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           children: [
             Padding(
@@ -91,20 +131,29 @@ class PublicProfile extends StatelessWidget {
                 children: [
                   ProfileSummary(
                     profile: profile,
+                    followerCount: controller.followerCountOf(
+                      userId,
+                      fallback: profile.followerCount,
+                    ),
                     avatarStyle: 2,
                     onFollowersTap: () => Get.to(
-                      () => Followers(profile: profile, initialTab: 0),
+                      () => Followers(userId: userId, initialTab: 0),
                     ),
                     onFollowingTap: () => Get.to(
-                      () => Followers(profile: profile, initialTab: 1),
+                      () => Followers(userId: userId, initialTab: 1),
                     ),
                   ),
-                  Obx(
-                    () => FollowButton(
-                      isFollowing: controller.isFollowing.value,
-                      onPressed: controller.toggleFollow,
+                  if (!isSelf)
+                    FollowButton(
+                      isFollowing: controller.isFollowingUser(
+                        userId,
+                        fallback: profile.isFollowing,
+                      ),
+                      onPressed: () => controller.toggleFollow(
+                        userId,
+                        fallback: profile.isFollowing,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -112,13 +161,76 @@ class PublicProfile extends StatelessWidget {
               padding: EdgeInsets.only(top: 12.h),
               child: ReviewsSection(
                 label: 'Reviews',
-                reviews: profile.reviews,
-                onTap: (review) => Get.to(() => DishDetails(dish: review.dish)),
+                reviews: controller.userReviews.toList(),
+                onTap: (review) => Get.to(
+                  () => review.dishId != null
+                      ? DishDetails(dishId: review.dishId!)
+                      : ResturantDetails(restaurantId: review.restaurantId),
+                ),
               ),
             ),
           ],
         ),
       ),
+      ),
+      ),
     );
+    });
+  }
+
+  void openOptions(String username) {
+    ActionSheet.show([
+      SheetAction(
+        icon: Icons.ios_share_rounded,
+        label: 'Share profile',
+
+        onTap: () {},
+      ),
+      SheetAction(
+        icon: Icons.link_rounded,
+        label: 'Copy profile link',
+        onTap: () {
+          Clipboard.setData(
+            ClipboardData(text: 'https://tastetogether.app/u/$username'),
+          );
+          Get.snackbar('Link copied', 'Profile link copied.');
+        },
+      ),
+      SheetAction(
+        icon: Icons.volume_off_outlined,
+        label: 'Mute $username',
+        onTap: () => ConfirmSheet.show(
+          title: 'Mute $username?',
+          message:
+              'Their reviews won’t show in your Home or Community feed. You will still follow each other, and they are not told.',
+          confirmLabel: 'Mute',
+
+          onConfirm: () {},
+        ),
+      ),
+      SheetAction(
+        icon: Icons.block_rounded,
+        label: 'Block $username',
+        destructive: true,
+        onTap: () => ConfirmSheet.show(
+          title: 'Block $username?',
+          message:
+              'They won’t be able to see your profile or reviews, and you won’t see theirs. They are not told that you blocked them.',
+          confirmLabel: 'Block',
+
+          onConfirm: () {
+            Get.until((route) => route.isFirst);
+            Get.find<BottomNavbarViewModel>().changeIndex(0);
+          },
+        ),
+      ),
+      SheetAction(
+        icon: Icons.flag_outlined,
+        label: 'Report user',
+        destructive: true,
+
+        onTap: () {},
+      ),
+    ]);
   }
 }

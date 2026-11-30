@@ -1,19 +1,17 @@
+// Used in 5 screens: Login, Sign Up, Forgot Password, Reset Password, Edit Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
-/// Label + rounded input with an optional left icon, as in the design.
-/// Set isPassword: true to get the eye icon that shows / hides the text.
-/// Set maxLines > 1 to get a multi-line box (used for the Bio field).
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
     required this.label,
     required this.hint,
     required this.controller,
-    this.prefixIcon, // optional (Bio has no icon)
+    this.prefixIcon,
     this.validator,
     this.keyboardType = TextInputType.text,
     this.textInputAction = TextInputAction.next,
@@ -42,8 +40,6 @@ class CustomTextField extends StatefulWidget {
 }
 
 class CustomTextFieldState extends State<CustomTextField> {
-  // Only this field cares whether its text is hidden, so a plain bool +
-  // setState is enough (no GetX variable needed).
   bool obscure = true;
 
   OutlineInputBorder border(Color color, double width) {
@@ -78,14 +74,14 @@ class CustomTextFieldState extends State<CustomTextField> {
           textCapitalization: widget.textCapitalization,
           onFieldSubmitted: widget.onFieldSubmitted,
           obscureText: widget.isPassword && obscure,
-          // minLines = maxLines gives a fixed-height box
+
           minLines: widget.maxLines,
           maxLines: widget.maxLines,
           maxLength: widget.maxLength,
-          // Shows / clears the error while the user types (after first touch).
+
           autovalidateMode: AutovalidateMode.onUserInteraction,
           cursorColor: AppColors.primary,
-          // The Bio text is slightly smaller (15 / 22) in the design.
+
           style: isMultiline
               ? GoogleFonts.dmSans(
                   fontSize: 16.sp,
@@ -108,16 +104,16 @@ class CustomTextFieldState extends State<CustomTextField> {
                   ),
             filled: true,
             fillColor: AppColors.surface,
-            // Hides Flutter's own "0/160" counter (the screen draws its own).
+
             counterText: '',
             contentPadding: isMultiline
-                // extra bottom space is where the "66 / 160" counter sits
+
                 ? EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 28.h)
                 : EdgeInsets.symmetric(
                     horizontal: hasIcon ? 0 : 16.w,
                     vertical: 15.h,
                   ),
-            // Icon: 16 left padding, 20 icon, 12 gap (like the design)
+
             prefixIcon: hasIcon
                 ? Padding(
                     padding: EdgeInsets.only(left: 16.w, right: 12.w),

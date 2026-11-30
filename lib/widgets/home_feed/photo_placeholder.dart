@@ -1,3 +1,4 @@
+// Used in 5 screens: Home Feed, Explore, Dish Details, Restaurant Details, All Reviews.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,14 +10,14 @@ class PhotoPlaceholder extends StatelessWidget {
     this.label,
     this.labelPrefix = 'Photo',
     this.imageUrl,
-    this.placeholderColor = AppColors.photoPlaceholder2, // #DCC5B3
+    this.placeholderColor = AppColors.photoPlaceholder2,
     this.iconSize = 28,
     this.spacing = 6,
     this.fontSize = 11,
   });
 
-  final String? label; // null ho to sirf prefix likha aata hai
-  final String labelPrefix; // e.g. 'Photo', 'Cover photo', 'Dish photo'
+  final String? label;
+  final String labelPrefix;
   final String? imageUrl;
   final Color placeholderColor;
   final double iconSize;
@@ -26,7 +27,8 @@ class PhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
-    if (url == null) return photoHolder();
+
+    if (url == null || url.isEmpty) return photoHolder();
 
     return Image.network(
       url,

@@ -1,201 +1,217 @@
-
 import 'package:get/get.dart';
 
 import 'package:tastetogether/models/auth/auth_models.dart';
-import 'package:tastetogether/models/user_activity/user_follow_model.dart';
-import 'package:tastetogether/models/user_activity/user_follower_model.dart';
-import 'package:tastetogether/models/user_activity/user_following_model.dart';
-import 'package:tastetogether/models/user_activity/user_reviews_model.dart';
+import 'package:tastetogether/models/user_activity/userapimodel/user_follow_model.dart';
+import 'package:tastetogether/models/user_activity/userapimodel/user_follower_model.dart';
+import 'package:tastetogether/models/user_activity/userapimodel/user_following_model.dart';
+import 'package:tastetogether/models/user_activity/userapimodel/user_reviews_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
 import 'package:tastetogether/services/api_services/user_service.dart';
+import 'package:tastetogether/services/FCM/fcm_sender.dart';
 
 class UserViewModel extends GetxController {
-  // API service
   final UserService userService = UserService();
+  static const int pageSize = 20;
 
-  // Logged-in user's profile
   final Rxn<UserModel> currentUser = Rxn<UserModel>();
-
-  // Another user's profile
   final Rxn<UserModel> viewedUser = Rxn<UserModel>();
 
-  // Another user's reviews
-  final RxList<UserReviewModel> userReviews =
-      <UserReviewModel>[].obs;
+  final RxList<UserReviewModel> userReviews = <UserReviewModel>[].obs;
+  final RxList<FollowerUserModel> userFollowers = <FollowerUserModel>[].obs;
+  final RxList<FollowingUserModel> userFollowing = <FollowingUserModel>[].obs;
 
-  // User reviews pagination
   final reviewsPage = 1.obs;
-  final reviewsLimit = 20.obs;
-
-  // Another user's followers
-  final RxList<FollowerUserModel> userFollowers =
-      <FollowerUserModel>[].obs;
-
-  // Followers pagination
   final followersPage = 1.obs;
-  final followersLimit = 20.obs;
-
-  // Another user's following
-  final RxList<FollowingUserModel> userFollowing =
-      <FollowingUserModel>[].obs;
-
-  // Following pagination
   final followingPage = 1.obs;
-  final followingLimit = 20.obs;
 
-  // Follow API response
-  final Rxn<UserFollowModel> followResponse =
-      Rxn<UserFollowModel>();
+  final hasMoreReviews = true.obs;
+  final hasMoreFollowers = true.obs;
+  final hasMoreFollowing = true.obs;
 
-  // Follow status and follower count
-  final isFollowing = false.obs;
-  final followerCount = 0.obs;
+  final RxMap<String, bool> followStates = <String, bool>{}.obs;
+  final RxMap<String, int> followerCounts = <String, int>{}.obs;
+  final RxSet<String> followingInFlight = <String>{}.obs;
 
-  // Loading state
-  final isLoading = false.obs;
+  final isProfileLoading = false.obs;
+  final isUpdatingProfile = false.obs;
+  final isViewedUserLoading = false.obs;
+  final isReviewsLoading = false.obs;
+  final isFollowersLoading = false.obs;
+  final isFollowingLoading = false.obs;
 
-  // Load the logged-in user's profile
+  final errorMessage = ''.obs;
+
+  bool get isLoading =>
+      isProfileLoading.value ||
+      isUpdatingProfile.value ||
+      isViewedUserLoading.value ||
+      isReviewsLoading.value ||
+      isFollowersLoading.value ||
+      isFollowingLoading.value;
+
   Future<void> loadProfile() async {
     if (!TokenStorage.hasToken) return;
-
-    await run(() async {
-      currentUser.value = await userService.getMyProfile();
+    await runWithLoading(isProfileLoading, () async {
+      final user = await userService.getMyProfile();
+      currentUser.value = user;
     });
   }
 
-  // Update the logged-in user's profile
-  Future<void> updateProfile(Map<String, dynamic> changes) async {
-    await run(() async {
-      currentUser.value = await userService.updateMyProfile(
-        body: changes,
-      );
-
+  Future<bool> updateProfile(Map<String, dynamic> changes) async {
+    var ok = false;
+    await runWithLoading(isUpdatingProfile, () async {
+      currentUser.value = await userService.updateMyProfile(body: changes);
+      ok = true;
       showSuccess('Profile updated successfully.');
     });
+    return ok;
   }
 
-  // Load another user's profile by ID
   Future<void> loadUserById(String otherUserId) async {
-    await run(() async {
-      viewedUser.value = await userService.getUserById(otherUserId);
+    if (otherUserId.isEmpty) return;
+    await runWithLoading(isViewedUserLoading, () async {
+      final user = await userService.getUserById(otherUserId);
+      viewedUser.value = user;
+      seedFollowState(user.id, user.isFollowing, user.followerCount);
     });
   }
 
-  // Load another user's reviews
   Future<void> loadUserReviews({
     required String otherUserId,
     int page = 1,
-    int limit = 20,
+    int limit = pageSize,
   }) async {
-    await run(() async {
+    if (otherUserId.isEmpty) return;
+    await runWithLoading(isReviewsLoading, () async {
       final response = await userService.getUserReviews(
         otherUserId: otherUserId,
         page: page,
         limit: limit,
       );
-
       if (page == 1) {
         userReviews.assignAll(response.reviews);
       } else {
-        userReviews.addAll(response.reviews);
+        appendUnique(userReviews, response.reviews, (r) => r.id);
       }
-
       reviewsPage.value = response.page;
-      reviewsLimit.value = response.limit;
+      hasMoreReviews.value = response.reviews.length >= response.limit;
     });
   }
 
-  // Load another user's followers
+  Future<void> loadMoreUserReviews(String otherUserId) async {
+    if (isReviewsLoading.value || !hasMoreReviews.value) return;
+    await loadUserReviews(otherUserId: otherUserId, page: reviewsPage.value + 1);
+  }
+
   Future<void> loadUserFollowers({
     required String otherUserId,
     String q = '',
     int page = 1,
-    int limit = 20,
+    int limit = pageSize,
   }) async {
-    await run(() async {
+    if (otherUserId.isEmpty) return;
+    await runWithLoading(isFollowersLoading, () async {
       final response = await userService.getUserFollowers(
         otherUserId: otherUserId,
         q: q,
         page: page,
         limit: limit,
       );
-
       if (page == 1) {
         userFollowers.assignAll(response.users);
       } else {
-        userFollowers.addAll(response.users);
+        appendUnique(userFollowers, response.users, (u) => u.id);
       }
-
+      for (final u in response.users) {
+        seedFollowState(u.id, u.isFollowing, u.followerCount);
+      }
       followersPage.value = response.page;
-      followersLimit.value = response.limit;
+      hasMoreFollowers.value = response.users.length >= response.limit;
     });
   }
 
-  // Load another user's following
+  Future<void> loadMoreFollowers(String otherUserId, {String q = ''}) async {
+    if (isFollowersLoading.value || !hasMoreFollowers.value) return;
+    await loadUserFollowers(
+      otherUserId: otherUserId,
+      q: q,
+      page: followersPage.value + 1,
+    );
+  }
+
   Future<void> loadUserFollowing({
     required String otherUserId,
     String q = '',
     int page = 1,
-    int limit = 20,
+    int limit = pageSize,
   }) async {
-    await run(() async {
+    if (otherUserId.isEmpty) return;
+    await runWithLoading(isFollowingLoading, () async {
       final response = await userService.getUserFollowing(
         otherUserId: otherUserId,
         q: q,
         page: page,
         limit: limit,
       );
-
       if (page == 1) {
         userFollowing.assignAll(response.users);
       } else {
-        userFollowing.addAll(response.users);
+        appendUnique(userFollowing, response.users, (u) => u.id);
       }
-
+      for (final u in response.users) {
+        seedFollowState(u.id, u.isFollowing, u.followerCount);
+      }
       followingPage.value = response.page;
-      followingLimit.value = response.limit;
+      hasMoreFollowing.value = response.users.length >= response.limit;
     });
   }
 
-  // Follow another user
-  Future<void> followUser(String otherUserId) async {
-    await run(() async {
-      final response = await userService.postUserFollow(
-        otherUserId: otherUserId,
-      );
-
-      followResponse.value = response;
-      isFollowing.value = response.isFollowing;
-      followerCount.value = response.followerCount;
-
-     // showSuccess('User followed successfully.');
-    });
-  }
-
-  // Unfollow another user
-Future<void> unfollowUser(String otherUserId) async {
-  await run(() async {
-    final response = await userService.deleteUserFollow(
+  Future<void> loadMoreFollowing(String otherUserId, {String q = ''}) async {
+    if (isFollowingLoading.value || !hasMoreFollowing.value) return;
+    await loadUserFollowing(
       otherUserId: otherUserId,
+      q: q,
+      page: followingPage.value + 1,
     );
+  }
 
-    followResponse.value = response;
-    isFollowing.value = response.isFollowing;
-    followerCount.value = response.followerCount;
-//no need when need it we use it like snakbar msg
-    //showSuccess('User unfollowed successfully.');
-  });
-}
+  bool isFollowingUser(String userId, {bool fallback = false}) =>
+      followStates[userId] ?? fallback;
 
-  // Execute an API operation with common error handling
-  Future<void> run(Future<void> Function() operation) async {
-    if (isLoading.value) return;
+  int followerCountOf(String userId, {int fallback = 0}) =>
+      followerCounts[userId] ?? fallback;
 
-    isLoading.value = true;
+  bool isFollowBusy(String userId) => followingInFlight.contains(userId);
 
+  Future<void> toggleFollow(String userId, {bool fallback = false}) async {
+    if (isFollowingUser(userId, fallback: fallback)) {
+      await unfollowUser(userId);
+    } else {
+      await followUser(userId);
+    }
+  }
+
+  Future<void> followUser(String otherUserId) =>
+      runFollowAction(otherUserId, () {
+        return userService.postUserFollow(otherUserId: otherUserId);
+      });
+
+  Future<void> unfollowUser(String otherUserId) =>
+      runFollowAction(otherUserId, () {
+        return userService.deleteUserFollow(otherUserId: otherUserId);
+      });
+
+  Future<void> runFollowAction(
+    String otherUserId,
+    Future<UserFollowModel> Function() request,
+  ) async {
+    if (otherUserId.isEmpty || followingInFlight.contains(otherUserId)) return;
+    followingInFlight.add(otherUserId);
     try {
-      await operation();
+      final response = await request();
+      seedFollowState(otherUserId, response.isFollowing, response.followerCount);
+      if (response.isFollowing) FcmSender.notifyFollow(toUserId: otherUserId);
     } on ApiException catch (error) {
       showError(error.message);
     } on FormatException {
@@ -203,58 +219,84 @@ Future<void> unfollowUser(String otherUserId) async {
     } catch (_) {
       showError('Something went wrong. Please try again.');
     } finally {
-      isLoading.value = false;
+      followingInFlight.remove(otherUserId);
     }
   }
 
-  // Show success message
+  void seedFollowState(String id, bool isFollowing, int followerCount) {
+    if (id.isEmpty) return;
+    followStates[id] = isFollowing;
+    followerCounts[id] = followerCount;
+  }
+
+  void appendUnique<T>(
+    RxList<T> target,
+    List<T> incoming,
+    String Function(T) idOf,
+  ) {
+    final existing = target.map(idOf).toSet();
+    for (final item in incoming) {
+      if (existing.add(idOf(item))) target.add(item);
+    }
+  }
+
+  Future<void> runWithLoading(RxBool flag, Future<void> Function() operation) async {
+    if (flag.value) return;
+    flag.value = true;
+    errorMessage.value = '';
+    try {
+      await operation();
+    } on ApiException catch (error) {
+      errorMessage.value = error.message;
+      showError(error.message);
+    } on FormatException {
+      errorMessage.value = 'Invalid server response. Please try again.';
+      showError(errorMessage.value);
+    } catch (_) {
+      errorMessage.value = 'Something went wrong. Please try again.';
+      showError(errorMessage.value);
+    } finally {
+      flag.value = false;
+    }
+  }
+
   void showSuccess(String message) {
-    Get.snackbar(
-      'Success',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    Get.snackbar('Success', message, snackPosition: SnackPosition.BOTTOM);
   }
 
-  // Show error message
   void showError(String message) {
-    Get.snackbar(
-      'Error',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+    Get.snackbar('Error', message, snackPosition: SnackPosition.BOTTOM);
   }
 
-  // Clear the current user profile
   void clearProfile() {
     currentUser.value = null;
   }
 
-  // Clear another user's reviews
+  void clearViewedUser() {
+    viewedUser.value = null;
+  }
+
   void clearUserReviews() {
     userReviews.clear();
     reviewsPage.value = 1;
-    reviewsLimit.value = 20;
+    hasMoreReviews.value = true;
   }
 
-  // Clear another user's followers
   void clearUserFollowers() {
     userFollowers.clear();
     followersPage.value = 1;
-    followersLimit.value = 20;
+    hasMoreFollowers.value = true;
   }
 
-  // Clear another user's following
   void clearUserFollowing() {
     userFollowing.clear();
     followingPage.value = 1;
-    followingLimit.value = 20;
+    hasMoreFollowing.value = true;
   }
 
-  // Clear follow response and state
   void clearFollowData() {
-    followResponse.value = null;
-    isFollowing.value = false;
-    followerCount.value = 0;
+    followStates.clear();
+    followerCounts.clear();
+    followingInFlight.clear();
   }
 }

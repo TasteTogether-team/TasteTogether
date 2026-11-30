@@ -1,96 +1,98 @@
-import 'package:tastetogether/models/main_application/dish_model.dart';
-import 'package:tastetogether/models/main_application/feed/homefeed_model.dart' hide Dish;
-
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_list_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_details_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_reviews_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_dishes_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_save_model.dart';
 
 import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 
-/// Restaurant ke API calls: details, reviews, dishes, save / unsave.
 class RestaurantService {
-  /// GET /api/restaurants?cuisine=all&sort=popular&page=&limit=  ->  { restaurants: [...] }
-  Future<List<Restaurant>> listRestaurants({
-    String cuisine = 'all',
-    String sort = 'popular',
+  Future<RestaurantListResponse> getRestaurants({
+    String? cuisine,
+    String? sort,
+    double? lat,
+    double? lng,
     int page = 1,
     int limit = 20,
   }) async {
-    final json = await ApiClient.get(
+    final Map<String, String> query = {
+      'page': page.toString(),
+      'limit': limit.toString(),
+    };
+
+    if (cuisine != null) query['cuisine'] = cuisine;
+    if (sort != null) query['sort'] = sort;
+    if (lat != null) query['lat'] = lat.toString();
+    if (lng != null) query['lng'] = lng.toString();
+
+    final response = await ApiClient.get(
       ApiEndpoints.restaurants,
-      query: {
-        'cuisine': cuisine,
-        'sort': sort,
-        'page': '$page',
-        'limit': '$limit',
-      },
-    ) as Map<String, dynamic>;
+      query: query,
+    );
 
-    final list = json['restaurants'] as List? ?? const [];
-    return list
-        .map((e) => Restaurant.fromJson((e as Map).cast<String, dynamic>()))
-        .toList();
+    return RestaurantListResponse.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 
-  /// GET /api/restaurants/{id}  ->  seedha restaurant object
-  Future<Restaurant> getRestaurant(String id) async {
-    final json =
-        await ApiClient.get(ApiEndpoints.restaurant(id)) as Map<String, dynamic>;
-    return Restaurant.fromJson(json);
+  Future<RestaurantDetailsModel> getRestaurantById(String restaurantId) async {
+    final response = await ApiClient.get(
+      ApiEndpoints.restaurantById(restaurantId),
+    );
+
+    return RestaurantDetailsModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 
-  /// GET /api/restaurants/{id}/reviews?page=&limit=  ->  { reviews: [...] }
-  Future<List<Review>> getReviews(
-    String id, {
+  Future<RestaurantReviewsResponse> getRestaurantReviews(
+    String restaurantId, {
     int page = 1,
     int limit = 20,
   }) async {
-    final json = await ApiClient.get(
-      ApiEndpoints.restaurantReviews(id),
-      query: {'page': '$page', 'limit': '$limit'},
-    ) as Map<String, dynamic>;
+    final response = await ApiClient.get(
+      ApiEndpoints.restaurantReviews(restaurantId),
+      query: {'page': page.toString(), 'limit': limit.toString()},
+    );
 
-    final list = json['reviews'] as List? ?? const [];
-    return list
-        .map((e) => Review.fromJson((e as Map).cast<String, dynamic>()))
-        .toList();
+    return RestaurantReviewsResponse.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 
-  /// GET /api/restaurants/{id}/dishes?page=&limit=  ->  { dishes: [...] }
-  Future<List<Dish>> getDishes(
-    String id, {
-    required String restaurantName,
+  Future<RestaurantDishesResponse> getRestaurantDishes(
+    String restaurantId, {
     int page = 1,
     int limit = 20,
   }) async {
-    final json = await ApiClient.get(
-      ApiEndpoints.restaurantDishes(id),
-      query: {'page': '$page', 'limit': '$limit'},
-    ) as Map<String, dynamic>;
+    final response = await ApiClient.get(
+      ApiEndpoints.restaurantDishes(restaurantId),
+      query: {'page': page.toString(), 'limit': limit.toString()},
+    );
 
-    final list = json['dishes'] as List? ?? const [];
-    return list
-        .map(
-          (e) => Dish.fromJson(
-            (e as Map).cast<String, dynamic>(),
-            restaurantName: restaurantName,
-          ),
-        )
-        .toList();
+    return RestaurantDishesResponse.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 
-  /// POST /api/restaurants/{id}/save  ->  { isSaved: true }
-  Future<bool> saveRestaurant(String id) async {
-    final json = await ApiClient.post(ApiEndpoints.restaurantSave(id));
-    return _isSaved(json, fallback: true);
+  Future<RestaurantSaveModel> saveRestaurant(String restaurantId) async {
+    final response = await ApiClient.post(
+      ApiEndpoints.saveRestaurant(restaurantId),
+    );
+
+    return RestaurantSaveModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 
-  /// DELETE /api/restaurants/{id}/save  ->  { isSaved: false }
-  Future<bool> unsaveRestaurant(String id) async {
-    final json = await ApiClient.delete(ApiEndpoints.restaurantSave(id));
-    return _isSaved(json, fallback: false);
-  }
+  Future<RestaurantSaveModel> unsaveRestaurant(String restaurantId) async {
+    final response = await ApiClient.delete(
+      ApiEndpoints.saveRestaurant(restaurantId),
+    );
 
-  bool _isSaved(dynamic json, {required bool fallback}) {
-    if (json is Map && json['isSaved'] is bool) return json['isSaved'] as bool;
-    return fallback;
+    return RestaurantSaveModel.fromJson(
+      Map<String, dynamic>.from(response as Map),
+    );
   }
 }

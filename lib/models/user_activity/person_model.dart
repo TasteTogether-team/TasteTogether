@@ -1,124 +1,52 @@
-// ignore_for_file: deprecated_member_use
-/// Followers / Following list ka aik banda
+import 'package:tastetogether/models/user_activity/userapimodel/user_follower_model.dart';
+import 'package:tastetogether/models/user_activity/userapimodel/user_following_model.dart';
+
 class Person {
-  final String id;
-  final String name;
-  final String username;
-  final String initials;
-
-  /// UserAvatar ka style: 0 = sand, 1 = terracotta, 2 = charcoal
-  final int avatarStyle;
-  final bool isFollowing;
-
   const Person({
     required this.id,
     required this.name,
     required this.username,
     required this.initials,
-    required this.avatarStyle,
-    this.isFollowing = false,
+    required this.isFollowing,
+    this.avatarColor,
+    this.avatarUrl,
   });
 
-  Person copyWith({bool? isFollowing}) => Person(
-    id: id,
-    name: name,
-    username: username,
-    initials: initials,
-    avatarStyle: avatarStyle,
-    isFollowing: isFollowing ?? this.isFollowing,
+  final String id;
+  final String name;
+  final String username;
+  final String initials;
+
+  final String? avatarColor;
+
+  final String? avatarUrl;
+
+  final bool isFollowing;
+
+  static String buildInitials(String name, String username) {
+    final source = name.trim().isNotEmpty ? name : username;
+    final parts = source.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+
+  factory Person.fromFollower(FollowerUserModel u) => Person(
+    id: u.id,
+    name: u.fullName,
+    username: u.username,
+    initials: buildInitials(u.fullName, u.username),
+    avatarColor: u.avatarColor,
+    avatarUrl: u.avatarUrl,
+    isFollowing: u.isFollowing,
   );
 
-  ////  later on API use here (fromJson) ////
+  factory Person.fromFollowing(FollowingUserModel u) => Person(
+    id: u.id,
+    name: u.fullName,
+    username: u.username,
+    initials: buildInitials(u.fullName, u.username),
+    avatarColor: u.avatarColor,
+    avatarUrl: u.avatarUrl,
+    isFollowing: u.isFollowing,
+  );
 }
-
-/// Dummy data later remove and we use api ////
-const List<Person> dummyFollowers = [
-  Person(
-    id: '1',
-    name: 'Sofia Marchetti',
-    username: 'sofia.bites',
-    initials: 'SM',
-    avatarStyle: 0,
-    isFollowing: true,
-  ),
-  Person(
-    id: '2',
-    name: 'Lucas Meyer',
-    username: 'lucas.m',
-    initials: 'LM',
-    avatarStyle: 1,
-  ),
-  Person(
-    id: '3',
-    name: 'Hira Khan',
-    username: 'hira.cooks',
-    initials: 'HK',
-    avatarStyle: 2,
-    isFollowing: true,
-  ),
-  Person(
-    id: '4',
-    name: 'Priya Nair',
-    username: 'priya.n',
-    initials: 'PN',
-    avatarStyle: 0,
-  ),
-  Person(
-    id: '5',
-    name: 'Omar Siddiqui',
-    username: 'omar.s',
-    initials: 'OS',
-    avatarStyle: 1,
-    isFollowing: true,
-  ),
-  Person(
-    id: '6',
-    name: 'Mei Tanaka',
-    username: 'mei.tanaka',
-    initials: 'MT',
-    avatarStyle: 2,
-  ),
-  Person(
-    id: '7',
-    name: 'Amina Raza',
-    username: 'amina.eats',
-    initials: 'AR',
-    avatarStyle: 1,
-    isFollowing: true,
-  ),
-  Person(
-    id: '8',
-    name: 'Noah Reyes',
-    username: 'noah.r',
-    initials: 'NR',
-    avatarStyle: 0,
-  ),
-];
-
-/// "Following" tab ke liye (jin ko ye banda follow karta hai)
-const List<Person> dummyFollowing = [
-  Person(
-    id: '1',
-    name: 'Amina Raza',
-    username: 'amina.eats',
-    initials: 'AR',
-    avatarStyle: 1,
-    isFollowing: true,
-  ),
-  Person(
-    id: '2',
-    name: 'Hira Khan',
-    username: 'hira.cooks',
-    initials: 'HK',
-    avatarStyle: 2,
-    isFollowing: true,
-  ),
-  Person(
-    id: '3',
-    name: 'Sofia Marchetti',
-    username: 'sofia.bites',
-    initials: 'SM',
-    avatarStyle: 0,
-    isFollowing: true,
-  ),
-];

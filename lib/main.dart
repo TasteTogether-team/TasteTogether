@@ -1,21 +1,40 @@
-// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'package:tastetogether/services/api/token_storage.dart';
+import 'package:tastetogether/services/FCM/fcm_service.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
 import 'package:tastetogether/views/authentication/welcomescreen.dart';
 import 'package:tastetogether/views/main_application/bottom_navbar.dart';
+
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await TokenStorage.init();
 
-  // Login, logout, and 401 handling across the app
   Get.put(AuthController(), permanent: true);
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+
+    FcmService.to.ready = true;
+
+    FcmService.to.startListening();
+
+    if (TokenStorage.hasToken) {
+      await FcmService.to.register();
+    }
+  } catch (e) {
+    debugPrint('Firebase initialization failed: $e');
+  }
 
   runApp(const MyApp());
 }
@@ -32,12 +51,10 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'TasteTogether',
 
-        // Design mein splash nahi: token hai to Home, warna Welcome
         home: TokenStorage.hasToken
             ? BottomNavbarScreen()
             : const WelcomeScreen(),
 
-        // Tablet / web par width 480 tak, text scale 0.9 - 1.2
         builder: (context, child) {
           const maxWidth = 480.0;
           final mq = MediaQuery.of(context);

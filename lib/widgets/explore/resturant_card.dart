@@ -1,15 +1,15 @@
+// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/main_application/resturant_model.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
 
-
 class RestaurantCard extends StatelessWidget {
-  final Restaurant restaurant;
+  final ExploreRestaurantModel restaurant;
   final Color placeholderColor;
   final VoidCallback? onTap;
 
@@ -38,7 +38,7 @@ class RestaurantCard extends StatelessWidget {
               aspectRatio: 232 / 108,
               child: PhotoPlaceholder(
                 label: restaurant.name,
-                imageUrl: restaurant.imageUrl,
+                imageUrl: restaurant.photoUrl,
                 placeholderColor: placeholderColor,
                 iconSize: 24,
                 spacing: 4,
@@ -62,7 +62,9 @@ class RestaurantCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${restaurant.cuisine} · ${restaurant.area}',
+                    restaurant.neighborhood.isEmpty
+                        ? restaurant.cuisine
+                        : '${restaurant.cuisine} · ${restaurant.neighborhood}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -82,7 +84,7 @@ class RestaurantCard extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         Text(
-                          restaurant.rating.toStringAsFixed(1),
+                          restaurant.avgRating.toStringAsFixed(1),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,

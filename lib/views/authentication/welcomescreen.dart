@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../theme/appcolors.dart';
+import '../../utils/app_assets.dart';
 import '../../widgets/common/app_logo.dart';
 import '../../widgets/auth/auth_footer_link.dart';
 import '../../widgets/common/custom_button.dart';
@@ -12,8 +13,6 @@ import '../../widgets/common/custom_button.dart';
 import 'package:tastetogether/views/authentication/login_view.dart';
 import 'package:tastetogether/views/authentication/signupscreen.dart';
 
-/// Screen 1 of 4 - "01 · Welcome" in the design.
-/// No controller needed: it only navigates.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -30,7 +29,7 @@ class WelcomeScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 28.h),
                 child: Column(
                   children: [
-                    // Photo collage: two columns, the right one starts lower.
+
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -41,12 +40,14 @@ class WelcomeScreen extends StatelessWidget {
                                 label: 'Photo · Ramen',
                                 color: AppColors.photoPlaceholder1,
                                 height: 200,
+                                imagePath: AppAssets.welcomeRamen,
                               ),
                               SizedBox(height: 12.h),
                               PhotoTile(
                                 label: 'Photo · Pastry',
                                 color: AppColors.photoPlaceholder3,
                                 height: 150,
+                                imagePath: AppAssets.welcomePastry,
                               ),
                             ],
                           ),
@@ -61,12 +62,14 @@ class WelcomeScreen extends StatelessWidget {
                                   label: 'Photo · Margherita',
                                   color: AppColors.fieldBorder,
                                   height: 150,
+                                  imagePath: AppAssets.welcomeMargherita,
                                 ),
                                 SizedBox(height: 12.h),
                                 PhotoTile(
                                   label: 'Photo · Lamb kofta',
                                   color: AppColors.photoPlaceholder2,
                                   height: 200,
+                                  imagePath: AppAssets.welcomeKofta,
                                 ),
                               ],
                             ),
@@ -121,43 +124,54 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Placeholder photo (the design also shows grey placeholders here).
-/// To use real photos later: replace the child with
-/// Image.asset(...) inside a ClipRRect.
 class PhotoTile extends StatelessWidget {
-  const PhotoTile({super.key, 
+  const PhotoTile({
+    super.key,
     required this.label,
     required this.color,
     required this.height,
+    this.imagePath,
   });
 
   final String label;
   final Color color;
-  final double height; // design pixels
+  final double height;
+  final String? imagePath;
+
+  Widget buildPlaceholder() => Container(
+        color: color,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.image_outlined,
+                size: 26.sp, color: AppColors.textPrimary),
+            SizedBox(height: 6.h),
+            Text(
+              label,
+              style: GoogleFonts.dmSans(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height.h,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20.r),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.image_outlined, size: 26.sp, color: AppColors.textPrimary),
-          SizedBox(height: 6.h),
-          Text(
-            label,
-            style: GoogleFonts.dmSans(
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20.r),
+      child: SizedBox(
+        height: height.h,
+        width: double.infinity,
+        child: imagePath == null
+            ? buildPlaceholder()
+            : Image.asset(
+                imagePath!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => buildPlaceholder(),
+              ),
       ),
     );
   }

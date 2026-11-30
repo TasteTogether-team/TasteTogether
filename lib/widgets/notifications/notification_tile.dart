@@ -1,13 +1,13 @@
+// Used in the Notifications screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-//import 'package:tastetogether/models/notification_model.dart';
-import 'package:tastetogether/models/user_activity/notification_model.dart';
+import 'package:tastetogether/models/user_activity/notificationapimodel/notification_ui_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/utils/helpers.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
-/// Notifications ki aik row: avatar + "**username** message" + time (+ unread dot) + thumbnail
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
@@ -20,6 +20,12 @@ class NotificationTile extends StatelessWidget {
   final Color thumbnailColor;
   final VoidCallback onTap;
 
+  Widget placeholder() => Icon(
+    Icons.image_outlined,
+    size: 20.r,
+    color: AppColors.textPrimary,
+  );
+
   @override
   Widget build(BuildContext context) {
     final n = notification;
@@ -28,7 +34,7 @@ class NotificationTile extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          // unread rows white, earlier rows background par
+
           color: n.isUnread ? AppColors.surface : null,
           border: const Border(bottom: BorderSide(color: AppColors.border)),
         ),
@@ -39,7 +45,10 @@ class NotificationTile extends StatelessWidget {
               initials: n.initials,
               size: 44,
               fontSize: 15,
-              style: n.avatarStyle,
+              color: (n.avatarColor ?? '').isEmpty
+                  ? null
+                  : colorFromHex(n.avatarColor, fallback: AppColors.primary),
+              imageUrl: n.avatarUrl,
             ),
             Expanded(
               child: Column(
@@ -90,15 +99,19 @@ class NotificationTile extends StatelessWidget {
               Container(
                 width: 48.r,
                 height: 48.r,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: thumbnailColor,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(
-                  Icons.image_outlined,
-                  size: 20.r,
-                  color: AppColors.textPrimary,
-                ),
+
+                child: (n.thumbnailUrl ?? '').isEmpty
+                    ? placeholder()
+                    : Image.network(
+                        n.thumbnailUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => placeholder(),
+                      ),
               ),
           ],
         ),

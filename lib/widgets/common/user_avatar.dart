@@ -1,9 +1,9 @@
+// Used in 11 screens: Home Feed, Comments, Dish Details, Restaurant Details, All Reviews, Profile, Public Profile, Edit Profile, Followers, Notifications, Settings.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
-/// Initials wala gol avatar. style: 0 = sand, 1 = terracotta, 2 = charcoal
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -12,9 +12,9 @@ class UserAvatar extends StatelessWidget {
     this.fontSize = 14,
     this.style = 0,
     this.color,
+    this.imageUrl,
   });
 
-  /// "Layla Hassan" -> "LH". Naam khali ho to khali string.
   static String initialsOf(String name) {
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     return words.take(2).map((w) => w[0].toUpperCase()).join();
@@ -25,8 +25,9 @@ class UserAvatar extends StatelessWidget {
   final double fontSize;
   final int style;
 
-  /// null nahi to style ki jagah ye rang (API ka avatarColor)
   final Color? color;
+
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -38,19 +39,34 @@ class UserAvatar extends StatelessWidget {
             _ => (AppColors.border, AppColors.textPrimary),
           };
 
+    final label = Text(
+      initials,
+      style: TextStyle(
+        fontSize: fontSize.sp,
+        fontWeight: FontWeight.w700,
+        color: fg,
+      ),
+    );
+    final url = imageUrl?.trim() ?? '';
+
     return Container(
       width: size.r,
       height: size.r,
       alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Text(
-        initials,
-        style: TextStyle(
-          fontSize: fontSize.sp,
-          fontWeight: FontWeight.w700,
-          color: fg,
-        ),
-      ),
+      child: url.isEmpty
+          ? label
+          : Image.network(
+              url,
+              width: size.r,
+              height: size.r,
+              fit: BoxFit.cover,
+
+              errorBuilder: (_, _, _) => label,
+              loadingBuilder: (_, child, progress) =>
+                  progress == null ? child : label,
+            ),
     );
   }
 }
