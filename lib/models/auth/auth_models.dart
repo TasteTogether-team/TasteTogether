@@ -6,6 +6,7 @@ int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 bool toBool(dynamic v, {bool fallback = true}) =>
     v is bool ? v : fallback;
 
+/// Push notification switches: likes / saves / follows / comments.
 class PushPrefs {
   const PushPrefs({
     this.likes = true,
@@ -51,6 +52,7 @@ class PushPrefs {
   }
 }
 
+/// Email switches: tips / digest.
 class EmailPrefs {
   const EmailPrefs({this.tips = true, this.digest = true});
 
@@ -78,6 +80,7 @@ class EmailPrefs {
   }
 }
 
+/// User model shared by authentication and Users APIs.
 class UserModel {
   const UserModel({
     required this.id,
@@ -100,22 +103,27 @@ class UserModel {
   final String fullName;
   final String username;
 
+  /// Available in the logged-in user's profile.
   final String? email;
 
   final String bio;
 
+  /// Null means no profile photo.
   final String? avatarUrl;
 
+  /// Hex color, for example "#6B9080".
   final String? avatarColor;
 
   final int followerCount;
   final int followingCount;
   final int reviewCount;
 
+  /// Following status returned by GET /api/users/{id}.
   final bool isFollowing;
 
   final DateTime? createdAt;
 
+  /// Available when the API returns the user's notification preferences.
   final PushPrefs? pushPrefs;
   final EmailPrefs? emailPrefs;
 
@@ -148,6 +156,7 @@ class UserModel {
     );
   }
 
+  /// Returns initials for the profile avatar.
   String get initials {
     final words = fullName
         .trim()
@@ -185,6 +194,7 @@ class UserModel {
   }
 }
 
+/// Login / signup response: { "token": "...", "user": { ... } }
 class AuthResponse {
   const AuthResponse({
     required this.token,
@@ -199,7 +209,7 @@ class AuthResponse {
     final user = json['user'];
 
     if (token.isEmpty || user is! Map) {
-      throw const FormatException('Login response is missing the token or user.');
+      throw const FormatException('token ya user missing');
     }
 
     return AuthResponse(

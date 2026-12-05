@@ -1,4 +1,3 @@
-// Used in the Comments screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +5,7 @@ import 'package:tastetogether/models/main_application/post_models.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Comments ke upar wala "amina.eats reviewed Charred Lamb Kofta" card
 class PostSummaryCard extends StatelessWidget {
   const PostSummaryCard({super.key, required this.post});
 
@@ -17,7 +17,7 @@ class PostSummaryCard extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-      decoration: const BoxDecoration(
+      decoration:  BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
       ),

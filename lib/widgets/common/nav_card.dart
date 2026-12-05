@@ -1,9 +1,9 @@
-// Used in the Profile screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Icon + title + subtitle + ">" wali tap hone wali card (Profile ka "Saved places")
 class NavCard extends StatelessWidget {
   const NavCard({
     super.key,
@@ -24,13 +24,13 @@ class NavCard extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.r),
         onTap: onTap,
         child: Container(
-          constraints: BoxConstraints(minHeight: 60.h),
+          constraints: BoxConstraints(minHeight: 60.h), // design: 60
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           child: Row(
             spacing: 12.w,

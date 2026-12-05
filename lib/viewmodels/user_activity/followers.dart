@@ -4,13 +4,18 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/user_activity/person_model.dart';
 import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
 
+/// Followers / Following screen ka controller: tabs aur search yahan hain,
+/// lists aur follow / unfollow API wale UserViewModel se aate hain.
 class FollowersViewModel extends GetxController
     with GetSingleTickerProviderStateMixin {
   FollowersViewModel({required this.userId, this.initialTab = 0});
 
+  /// Jis user ke followers / following dikhane hain
   final String userId;
   final int initialTab;
 
+  /// Public Profile wala hi controller (same userId tag), taake data aur
+  /// follow status dono screens par aik jaise rahein
   late final UserViewModel user;
 
   late final TabController tabController;
@@ -18,6 +23,7 @@ class FollowersViewModel extends GetxController
   final RxString query = ''.obs;
   final searchController = TextEditingController();
 
+  /// Search aur current tab ke hisaab se jo list dikhni hai
   List<Person> get visible {
     final source = currentTab.value == 0
         ? user.userFollowers.map(Person.fromFollower)
@@ -33,6 +39,7 @@ class FollowersViewModel extends GetxController
         .toList();
   }
 
+  /// Current tab ki list load ho rahi hai
   bool get isListLoading => currentTab.value == 0
       ? user.isFollowersLoading.value
       : user.isFollowingLoading.value;
@@ -54,6 +61,7 @@ class FollowersViewModel extends GetxController
       }
     });
 
+    // username aur counts (tabs ke labels) ke liye
     if (user.viewedUser.value?.id != userId) user.loadUserById(userId);
     user.loadUserFollowers(otherUserId: userId);
     user.loadUserFollowing(otherUserId: userId);
@@ -72,6 +80,7 @@ class FollowersViewModel extends GetxController
   void toggleFollow(Person person) =>
       user.toggleFollow(person.id, fallback: person.isFollowing);
 
+  /// List ke end par agla page
   void loadMore() {
     if (currentTab.value == 0) {
       user.loadMoreFollowers(userId);
@@ -80,6 +89,7 @@ class FollowersViewModel extends GetxController
     }
   }
 
+  /// Dono lists dobara load (error ke baad "Try again")
   void reload() {
     user.loadUserFollowers(otherUserId: userId);
     user.loadUserFollowing(otherUserId: userId);

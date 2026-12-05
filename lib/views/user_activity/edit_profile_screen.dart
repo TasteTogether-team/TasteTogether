@@ -10,6 +10,7 @@ import 'package:tastetogether/widgets/common/custom_text_field.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 
+
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
@@ -22,6 +23,7 @@ class EditProfileScreen extends StatelessWidget {
       children: [
         SizedBox(height: 12.h),
 
+        // Avatar + "Change profile photo"
         Center(
           child: Column(
             children: [
@@ -70,6 +72,8 @@ class EditProfileScreen extends StatelessWidget {
               ),
               SizedBox(height: 16.h),
 
+              // Bio: multi-line field with a "66 / 160" counter inside it.
+              // Stack + Positioned places the counter over the field.
               Stack(
                 children: [
                   CustomTextField(
@@ -84,7 +88,7 @@ class EditProfileScreen extends StatelessWidget {
                   Positioned(
                     right: 14.w,
                     bottom: 8.h,
-
+                    // Rebuilds only this Text every time the bio text changes.
                     child: ValueListenableBuilder<TextEditingValue>(
                       valueListenable: controller.bioController,
                       builder: (context, value, child) {
@@ -117,12 +121,13 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 
+  /// 104px circle (photo or initials) + small dark camera button.
   Widget buildAvatar() {
     return SizedBox(
       width: 104.w,
       height: 104.w,
       child: Stack(
-        clipBehavior: Clip.none,
+        clipBehavior: Clip.none, // lets the camera button overlap the edge
         children: [
           Obx(() {
             final photo = controller.pickedImage.value;
@@ -140,7 +145,7 @@ class EditProfileScreen extends StatelessWidget {
                         fit: BoxFit.cover,
                       ),
               ),
-
+              // No photo -> show initials of the name typed in the field.
               child: photo != null
                   ? null
                   : ValueListenableBuilder<TextEditingValue>(

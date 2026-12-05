@@ -1,4 +1,3 @@
-// Used in 5 screens: Home Feed, Comments, Saved, Followers, Notifications.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +5,8 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import 'outlined_wide_button.dart';
 
+
+/// "Nothing saved yet" jaisi khali screen: gol icon + title + message + button
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -31,7 +32,7 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 96.r,
             height: 96.r,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.border,
               shape: BoxShape.circle,
             ),

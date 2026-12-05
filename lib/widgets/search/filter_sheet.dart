@@ -1,4 +1,3 @@
-// Used in 2 screens: Explore, Search Results.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +6,11 @@ import 'package:tastetogether/models/main_application/search_filters_model.dart'
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
 
+
+
+/// Filters bottom sheet. Explore ka filter button poora sheet kholta hai,
+/// Search ka "Best match" sirf Sort wala hissa (sortOnly: true).
+/// Apply dabane par naye SearchFilters wapas milte hain.
 class FilterSheet extends StatefulWidget {
   const FilterSheet({super.key, required this.initial, this.sortOnly = false});
 

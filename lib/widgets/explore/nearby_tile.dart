@@ -1,8 +1,7 @@
-// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+//import 'package:tastetogether/models/resturant_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 
@@ -22,7 +21,7 @@ class NearbyTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side:  BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -31,7 +30,7 @@ class NearbyTile extends StatelessWidget {
           child: Row(
             spacing: 12.w,
             children: [
-
+              // Photo 72 x 72, radius 12
               ConstrainedBox(
                 constraints: BoxConstraints.tightFor(width: 72.r, height: 72.r),
                 child: ClipRRect(
@@ -46,6 +45,7 @@ class NearbyTile extends StatelessWidget {
                 ),
               ),
 
+              // Details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -4,21 +4,25 @@ import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/search_service.dart';
 
 class SearchViewModel extends GetxController {
-  final SearchService searchService = SearchService();
+  final SearchService _searchService = SearchService();
 
+  // Search state
   final RxString query = ''.obs;
   final RxString selectedType = 'all'.obs;
   final RxString selectedSort = 'best_match'.obs;
 
+  // Search results
   final RxList<SearchRestaurantModel> restaurants =
       <SearchRestaurantModel>[].obs;
 
   final RxList<SearchDishModel> dishes = <SearchDishModel>[].obs;
 
+  // Loading and error state
   final RxBool isLoading = false.obs;
   final RxBool hasSearched = false.obs;
   final RxString errorMessage = ''.obs;
 
+  // Perform search API request
   Future<void> search({
     String? value,
     String? type,
@@ -50,7 +54,7 @@ class SearchViewModel extends GetxController {
       isLoading.value = true;
       errorMessage.value = '';
 
-      final response = await searchService.search(
+      final response = await _searchService.search(
         query: searchQuery,
         type: selectedType.value,
         sort: selectedSort.value,
@@ -65,7 +69,7 @@ class SearchViewModel extends GetxController {
       dishes.clear();
       errorMessage.value = e.message;
       hasSearched.value = true;
-    } catch (_) {
+    } catch (e) {
       restaurants.clear();
       dishes.clear();
       errorMessage.value = 'Something went wrong. Please try again.';
@@ -75,6 +79,7 @@ class SearchViewModel extends GetxController {
     }
   }
 
+  // Clear search results and reset search state
   void clearSearch() {
     query.value = '';
     restaurants.clear();

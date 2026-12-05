@@ -1,4 +1,3 @@
-// Used in the Followers screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,6 +10,7 @@ import 'package:tastetogether/widgets/common/user_avatar.dart';
 
 import 'follow_button.dart';
 
+/// Followers / Following list ki row: avatar + naam/username + Follow button
 class PersonTile extends StatelessWidget {
   const PersonTile({
     super.key,
@@ -24,6 +24,7 @@ class PersonTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleFollow;
 
+  /// Live follow status (follow / unfollow ke baad badalta hai)
   final bool isFollowing;
 
   @override

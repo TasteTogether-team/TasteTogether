@@ -10,6 +10,7 @@ import 'package:tastetogether/services/api/api_endpoints.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 
 class UserService {
+  // Convert API response into Map
   Map<String, dynamic> asMap(dynamic response) {
     if (response is Map<String, dynamic>) {
       return response;
@@ -18,6 +19,7 @@ class UserService {
     throw ApiException('Invalid server response.');
   }
 
+  // Get the logged-in user's profile
   Future<UserModel> getMyProfile() async {
     final response = await ApiClient.get(ApiEndpoints.myProfile);
 
@@ -26,6 +28,7 @@ class UserService {
     return UserModel.fromJson(data);
   }
 
+  // Update the logged-in user's profile
   Future<UserModel> updateMyProfile({
     required Map<String, dynamic> body,
   }) async {
@@ -39,6 +42,7 @@ class UserService {
     return UserModel.fromJson(data);
   }
 
+  // Get another user's profile by ID
   Future<UserModel> getUserById(String otherUserId) async {
     final response = await ApiClient.get(
       ApiEndpoints.user(otherUserId),
@@ -49,6 +53,7 @@ class UserService {
     return UserModel.fromJson(data);
   }
 
+  // Get another user's reviews
   Future<UserReviewsResponse> getUserReviews({
     required String otherUserId,
     int page = 1,
@@ -64,6 +69,7 @@ class UserService {
     return UserReviewsResponse.fromJson(data);
   }
 
+  // Get another user's followers
   Future<UserFollowersResponse> getUserFollowers({
     required String otherUserId,
     String q = '',
@@ -87,6 +93,7 @@ class UserService {
     return UserFollowersResponse.fromJson(data);
   }
 
+  // Get another user's following
   Future<UserFollowingResponse> getUserFollowing({
     required String otherUserId,
     String q = '',
@@ -110,6 +117,7 @@ class UserService {
     return UserFollowingResponse.fromJson(data);
   }
 
+  // Follow another user
   Future<UserFollowModel> postUserFollow({
     required String otherUserId,
   }) async {
@@ -121,7 +129,7 @@ class UserService {
 
     return UserFollowModel.fromJson(data);
   }
-
+// Unfollow another user
 Future<UserFollowModel> deleteUserFollow({
   required String otherUserId,
 }) async {

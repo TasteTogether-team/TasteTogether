@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 
 import 'package:tastetogether/models/auth/auth_models.dart';
 import 'package:tastetogether/models/user_activity/userapimodel/user_follow_model.dart';
@@ -8,15 +9,23 @@ import 'package:tastetogether/models/user_activity/userapimodel/user_reviews_mod
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
 import 'package:tastetogether/services/api_services/user_service.dart';
-import 'package:tastetogether/services/FCM/fcm_sender.dart';
+import 'package:tastetogether/services/fcm/fcm_sender.dart';
 
+/// Users API: my profile, other profile, reviews, followers, following, follow.
+///
+/// Pehle ek hi `isLoading` tha jo doosri call ko chup chaap rok deta tha
+/// (Public Profile par profile + reviews + followers ek saath chalte hain).
+/// Ab har kaam ka apna loading flag hai, aur follow state har user ke liye
+/// alag (id ke hisaab se) hai.
 class UserViewModel extends GetxController {
   final UserService userService = UserService();
   static const int pageSize = 20;
 
+  // ---------------- Profile ----------------
   final Rxn<UserModel> currentUser = Rxn<UserModel>();
   final Rxn<UserModel> viewedUser = Rxn<UserModel>();
 
+  // ---------------- Lists ----------------
   final RxList<UserReviewModel> userReviews = <UserReviewModel>[].obs;
   final RxList<FollowerUserModel> userFollowers = <FollowerUserModel>[].obs;
   final RxList<FollowingUserModel> userFollowing = <FollowingUserModel>[].obs;
@@ -29,10 +38,12 @@ class UserViewModel extends GetxController {
   final hasMoreFollowers = true.obs;
   final hasMoreFollowing = true.obs;
 
+  // ---------------- Follow state (per user id) ----------------
   final RxMap<String, bool> followStates = <String, bool>{}.obs;
   final RxMap<String, int> followerCounts = <String, int>{}.obs;
   final RxSet<String> followingInFlight = <String>{}.obs;
 
+  // ---------------- Loading flags (har kaam ka apna) ----------------
   final isProfileLoading = false.obs;
   final isUpdatingProfile = false.obs;
   final isViewedUserLoading = false.obs;
@@ -42,6 +53,7 @@ class UserViewModel extends GetxController {
 
   final errorMessage = ''.obs;
 
+  /// Purane code ke liye: koi bhi kaam chal raha ho.
   bool get isLoading =>
       isProfileLoading.value ||
       isUpdatingProfile.value ||
@@ -50,32 +62,37 @@ class UserViewModel extends GetxController {
       isFollowersLoading.value ||
       isFollowingLoading.value;
 
+  // =========================== Profile ===========================
+
   Future<void> loadProfile() async {
     if (!TokenStorage.hasToken) return;
-    await runWithLoading(isProfileLoading, () async {
+    await _run(isProfileLoading, () async {
       final user = await userService.getMyProfile();
       currentUser.value = user;
     });
   }
 
+  /// PATCH /users/me. Kamyabi par true.
   Future<bool> updateProfile(Map<String, dynamic> changes) async {
     var ok = false;
-    await runWithLoading(isUpdatingProfile, () async {
+    await _run(isUpdatingProfile, () async {
       currentUser.value = await userService.updateMyProfile(body: changes);
       ok = true;
-      showSuccess('Profile updated successfully.');
+      _showSuccess('Profile updated successfully.');
     });
     return ok;
   }
 
   Future<void> loadUserById(String otherUserId) async {
     if (otherUserId.isEmpty) return;
-    await runWithLoading(isViewedUserLoading, () async {
+    await _run(isViewedUserLoading, () async {
       final user = await userService.getUserById(otherUserId);
       viewedUser.value = user;
-      seedFollowState(user.id, user.isFollowing, user.followerCount);
+      _seedFollow(user.id, user.isFollowing, user.followerCount);
     });
   }
+
+  // =========================== Reviews ===========================
 
   Future<void> loadUserReviews({
     required String otherUserId,
@@ -83,7 +100,7 @@ class UserViewModel extends GetxController {
     int limit = pageSize,
   }) async {
     if (otherUserId.isEmpty) return;
-    await runWithLoading(isReviewsLoading, () async {
+    await _run(isReviewsLoading, () async {
       final response = await userService.getUserReviews(
         otherUserId: otherUserId,
         page: page,
@@ -92,7 +109,7 @@ class UserViewModel extends GetxController {
       if (page == 1) {
         userReviews.assignAll(response.reviews);
       } else {
-        appendUnique(userReviews, response.reviews, (r) => r.id);
+        _appendUnique(userReviews, response.reviews, (r) => r.id);
       }
       reviewsPage.value = response.page;
       hasMoreReviews.value = response.reviews.length >= response.limit;
@@ -104,6 +121,8 @@ class UserViewModel extends GetxController {
     await loadUserReviews(otherUserId: otherUserId, page: reviewsPage.value + 1);
   }
 
+  // =========================== Followers ===========================
+
   Future<void> loadUserFollowers({
     required String otherUserId,
     String q = '',
@@ -111,7 +130,7 @@ class UserViewModel extends GetxController {
     int limit = pageSize,
   }) async {
     if (otherUserId.isEmpty) return;
-    await runWithLoading(isFollowersLoading, () async {
+    await _run(isFollowersLoading, () async {
       final response = await userService.getUserFollowers(
         otherUserId: otherUserId,
         q: q,
@@ -121,10 +140,10 @@ class UserViewModel extends GetxController {
       if (page == 1) {
         userFollowers.assignAll(response.users);
       } else {
-        appendUnique(userFollowers, response.users, (u) => u.id);
+        _appendUnique(userFollowers, response.users, (u) => u.id);
       }
       for (final u in response.users) {
-        seedFollowState(u.id, u.isFollowing, u.followerCount);
+        _seedFollow(u.id, u.isFollowing, u.followerCount);
       }
       followersPage.value = response.page;
       hasMoreFollowers.value = response.users.length >= response.limit;
@@ -140,6 +159,8 @@ class UserViewModel extends GetxController {
     );
   }
 
+  // =========================== Following ===========================
+
   Future<void> loadUserFollowing({
     required String otherUserId,
     String q = '',
@@ -147,7 +168,7 @@ class UserViewModel extends GetxController {
     int limit = pageSize,
   }) async {
     if (otherUserId.isEmpty) return;
-    await runWithLoading(isFollowingLoading, () async {
+    await _run(isFollowingLoading, () async {
       final response = await userService.getUserFollowing(
         otherUserId: otherUserId,
         q: q,
@@ -157,10 +178,10 @@ class UserViewModel extends GetxController {
       if (page == 1) {
         userFollowing.assignAll(response.users);
       } else {
-        appendUnique(userFollowing, response.users, (u) => u.id);
+        _appendUnique(userFollowing, response.users, (u) => u.id);
       }
       for (final u in response.users) {
-        seedFollowState(u.id, u.isFollowing, u.followerCount);
+        _seedFollow(u.id, u.isFollowing, u.followerCount);
       }
       followingPage.value = response.page;
       hasMoreFollowing.value = response.users.length >= response.limit;
@@ -175,6 +196,8 @@ class UserViewModel extends GetxController {
       page: followingPage.value + 1,
     );
   }
+
+  // =========================== Follow / Unfollow ===========================
 
   bool isFollowingUser(String userId, {bool fallback = false}) =>
       followStates[userId] ?? fallback;
@@ -193,16 +216,16 @@ class UserViewModel extends GetxController {
   }
 
   Future<void> followUser(String otherUserId) =>
-      runFollowAction(otherUserId, () {
+      _followAction(otherUserId, () {
         return userService.postUserFollow(otherUserId: otherUserId);
       });
 
   Future<void> unfollowUser(String otherUserId) =>
-      runFollowAction(otherUserId, () {
+      _followAction(otherUserId, () {
         return userService.deleteUserFollow(otherUserId: otherUserId);
       });
 
-  Future<void> runFollowAction(
+  Future<void> _followAction(
     String otherUserId,
     Future<UserFollowModel> Function() request,
   ) async {
@@ -210,26 +233,28 @@ class UserViewModel extends GetxController {
     followingInFlight.add(otherUserId);
     try {
       final response = await request();
-      seedFollowState(otherUserId, response.isFollowing, response.followerCount);
+      _seedFollow(otherUserId, response.isFollowing, response.followerCount);
       if (response.isFollowing) FcmSender.notifyFollow(toUserId: otherUserId);
     } on ApiException catch (error) {
-      showError(error.message);
+      _showError(error.message);
     } on FormatException {
-      showError('Invalid server response. Please try again.');
+      _showError('Invalid server response. Please try again.');
     } catch (_) {
-      showError('Something went wrong. Please try again.');
+      _showError('Something went wrong. Please try again.');
     } finally {
       followingInFlight.remove(otherUserId);
     }
   }
 
-  void seedFollowState(String id, bool isFollowing, int followerCount) {
+  void _seedFollow(String id, bool isFollowing, int followerCount) {
     if (id.isEmpty) return;
     followStates[id] = isFollowing;
     followerCounts[id] = followerCount;
   }
 
-  void appendUnique<T>(
+  // =========================== Helpers ===========================
+
+  void _appendUnique<T>(
     RxList<T> target,
     List<T> incoming,
     String Function(T) idOf,
@@ -240,7 +265,8 @@ class UserViewModel extends GetxController {
     }
   }
 
-  Future<void> runWithLoading(RxBool flag, Future<void> Function() operation) async {
+  /// Sirf us flag ko guard karta hai jo is kaam ka hai, doosre kaam nahi rukte.
+  Future<void> _run(RxBool flag, Future<void> Function() operation) async {
     if (flag.value) return;
     flag.value = true;
     errorMessage.value = '';
@@ -248,25 +274,27 @@ class UserViewModel extends GetxController {
       await operation();
     } on ApiException catch (error) {
       errorMessage.value = error.message;
-      showError(error.message);
+      _showError(error.message);
     } on FormatException {
       errorMessage.value = 'Invalid server response. Please try again.';
-      showError(errorMessage.value);
+      _showError(errorMessage.value);
     } catch (_) {
       errorMessage.value = 'Something went wrong. Please try again.';
-      showError(errorMessage.value);
+      _showError(errorMessage.value);
     } finally {
       flag.value = false;
     }
   }
 
-  void showSuccess(String message) {
-    Get.snackbar('Success', message, snackPosition: SnackPosition.BOTTOM);
+  void _showSuccess(String message) {
+    AppSnack.success(message);
   }
 
-  void showError(String message) {
-    Get.snackbar('Error', message, snackPosition: SnackPosition.BOTTOM);
+  void _showError(String message) {
+    AppSnack.error(message);
   }
+
+  // =========================== Clear ===========================
 
   void clearProfile() {
     currentUser.value = null;

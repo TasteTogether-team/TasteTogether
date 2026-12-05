@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
-
 import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
 import 'package:tastetogether/views/main_application/resturant_details.dart';
 import 'package:tastetogether/views/main_application/dish_details.dart';
@@ -9,7 +8,7 @@ import 'package:tastetogether/views/user_activity/followers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
@@ -18,26 +17,29 @@ import 'package:tastetogether/widgets/profile/follow_button.dart';
 import 'package:tastetogether/widgets/profile/profile_summary.dart';
 import 'package:tastetogether/widgets/profile/reviews_section.dart';
 
+/// Screen 17 · Other User's Profile
 class PublicProfile extends StatelessWidget {
   PublicProfile({super.key, required this.userId});
 
   final String userId;
 
-  late final UserViewModel controller = createController();
+  // har user ka apna controller: Followers screen bhi yehi use karti hai
+  late final UserViewModel controller = _initController();
 
-  UserViewModel createController() {
-    final userViewModel = Get.put(UserViewModel(), tag: userId);
-
-    userViewModel.clearViewedUser();
-
+  UserViewModel _initController() {
+    final vm = Get.put(UserViewModel(), tag: userId);
+    // pichle user ka data na dikhe
+    vm.clearViewedUser();
+    // build ke dauran state change na ho, isliye microtask mein load
     Future.microtask(() {
-      userViewModel.loadUserById(userId);
-      userViewModel.loadUserReviews(otherUserId: userId);
+      vm.loadUserById(userId);
+      vm.loadUserReviews(otherUserId: userId);
     });
-    return userViewModel;
+    return vm;
   }
 
-  Widget buildStatusView() {
+  /// Profile aane tak (ya error par) dikhne wali screen
+  Widget _statusView() {
     final error = controller.errorMessage.value;
     final failed = error.isNotEmpty && !controller.isViewedUserLoading.value;
     return Scaffold(
@@ -68,7 +70,7 @@ class PublicProfile extends StatelessWidget {
                   ],
                 ),
               )
-            : const CircularProgressIndicator(color: AppColors.primary),
+            : CircularProgressIndicator(color: AppColors.primary),
       ),
     );
   }
@@ -77,8 +79,9 @@ class PublicProfile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final profile = controller.viewedUser.value;
-      if (profile == null || profile.id != userId) return buildStatusView();
+      if (profile == null || profile.id != userId) return _statusView();
 
+      // Apni hi profile (jaise Followers list se) ho to Follow / options nahi
       final myId = Get.isRegistered<UserViewModel>()
           ? Get.find<UserViewModel>().currentUser.value?.id
           : null;
@@ -100,13 +103,13 @@ class PublicProfile extends StatelessWidget {
           if (!isSelf)
             IconButton(
               tooltip: 'More options',
-              onPressed: () => openOptions(profile.username),
+              onPressed: () => _openOptions(profile.username),
               icon: Icon(Icons.more_horiz_rounded, size: 22.r),
             ),
         ],
       ),
       body: NotificationListener<ScrollNotification>(
-
+        // reviews grid ke end par agla page
         onNotification: (n) {
           if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
             controller.loadMoreUserReviews(userId);
@@ -120,7 +123,7 @@ class PublicProfile extends StatelessWidget {
           controller.loadUserReviews(otherUserId: userId),
         ]),
         child: SingleChildScrollView(
-
+        // list chhoti ho tab bhi pull-to-refresh chale
         physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           children: [
@@ -178,22 +181,28 @@ class PublicProfile extends StatelessWidget {
     });
   }
 
-  void openOptions(String username) {
+  /// Profile options (design: Share, Copy link, Mute, Block, Report)
+  void _openOptions(String username) {
     ActionSheet.show([
       SheetAction(
         icon: Icons.ios_share_rounded,
         label: 'Share profile',
-
+        // TODO: share sheet (share_plus) + asli deep link jab backend ready ho
         onTap: () {},
       ),
       SheetAction(
         icon: Icons.link_rounded,
         label: 'Copy profile link',
         onTap: () {
+          // TODO: asli deep link jab backend ready ho
           Clipboard.setData(
             ClipboardData(text: 'https://tastetogether.app/u/$username'),
           );
-          Get.snackbar('Link copied', 'Profile link copied.');
+          AppSnack.info(
+            'Profile link copied.',
+            title: 'Link copied',
+            position: SnackPosition.TOP,
+          );
         },
       ),
       SheetAction(
@@ -204,7 +213,8 @@ class PublicProfile extends StatelessWidget {
           message:
               'Their reviews won’t show in your Home or Community feed. You will still follow each other, and they are not told.',
           confirmLabel: 'Mute',
-
+          // TODO: API - mute user. Phir Home / Community feed se unki posts hatana.
+          // Design: Mute ke baad isi profile par wapas.
           onConfirm: () {},
         ),
       ),
@@ -217,8 +227,9 @@ class PublicProfile extends StatelessWidget {
           message:
               'They won’t be able to see your profile or reviews, and you won’t see theirs. They are not told that you blocked them.',
           confirmLabel: 'Block',
-
+          // TODO: API - block user
           onConfirm: () {
+            // Design: Block ke baad Home Feed par
             Get.until((route) => route.isFirst);
             Get.find<BottomNavbarViewModel>().changeIndex(0);
           },
@@ -228,7 +239,7 @@ class PublicProfile extends StatelessWidget {
         icon: Icons.flag_outlined,
         label: 'Report user',
         destructive: true,
-
+        // TODO: API - report user (design mein iska alag screen nahi)
         onTap: () {},
       ),
     ]);

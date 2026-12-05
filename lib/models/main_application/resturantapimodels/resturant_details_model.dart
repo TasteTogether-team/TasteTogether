@@ -59,6 +59,7 @@ class RestaurantDetailsModel {
   }
 }
 
+// Represents a popular dish included in the restaurant details response.
 class PopularDishModel {
   final String id;
   final String restaurantId;

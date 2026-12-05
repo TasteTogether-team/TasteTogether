@@ -4,15 +4,18 @@ import 'package:tastetogether/models/main_application/feedapimodels/homefeed_mod
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/homefeed_service.dart';
 
-class HomeFeedViewModel extends GetxController {
-  final HomeFeedService homeFeedService = HomeFeedService();
 
-  final RxList<HomeFeedReviewModel> reviews =
+class HomeFeedViewModel extends GetxController {
+  final HomeFeedService _homeFeedService = HomeFeedService();
+
+  // Feed state
+   RxList<HomeFeedReviewModel> reviews =
       <HomeFeedReviewModel>[].obs;
 
   final RxString selectedTab = 'community'.obs;
   final RxInt currentPage = 1.obs;
 
+  // Loading and pagination state
   final RxBool isLoading = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxBool hasMore = true.obs;
@@ -27,6 +30,7 @@ class HomeFeedViewModel extends GetxController {
     fetchHomeFeed();
   }
 
+  // Fetch home feed
   Future<void> fetchHomeFeed({String? tab}) async {
     if (tab != null) {
       selectedTab.value = tab;
@@ -38,18 +42,20 @@ class HomeFeedViewModel extends GetxController {
       currentPage.value = 1;
       hasMore.value = true;
 
-      final response = await homeFeedService.getHomeFeed(
+      final response = await _homeFeedService.getHomeFeed(
         tab: selectedTab.value,
         page: currentPage.value,
         limit: pageLimit,
       );
 
       reviews.assignAll(response.reviews);
+            reviews(response.reviews);
+
       hasMore.value = response.reviews.length >= response.limit;
     } on ApiException catch (e) {
       reviews.clear();
       errorMessage.value = e.message;
-    } catch (_) {
+    } catch (e) {
       reviews.clear();
       errorMessage.value = 'Something went wrong. Please try again.';
     } finally {
@@ -57,12 +63,14 @@ class HomeFeedViewModel extends GetxController {
     }
   }
 
+  // Change feed tab
   Future<void> changeTab(String tab) async {
     if (selectedTab.value == tab) return;
 
     await fetchHomeFeed(tab: tab);
   }
 
+  // Load next page
   Future<void> loadMoreFeed() async {
     if (isLoading.value || isLoadingMore.value || !hasMore.value) {
       return;
@@ -73,7 +81,7 @@ class HomeFeedViewModel extends GetxController {
 
       final nextPage = currentPage.value + 1;
 
-      final response = await homeFeedService.getHomeFeed(
+      final response = await _homeFeedService.getHomeFeed(
         tab: selectedTab.value,
         page: nextPage,
         limit: pageLimit,
@@ -87,13 +95,14 @@ class HomeFeedViewModel extends GetxController {
       hasMore.value = response.reviews.length >= response.limit;
     } on ApiException catch (e) {
       errorMessage.value = e.message;
-    } catch (_) {
+    } catch (e) {
       errorMessage.value = 'Unable to load more reviews.';
     } finally {
       isLoadingMore.value = false;
     }
   }
 
+  // Refresh feed
   Future<void> refreshFeed() async {
     await fetchHomeFeed();
   }

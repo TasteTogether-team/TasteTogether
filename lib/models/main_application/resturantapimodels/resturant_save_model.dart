@@ -1,5 +1,5 @@
 
-
+// Represents the response returned when a restaurant is saved or unsaved.
 class RestaurantSaveModel {
   final bool isSaved;
 

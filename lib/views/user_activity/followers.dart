@@ -13,6 +13,7 @@ import 'package:tastetogether/widgets/explore/custom_searchfield.dart';
 import 'package:tastetogether/widgets/home_feed/tabbar.dart';
 import 'package:tastetogether/widgets/profile/person_tile.dart';
 
+/// Screen 18 · Followers / Following (profile ke stats par tap se khulti hai)
 class Followers extends StatelessWidget {
   Followers({super.key, required this.userId, this.initialTab = 0});
 
@@ -44,7 +45,7 @@ class Followers extends StatelessWidget {
       ),
       body: Column(
         children: [
-
+          // 2 barabar tabs (design: flex 1 + flex 1)
           Obx(() {
             final user = controller.user.viewedUser.value;
             return AppTabBar(
@@ -77,7 +78,7 @@ class Followers extends StatelessWidget {
             child: Obx(() {
               final list = controller.visible;
               if (list.isEmpty && controller.isListLoading) {
-                return const Center(
+                return  Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
                 );
               }
@@ -115,7 +116,7 @@ class Followers extends StatelessWidget {
                 );
               }
               return NotificationListener<ScrollNotification>(
-
+                // list ke end par agla page
                 onNotification: (n) {
                   if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
                     controller.loadMore();

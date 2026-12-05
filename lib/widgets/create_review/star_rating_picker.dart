@@ -1,9 +1,9 @@
-// Used in the Create Review screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// 5 bari stars (34) + rating ka label ("Great") right par
 class StarRatingPicker extends StatelessWidget {
   const StarRatingPicker({
     super.key,

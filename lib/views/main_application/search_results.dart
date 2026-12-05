@@ -10,7 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
-
+//import 'package:tastetogether/viewmodels/main_application_models/search_results_viewmodel/search_results_view_model.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
 import 'package:tastetogether/widgets/search/filter_sheet.dart';
@@ -26,8 +26,10 @@ class SearchResults extends StatelessWidget {
 
   final String query;
 
+  /// "See all" se aaye to Restaurants / Dishes chip pehle se select
   final int initialFilter;
 
+  /// Explore ke Filters sheet se aaye hue filters
   final SearchFilters filters;
 
   late final SearchResultsViewModel controller = Get.put(
@@ -38,11 +40,11 @@ class SearchResults extends StatelessWidget {
     ),
   );
 
-  static const colors = [
-    AppColors.fieldBorder,
-    AppColors.photoPlaceholder3,
-    AppColors.photoPlaceholder2,
-    AppColors.photoPlaceholder1,
+  static List<Color> get colors => [
+    AppColors.fieldBorder, // #D2B7A3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.photoPlaceholder1, // #E2CDBD
   ];
 
   void open(SearchResult r) {
@@ -68,6 +70,7 @@ class SearchResults extends StatelessWidget {
               onChanged: controller.onQueryChanged,
             ),
 
+            // filter chips
             Obx(
               () => ChipRow(
                 labels: SearchResultsViewModel.filters,
@@ -76,6 +79,7 @@ class SearchResults extends StatelessWidget {
               ),
             ),
 
+            // count + sort
             Padding(
               padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 0),
               child: SizedBox(
@@ -83,7 +87,7 @@ class SearchResults extends StatelessWidget {
                 child: Row(
                   spacing: 12.w,
                   children: [
-
+                    // lamba query aaye to ... lag jaye, Row phate nahi
                     Expanded(
                       child: Obx(
                         () => Text(
@@ -134,11 +138,12 @@ class SearchResults extends StatelessWidget {
               ),
             ),
 
+            // results
             Expanded(
               child: Obx(() {
                 final list = controller.filtered;
                 if (list.isEmpty && controller.isLoading.value) {
-                  return const Center(
+                  return  Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   );
                 }
@@ -179,7 +184,7 @@ class SearchResults extends StatelessWidget {
                     separatorBuilder: (_, _) => SizedBox(height: 12.h),
                     itemBuilder: (_, i) {
                       if (i == list.length) {
-                        return const Padding(
+                        return  Padding(
                           padding: EdgeInsets.symmetric(vertical: 12),
                           child: Center(
                             child: CircularProgressIndicator(

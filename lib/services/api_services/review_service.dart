@@ -5,6 +5,7 @@ import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 
 class ReviewService {
+  // Create a new review.
   Future<ReviewModel> createReview({
     required String restaurantId,
     required String dishId,
@@ -28,6 +29,7 @@ class ReviewService {
     );
   }
 
+  // Get a review by ID.
   Future<ReviewModel> getReview(String reviewId) async {
     final response = await ApiClient.get(
       ApiEndpoints.reviewById(reviewId),
@@ -38,6 +40,7 @@ class ReviewService {
     );
   }
 
+  // Like a review.
   Future<ReviewLikeModel> likeReview(String reviewId) async {
     final response = await ApiClient.post(
       ApiEndpoints.likeReview(reviewId),
@@ -48,6 +51,7 @@ class ReviewService {
     );
   }
 
+  // Unlike a review.
   Future<ReviewLikeModel> unlikeReview(String reviewId) async {
     final response = await ApiClient.delete(
       ApiEndpoints.likeReview(reviewId),
@@ -58,6 +62,7 @@ class ReviewService {
     );
   }
 
+  // Delete a review.
   Future<void> deleteReview(String reviewId) async {
     await ApiClient.delete(
       ApiEndpoints.reviewById(reviewId),

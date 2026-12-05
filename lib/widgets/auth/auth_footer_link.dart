@@ -1,10 +1,11 @@
-// Used in 5 screens: Welcome, Login, Sign Up, Forgot Password, Reset Password.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Bottom line such as: "Already have an account? Log in".
+/// Used on all four screens.
 class AuthFooterLink extends StatelessWidget {
   const AuthFooterLink({
     super.key,
@@ -42,7 +43,7 @@ class AuthFooterLink extends StatelessWidget {
                 child: Center(
                   child: Text(
                     linkText,
-                    style: GoogleFonts.dmSans(
+                    style:TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColors.primaryDeep,

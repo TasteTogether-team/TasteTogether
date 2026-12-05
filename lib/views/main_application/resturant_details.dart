@@ -23,31 +23,36 @@ class ResturantDetails extends StatelessWidget {
 
   final String restaurantId;
 
-  late final RestaurantViewModel controller = createController();
+  late final RestaurantViewModel controller = initController();
 
-  RestaurantViewModel createController() {
-    final restaurantViewModel = Get.put(RestaurantViewModel(), tag: restaurantId);
-
+  RestaurantViewModel initController() {
+    // har restaurant ka apna controller (shared hota to doosre restaurant se
+    // wapas aane par pehle wala spinner par atak jata)
+    final vm = Get.put(RestaurantViewModel(), tag: restaurantId);
+    // build ke dauran state change na ho (warna GetX / Flutter red error deta hai),
+    // isliye pichla data saaf karna aur load, dono microtask mein
     Future.microtask(() {
-      restaurantViewModel.clearRestaurantDetails();
-      restaurantViewModel.clearRestaurantDishes();
-      restaurantViewModel.clearRestaurantReviews();
-      restaurantViewModel.loadRestaurantDetails(restaurantId);
-
-      restaurantViewModel.loadRestaurantDishes(restaurantId: restaurantId);
-      restaurantViewModel.loadRestaurantReviews(restaurantId: restaurantId);
+      // pichle restaurant ka data na dikhe
+      vm.clearRestaurantDetails();
+      vm.clearRestaurantDishes();
+      vm.clearRestaurantReviews();
+      vm.loadRestaurantDetails(restaurantId);
+      // "See all" ke liye poori dishes list
+      vm.loadRestaurantDishes(restaurantId: restaurantId);
+      vm.loadRestaurantReviews(restaurantId: restaurantId);
     });
-    return restaurantViewModel;
+    return vm;
   }
 
-  Widget buildStatusView() {
+  /// Details aane tak dikhne wali screen
+  Widget statusView() {
     return SafeArea(
       child: Stack(
         children: [
           Positioned(top: 8.h, left: 8.w, child: const AppBackButton()),
           Center(
             child: controller.isDetailsLoading.value
-                ? const CircularProgressIndicator(color: AppColors.primary)
+                ? CircularProgressIndicator(color: AppColors.primary)
                 : Padding(
                     padding: EdgeInsets.symmetric(horizontal: 32.w),
                     child: Column(
@@ -75,10 +80,10 @@ class ResturantDetails extends StatelessWidget {
     );
   }
 
-  static const dishColors = [
-    AppColors.photoPlaceholder2,
-    AppColors.photoPlaceholder3,
-    AppColors.fieldBorder,
+  static List<Color> get dishColors => [
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.fieldBorder, // #D2B7A3
   ];
 
   @override
@@ -93,36 +98,40 @@ class ResturantDetails extends StatelessWidget {
           controller.loadRestaurantReviews(restaurantId: restaurantId),
         ]),
         child: SingleChildScrollView(
-
+          // chhoti screen par bhi pull-to-refresh chale
           physics: const AlwaysScrollableScrollPhysics(),
           child: Obx(() {
-            final r = controller.restaurantDetails.value;
-            if (r == null || r.id != restaurantId) {
+            final resturant = controller.restaurantDetails.value;
+            if (resturant == null || resturant.id != restaurantId) {
+              // scroll view ke andar poori screen ki height ke saath
               return SizedBox(
                 height: MediaQuery.sizeOf(context).height,
-                child: buildStatusView(),
+                child: statusView(),
               );
             }
-            final subtitle = r.neighborhood.isEmpty
-                ? r.cuisine
-                : '${r.cuisine} · ${r.neighborhood}';
+            final subtitle = resturant.neighborhood.isEmpty
+                ? resturant.cuisine
+                : '${resturant.cuisine} · ${resturant.neighborhood}';
 
             return HeroSheet(
-              photoLabel: r.name,
+              photoLabel: resturant.name,
               photoPrefix: 'Cover photo',
-              imageUrl: r.photoUrl,
-              isSaved: controller.isRestaurantSaved(r.id, r.isSaved),
+              imageUrl: resturant.photoUrl,
+              isSaved: controller.isRestaurantSaved(
+                resturant.id,
+                resturant.isSaved,
+              ),
               onBack: Get.back,
               onSave: () => controller.toggleSaveRestaurant(
-                r.id,
-                defaultValue: r.isSaved,
+                resturant.id,
+                defaultValue: resturant.isSaved,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
+                  // name, cuisine, address
                   Text(
-                    r.name,
+                    resturant.name,
                     style: TextStyle(
                       fontSize: 26.sp,
                       height: 32 / 26,
@@ -142,7 +151,7 @@ class ResturantDetails extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (r.address.isNotEmpty)
+                  if (resturant.address.isNotEmpty)
                     Padding(
                       padding: EdgeInsets.only(top: 8.h),
                       child: Row(
@@ -155,7 +164,7 @@ class ResturantDetails extends StatelessWidget {
                           ),
                           Expanded(
                             child: Text(
-                              r.address,
+                              resturant.address,
                               style: TextStyle(
                                 fontSize: 14.sp,
                                 height: 20 / 14,
@@ -167,6 +176,7 @@ class ResturantDetails extends StatelessWidget {
                       ),
                     ),
 
+                  // rating
                   Padding(
                     padding: EdgeInsets.only(top: 12.h),
                     child: SizedBox(
@@ -175,7 +185,7 @@ class ResturantDetails extends StatelessWidget {
                         spacing: 8.w,
                         children: [
                           Text(
-                            r.avgRating.toStringAsFixed(1),
+                            resturant.avgRating.toStringAsFixed(1),
                             style: TextStyle(
                               fontSize: 28.sp,
                               fontWeight: FontWeight.w700,
@@ -183,10 +193,10 @@ class ResturantDetails extends StatelessWidget {
                               color: AppColors.textPrimary,
                             ),
                           ),
-                          StarRow(rating: r.avgRating, size: 16),
+                          StarRow(rating: resturant.avgRating, size: 16),
                           Flexible(
                             child: Text(
-                              '${r.reviewCount} reviews',
+                              '${resturant.reviewCount} reviews',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -200,11 +210,12 @@ class ResturantDetails extends StatelessWidget {
                     ),
                   ),
 
-                  if (r.description.isNotEmpty)
+                  // about
+                  if (resturant.description.isNotEmpty)
                     Padding(
                       padding: EdgeInsets.only(top: 12.h),
                       child: Text(
-                        r.description,
+                        resturant.description,
                         style: TextStyle(
                           fontSize: 15.sp,
                           height: 22 / 15,
@@ -213,6 +224,7 @@ class ResturantDetails extends StatelessWidget {
                       ),
                     ),
 
+                  // popular dishes
                   Padding(
                     padding: EdgeInsets.only(top: 24.h),
                     child: SectionHeader(
@@ -220,41 +232,45 @@ class ResturantDetails extends StatelessWidget {
                       trailingText: 'See all',
                       onTrailingTap: () => Get.to(
                         () => AllDishes(
-                          restaurantId: r.id,
-                          restaurantName: r.name,
+                          restaurantId: resturant.id,
+                          restaurantName: resturant.name,
                         ),
                       ),
                     ),
                   ),
-
+                  /*SPACER*/
+                  // height fixed nahi: tile apne content ke hisaab se barhta hai
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
-
+                    // sheet ke 16 padding se bahar tak scroll ho
                     clipBehavior: Clip.none,
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 12.w,
                       children: [
-                        for (var i = 0; i < r.popularDishes.length; i++)
+                        for (var i = 0; i < resturant.popularDishes.length; i++)
                           DishTile(
-                            dish: r.popularDishes[i],
+                            dish: resturant.popularDishes[i],
                             placeholderColor: dishColors[i % dishColors.length],
                             onTap: () => Get.to(
-                              () => DishDetails(dishId: r.popularDishes[i].id),
+                              () => DishDetails(
+                                dishId: resturant.popularDishes[i].id,
+                              ),
                             ),
                           ),
                       ],
                     ),
                   ),
 
+                  // reviews
                   Padding(
                     padding: EdgeInsets.only(top: 24.h),
                     child: SectionHeader(
                       title: 'Customer reviews',
-                      trailingText: '${r.reviewCount}',
+                      trailingText: '${resturant.reviewCount}',
                     ),
                   ),
-
+                  // reviews: pehle 3, baqi "See all" mein
                   ...controller.restaurantReviews
                       .take(3)
                       .map(Review.fromRestaurantReview)
@@ -269,7 +285,7 @@ class ResturantDetails extends StatelessWidget {
                       padding: EdgeInsets.only(bottom: 12.h),
                       child: Center(
                         child: controller.isReviewsLoading.value
-                            ? const CircularProgressIndicator(
+                            ?  CircularProgressIndicator(
                                 color: AppColors.primary,
                               )
                             : Text(
@@ -285,12 +301,13 @@ class ResturantDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 4.h),
                     child: OutlinedWideButton(
-                      label: 'See all ${r.reviewCount} reviews',
+                      label: 'See all ${resturant.reviewCount} reviews',
                       onPressed: () => Get.to(
                         () => AllReviews(
-                          title: r.name,
-                          restaurantId: r.id,
-                          totalCount: r.reviewCount,
+                          title: resturant.name,
+                          restaurantId: resturant.id,
+                          restaurantController: controller,
+                          totalCount: resturant.reviewCount,
                         ),
                       ),
                     ),
@@ -311,7 +328,7 @@ class ResturantDetails extends StatelessWidget {
               restaurantName: controller.restaurantDetails.value?.name,
             ),
           );
-
+          // review publish hua: rating aur reviews dobara laao
           if (created != null) {
             controller.loadRestaurantDetails(restaurantId);
             controller.loadRestaurantReviews(restaurantId: restaurantId);

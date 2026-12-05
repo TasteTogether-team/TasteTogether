@@ -3,19 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_tabbar_viewmodel.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_ui_viewmodel.dart';
-
+//import 'package:tastetogether/viewmodels/main_application/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel.dart';
+//import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel_ext.dart';
 
 import 'package:tastetogether/views/main_application/create_review.dart';
 import 'package:tastetogether/views/user_activity/notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
+//import 'package:tastetogether/viewmodels/user_activity_models/notifications_viewmodel/notifications_view_model.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/app_assets.dart';
-
+//import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/tabbar_view_model.dart';
 import 'package:tastetogether/widgets/home_feed/feed_list.dart';
 import 'package:tastetogether/widgets/home_feed/tabbar.dart';
 
@@ -23,36 +24,38 @@ class HomeFeed extends StatelessWidget {
   HomeFeed({super.key});
 
   final TabbarViewModel tabbarcontroller = Get.put(TabbarViewModel());
-  late final NotificationsViewModel notificationsController =
-      createNotificationsController();
 
-  NotificationsViewModel createNotificationsController() {
+  late final NotificationsViewModel notificationsController =
+      initNotifications();
+
+  NotificationsViewModel initNotifications() {
     final notificationsViewModel = Get.put(NotificationsViewModel());
 
-    Future.microtask(notificationsViewModel.fetchNotifications);
+    notificationsViewModel.fetchNotifications();
+
     return notificationsViewModel;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background, // #F8F7F4
       body: SafeArea(
         child: Column(
           children: [
-
+            //////// header (design: 56 high) ////////
             Container(
               height: 56.h,
               padding: EdgeInsets.only(left: 16.w, right: 8.w),
               child: Row(
                 children: [
-
+                  ///// logo and title /////
                   Expanded(
                     child: Row(
                       spacing: 8.w,
                       children: [
                         Image.asset(AppAssets.logo, width: 30.r, height: 30.r),
-
+                        // choti screen / bara font par text kat jaye, Row na phate
                         Flexible(
                           child: Text(
                             'TasteTogether',
@@ -70,8 +73,9 @@ class HomeFeed extends StatelessWidget {
                     ),
                   ),
 
+                  ///// search icon (44 box) /////
                   IconButton(
-
+                    // Design: Search icon -> Explore (bottom navbar ka 2nd tab)
                     onPressed: () =>
                         Get.find<BottomNavbarViewModel>().changeIndex(1),
                     padding: EdgeInsets.zero,
@@ -86,6 +90,11 @@ class HomeFeed extends StatelessWidget {
                     ),
                   ),
 
+                  ///// bell icon: 24 logical, 44 touch target /////
+                  // Unread ho to bellUnread asset, warna bell asset.
+                  // Dot code se nahi bana, sirf asset se aata hai.
+                  ///// bell icon: 24 logical, 44 touch target /////
+                  // Dot code se banta hai: unread ho to hi dikhta hai
                   IconButton(
                     onPressed: () => Get.to(() => Notifications()),
                     padding: EdgeInsets.zero,
@@ -93,20 +102,44 @@ class HomeFeed extends StatelessWidget {
                       width: 44.r,
                       height: 44.r,
                     ),
-                    icon: Obx(
-                      () => Image.asset(
-                        notificationsController.hasUnread
-                            ? AppAssets.bellUnread
-                            : AppAssets.bell,
-                        width: 24.r,
-                        height: 24.r,
-                      ),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Image.asset(
+                          AppAssets.bell,
+                          width: 24.r,
+                          height: 24.r,
+                          color: AppColors.textPrimary,
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Obx(
+                            () => notificationsController.hasUnread
+                                ? Container(
+                                    width: 10.r,
+                                    height: 10.r,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.background,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
 
+            //////// TabBar (Following | Community) ////////
             AppTabBar(
               tabs: const ['Following', 'Community'],
               controller: tabbarcontroller.tabController,
@@ -116,14 +149,13 @@ class HomeFeed extends StatelessWidget {
               child: TabBarView(
                 controller: tabbarcontroller.tabController,
                 children: [
-
+                  // Following: jin ko follow karte ho unki posts
                   FeedList(
                     posts: tabbarcontroller.followingPosts,
                     onLike: tabbarcontroller.toggleLike,
                     onSave: tabbarcontroller.toggleSave,
                     onRefresh: tabbarcontroller.refreshFeeds,
                     isLoading: tabbarcontroller.isLoading,
-                    errorMessage: tabbarcontroller.followingError,
                     onLoadMore: () => tabbarcontroller.loadMore(0),
                     isLoadingMore: tabbarcontroller.isLoadingMore,
                     emptyState: EmptyState(
@@ -135,6 +167,7 @@ class HomeFeed extends StatelessWidget {
                     ),
                   ),
 
+                  // Community: sab ki posts + Trending / New chips
                   Column(
                     children: [
                       Padding(
@@ -155,7 +188,6 @@ class HomeFeed extends StatelessWidget {
                           onSave: tabbarcontroller.toggleSave,
                           onRefresh: tabbarcontroller.refreshFeeds,
                           isLoading: tabbarcontroller.isLoading,
-                          errorMessage: tabbarcontroller.communityError,
                           onLoadMore: () => tabbarcontroller.loadMore(1),
                           isLoadingMore: tabbarcontroller.isLoadingMore,
                           emptyState: EmptyState(
@@ -167,7 +199,7 @@ class HomeFeed extends StatelessWidget {
                               final created = await Get.to(
                                 () => CreateReview(),
                               );
-
+                              // review publish hua: feed dobara load
                               if (created != null) {
                                 tabbarcontroller.refreshFeeds();
                               }

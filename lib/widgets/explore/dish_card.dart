@@ -1,4 +1,3 @@
-// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,13 +9,13 @@ import '../home_feed/photo_placeholder.dart';
 
 class DishCard extends StatelessWidget {
   final ExploreDishModel dish;
-  final Color placeholderColor;
+  final Color? placeholderColor; // null ho to PhotoPlaceholder ka default (photoPlaceholder2)
   final VoidCallback? onTap;
 
   const DishCard({
     super.key,
     required this.dish,
-    this.placeholderColor = AppColors.photoPlaceholder2,
+    this.placeholderColor,
     this.onTap,
   });
 
@@ -28,7 +27,7 @@ class DishCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
+          // Photo (124 : 104, radius 14)
           AspectRatio(
             aspectRatio: 124 / 104,
             child: ClipRRect(
@@ -43,6 +42,7 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
+          // Dish ka naam (photo ke baad 6)
           Padding(
             padding: EdgeInsets.only(top: 6.h),
             child: Text(
@@ -58,6 +58,7 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
+          // Restaurant ka naam
           Text(
             dish.restaurantName,
             maxLines: 1,
@@ -69,6 +70,7 @@ class DishCard extends StatelessWidget {
             ),
           ),
 
+          // Rating (upar 2)
           Padding(
             padding: EdgeInsets.only(top: 2.h),
             child: Row(

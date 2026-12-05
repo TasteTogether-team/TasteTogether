@@ -1,20 +1,23 @@
-// Used in 8 screens: Welcome, Login, Sign Up, Forgot Password, Reset Password, Edit Profile, Settings, Help & Support.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Full-width button.
+/// Default: filled terracotta (52 high, radius 14).
+/// isOutlined: white button with a terracotta border (Log out, Report a problem).
+/// While isLoading is true it shows a spinner and ignores taps.
 class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
     required this.text,
-    this.onPressed,
+    this.onPressed, // optional: null means a disabled button
     this.isLoading = false,
     this.isOutlined = false,
-    this.icon,
-    this.height = 52,
-    this.fontSize = 16,
+    this.icon, // optional icon before the text
+    this.height = 52, // the Help buttons are 48
+    this.fontSize = 16, // the Help buttons use 15
   });
 
   final String text;
@@ -42,7 +45,7 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor,
           foregroundColor: contentColor,
-
+          // keep the same look while loading (disabled)
           disabledBackgroundColor: backgroundColor,
           disabledForegroundColor: contentColor,
           elevation: 0,
@@ -50,7 +53,7 @@ class CustomButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14.r),
             side: isOutlined
-                ? const BorderSide(color: AppColors.primary, width: 1.5)
+                ?  BorderSide(color: AppColors.primary, width: 1.5)
                 : BorderSide.none,
           ),
         ),
@@ -71,7 +74,7 @@ class CustomButton extends StatelessWidget {
                     Icon(icon, size: 20.sp, color: contentColor),
                     SizedBox(width: 8.w),
                   ],
-
+                  // Flexible lets long text shrink instead of overflowing
                   Flexible(
                     child: Text(
                       text,

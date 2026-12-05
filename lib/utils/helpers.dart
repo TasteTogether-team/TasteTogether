@@ -1,5 +1,7 @@
 import 'dart:ui' show Color;
 
+/// "2026-11-20T05:21:26.950Z" -> "2h ago", "3d ago" (feed card par time).
+/// Parse na ho sake to khali string.
 String formatTimeAgo(String? isoDate) {
   final date = DateTime.tryParse(isoDate ?? '');
   if (date == null) return '';
@@ -14,6 +16,7 @@ String formatTimeAgo(String? isoDate) {
   return '${diff.inDays ~/ 365}y ago';
 }
 
+/// "#C96E5E" -> Color. Hex galat ya null ho to fallback.
 Color colorFromHex(String? hex, {required Color fallback}) {
   if (hex == null) return fallback;
   final clean = hex.replaceFirst('#', '');
@@ -22,6 +25,7 @@ Color colorFromHex(String? hex, {required Color fallback}) {
   return value == null ? fallback : Color(0xFF000000 | value);
 }
 
+/// "2026-11-20T05:21:26.950Z" -> "20 Nov 2026" (review card par date).
 String formatDate(String? isoDate) {
   final date = DateTime.tryParse(isoDate ?? '')?.toLocal();
   if (date == null) return '';
@@ -42,6 +46,7 @@ String formatDate(String? isoDate) {
   return '${date.day} ${months[date.month - 1]} ${date.year}';
 }
 
+/// 1200 -> "1.2K", 3400000 -> "3.4M"; chhote numbers waisay hi
 String compactCount(int n) {
   String trim(double v) {
     final t = v.toStringAsFixed(1);

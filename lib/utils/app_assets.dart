@@ -1,33 +1,46 @@
 // ignore_for_file: deprecated_member_use
 
+/// assets/icons/ ke saare PNG ek jagah. Naam yahan se hi use karo (typo na ho).
+/// Sizes @2x export hain: 48px file = 24 logical, 44px = 22, 104px = 52.
 class AppAssets {
-  static const String iconsDirectory = 'assets/icons/';
+  
 
-  static const String logo = '${iconsDirectory}logo.png';
+  static const String _dir = 'assets/icons/';
 
-  static const String welcomeImagesDirectory = 'assets/images/welcome/';
-  static const String welcomeRamen = '${welcomeImagesDirectory}ramen.jpeg';
-  static const String welcomePastry = '${welcomeImagesDirectory}pastry.jpeg';
-  static const String welcomeMargherita = '${welcomeImagesDirectory}margherita.jpeg';
-  static const String welcomeKofta = '${welcomeImagesDirectory}kofta.jpeg';
+  // Brand
+  static const String logo = '${_dir}logo.png'; // terracotta tile + rings (30 logical)
 
-  static const String home = '${iconsDirectory}home.png';
-  static const String explore = '${iconsDirectory}explore.png';
-  static const String saved = '${iconsDirectory}saved.png';
-  static const String profile = '${iconsDirectory}profile.png';
-  static const String add = '${iconsDirectory}add.png';
+    // Welcome screen photos
+  static const String _img = 'assets/images/welcome/';
+  static const String welcomeRamen = '${_img}ramen.jpeg';
+  static const String welcomePastry = '${_img}pastry.jpeg';
+  static const String welcomeMargherita = '${_img}margherita.jpeg';
+  static const String welcomeKofta = '${_img}kofta.jpeg';
 
-  static const String search = '${iconsDirectory}search.png';
-  static const String bell = '${iconsDirectory}bell.png';
+  // Bottom navbar (48px = 24 logical, sirf icon -> ImageIcon + color)
+  static const String home = '${_dir}home.png';
+  static const String explore = '${_dir}explore.png';
+  static const String saved = '${_dir}saved.png';
+  static const String profile = '${_dir}profile.png';
+  static const String add = '${_dir}add.png'; // 52x52 apna box hai -> bina color
 
-  static const String bellUnread = '${iconsDirectory}bell1.png';
+  // Header
+  static const String search = '${_dir}search.png'; // 44 logical box
+  static const String bell = '${_dir}bell.png'; // bina notification (24 logical)
 
-  static const String likes = '${iconsDirectory}likes.png';
-  static const String comments = '${iconsDirectory}comments.png';
-  static const String bookmark = '${iconsDirectory}flag.png';
+  // Post card (44px = 22 logical)
+  static const String likes = '${_dir}likes.png'; // filled heart (liked)
+  static const String comments = '${_dir}comments.png';
+  static const String bookmark = '${_dir}flag.png'; // outline bookmark (not saved)
 
-  static const String searchBar = '${iconsDirectory}searchbar.png';
-  static const String filter = '${iconsDirectory}filter.png';
+  // Explore
+  static const String searchBar = '${_dir}searchbar.png';
+  static const String filter = '${_dir}filter.png'; // apna box hai -> bina color
 
-  static const String eye = '${iconsDirectory}onEyeTapped.png';
+  // Auth
+  static const String eye = '${_dir}onEyeTapped.png';
+
+  // Theme toggle (24 logical)
+  static const String iconSun = '${_dir}sun.png'; // dark mode 
+  static const String iconMoon = '${_dir}moon.png'; // light mode 
 }

@@ -1,4 +1,3 @@
-// Used in the Restaurant Details screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +6,8 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
 
+
+/// Restaurant Details ke "Popular dishes" ka card (148 wide, photo 112)
 class DishTile extends StatelessWidget {
   const DishTile({
     super.key,
@@ -24,7 +25,7 @@ class DishTile extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-
+      // width screen ke fraction se (148 / 393), height content se
       child: ConstrainedBox(
         constraints: BoxConstraints.tightFor(
           width: MediaQuery.sizeOf(context).width * 148 / 393,
@@ -32,7 +33,8 @@ class DishTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
+            // AspectRatio photo ko poori width deta hai (pehle photo sirf
+            // "Photo" text jitni patli rah jati thi)
             AspectRatio(
               aspectRatio: 148 / 112,
               child: ClipRRect(

@@ -2,6 +2,8 @@ import 'package:tastetogether/models/main_application/feedapimodels/homefeed_mod
 import 'package:tastetogether/models/main_application/reviewapimodels/review_model.dart';
 import 'package:tastetogether/utils/helpers.dart';
 
+/// Home feed ki ek post (review). API ki HomeFeedReviewModel ya ReviewModel se banti hai.
+/// Like API se hai (ReviewService). Bookmark us post ki dish ko save karta hai (DishService).
 class Post {
   const Post({
     required this.id,
@@ -40,10 +42,13 @@ class Post {
   final int comments;
   final String? imageUrl;
 
+  /// "#C96E5E" jaisa hex
   final String? avatarColor;
 
+  /// Profile photo; null ho to initials
   final String? avatarUrl;
 
+  /// Post ki asli date (New chip ki sorting ke liye)
   final DateTime? createdAt;
   final bool isLiked;
   final bool isSaved;
@@ -78,6 +83,7 @@ class Post {
     );
   }
 
+  /// Ek review (GET /api/reviews/{id}) se, jaise Notifications se Comments kholne par
   factory Post.fromReview(ReviewModel r) {
     final name = r.author.fullName.isNotEmpty
         ? r.author.fullName

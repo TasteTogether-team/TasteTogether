@@ -1,4 +1,3 @@
-// Used in 3 screens: Home Feed, Comments, Public Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,9 +16,11 @@ class SheetAction {
   final String label;
   final VoidCallback onTap;
 
+  /// Report / Block jaisi actions laal-si (primaryDeep) dikhti hain
   final bool destructive;
 }
 
+/// Neeche se aane wali options ki list (post ka "...", profile ka "...")
 class ActionSheet extends StatelessWidget {
   const ActionSheet({super.key, required this.actions});
 
@@ -43,7 +44,7 @@ class ActionSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-
+            // upar ka chhota handle
             Container(
               width: 40.w,
               height: 4.h,
@@ -78,7 +79,7 @@ class ActionSheet extends StatelessWidget {
                         ),
                       ),
                       onTap: () {
-                        Get.back();
+                        Get.back(); // pehle sheet band, phir action
                         a.onTap();
                       },
                     ),

@@ -20,11 +20,13 @@ class Comments extends StatelessWidget {
 
   final Post post;
 
+  // har review ka apna controller (tag = review id)
   late final CommentsViewModel controller = Get.put(
     CommentsViewModel(reviewId: post.id, initialCount: post.comments),
     tag: post.id,
   );
 
+  /// Apne comment par long press: delete ka sheet
   void confirmDelete(CommentModel c) {
     ActionSheet.show([
       SheetAction(
@@ -70,12 +72,13 @@ class Comments extends StatelessWidget {
             ),
           ],
         ),
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
+        shape:  Border(bottom: BorderSide(color: AppColors.border)),
       ),
       body: Column(
         children: [
           PostSummaryCard(post: post),
 
+          // comments list
           Expanded(
             child: Obx(() {
               final items = controller.comments;
@@ -83,7 +86,7 @@ class Comments extends StatelessWidget {
 
               if (items.isEmpty) {
                 if (controller.isLoading.value) {
-                  return const Center(
+                  return Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   );
                 }
@@ -132,12 +135,13 @@ class Comments extends StatelessWidget {
             }),
           ),
 
+          // "Replying to @user" bar
           Obx(() {
             final parent = controller.replyingTo.value;
             if (parent == null) return const SizedBox.shrink();
             return Container(
               padding: EdgeInsets.fromLTRB(16.w, 8.h, 8.w, 8.h),
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 color: AppColors.background,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
@@ -164,9 +168,10 @@ class Comments extends StatelessWidget {
             );
           }),
 
+          // add comment bar
           Container(
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-            decoration: const BoxDecoration(
+            decoration:  BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
@@ -219,13 +224,13 @@ class Comments extends StatelessWidget {
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(999.r),
-                            borderSide: const BorderSide(
+                            borderSide:  BorderSide(
                               color: AppColors.fieldBorder,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(999.r),
-                            borderSide: const BorderSide(
+                            borderSide:  BorderSide(
                               color: AppColors.primary,
                               width: 1.5,
                             ),
@@ -247,7 +252,7 @@ class Comments extends StatelessWidget {
                           () => controller.isAddingComment.value
                               ? Padding(
                                   padding: EdgeInsets.all(12.r),
-                                  child: const CircularProgressIndicator(
+                                  child:  CircularProgressIndicator(
                                     strokeWidth: 2,
                                     color: AppColors.surface,
                                   ),

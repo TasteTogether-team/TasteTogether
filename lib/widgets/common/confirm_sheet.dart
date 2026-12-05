@@ -1,10 +1,11 @@
-// Used in 2 screens: Home Feed, Public Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Neeche se aane wali "Are you sure?" sheet (Block confirm, Mute confirm).
+/// Design: title 22 bold, message 15 muted, bara terracotta button, neeche Cancel.
 class ConfirmSheet extends StatelessWidget {
   const ConfirmSheet({
     super.key,
@@ -20,6 +21,7 @@ class ConfirmSheet extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
 
+  /// Confirm dabane par pehle sheet band hoti hai, phir ye chalta hai
   final VoidCallback onConfirm;
 
   static Future<void> show({
@@ -83,7 +85,7 @@ class ConfirmSheet extends StatelessWidget {
               height: 52.h,
               child: ElevatedButton(
                 onPressed: () {
-                  Get.back();
+                  Get.back(); // pehle sheet band, phir action
                   onConfirm();
                 },
                 style: ElevatedButton.styleFrom(
@@ -103,7 +105,7 @@ class ConfirmSheet extends StatelessWidget {
                 onPressed: Get.back,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
-                  side: const BorderSide(
+                  side:  BorderSide(
                     color: AppColors.fieldBorder,
                     width: 1.5,
                   ),

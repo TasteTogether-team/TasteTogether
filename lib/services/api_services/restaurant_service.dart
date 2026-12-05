@@ -8,6 +8,7 @@ import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 
 class RestaurantService {
+  // Fetches the paginated list of restaurants with optional filters.
   Future<RestaurantListResponse> getRestaurants({
     String? cuisine,
     String? sort,
@@ -36,6 +37,7 @@ class RestaurantService {
     );
   }
 
+  // Fetches the details of a specific restaurant.
   Future<RestaurantDetailsModel> getRestaurantById(String restaurantId) async {
     final response = await ApiClient.get(
       ApiEndpoints.restaurantById(restaurantId),
@@ -46,6 +48,7 @@ class RestaurantService {
     );
   }
 
+  // Fetches paginated reviews for a specific restaurant.
   Future<RestaurantReviewsResponse> getRestaurantReviews(
     String restaurantId, {
     int page = 1,
@@ -61,6 +64,7 @@ class RestaurantService {
     );
   }
 
+  // Fetches paginated dishes for a specific restaurant.
   Future<RestaurantDishesResponse> getRestaurantDishes(
     String restaurantId, {
     int page = 1,
@@ -76,6 +80,7 @@ class RestaurantService {
     );
   }
 
+  // Saves a restaurant for the authenticated user.
   Future<RestaurantSaveModel> saveRestaurant(String restaurantId) async {
     final response = await ApiClient.post(
       ApiEndpoints.saveRestaurant(restaurantId),
@@ -86,6 +91,7 @@ class RestaurantService {
     );
   }
 
+  // Removes a restaurant from the authenticated user's saved list.
   Future<RestaurantSaveModel> unsaveRestaurant(String restaurantId) async {
     final response = await ApiClient.delete(
       ApiEndpoints.saveRestaurant(restaurantId),

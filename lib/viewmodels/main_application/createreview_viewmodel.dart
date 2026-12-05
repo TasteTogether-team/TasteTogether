@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:image_picker/image_picker.dart';
-
 import 'package:tastetogether/models/main_application/searchapimodel/search_model.dart';
 import 'package:tastetogether/models/main_application/resturantapimodels/resturant_dishes_model.dart';
 import 'package:tastetogether/models/main_application/reviewapimodels/review_model.dart';
@@ -26,15 +26,15 @@ class CreateReviewViewModel extends GetxController {
 
   static const int maxReviewLength = 500;
   static const int maxPhotos = 3;
-  static const int dishesPageSize = 20;
+  static const int _dishesPageSize = 20;
 
   final String? restaurantId;
   final String? dishId;
 
-  final SearchService searchService = SearchService();
-  final RestaurantService restaurantService = RestaurantService();
-  final ReviewService reviewService = ReviewService();
-  final ImagePicker imagePicker = ImagePicker();
+  final SearchService _searchService = SearchService();
+  final RestaurantService _restaurantService = RestaurantService();
+  final ReviewService _reviewService = ReviewService();
+  final ImagePicker _imagePicker = ImagePicker();
 
   final restaurantController = TextEditingController();
   final dishController = TextEditingController();
@@ -58,6 +58,7 @@ class CreateReviewViewModel extends GetxController {
   final RxBool isLoadingMoreDishes = false.obs;
   final RxBool isSubmitting = false.obs;
 
+  // Restaurant picker mein jo text type hua (empty / no result mein farq ke liye)
   final RxString restaurantQuery = ''.obs;
 
   final RxString searchError = ''.obs;
@@ -66,11 +67,11 @@ class CreateReviewViewModel extends GetxController {
 
   final Rxn<ReviewModel> createdReview = Rxn<ReviewModel>();
 
-  Timer? searchDebounce;
-  int searchRequestId = 0;
+  Timer? _searchDebounce;
+  int _searchRequestId = 0;
 
-  int dishesPage = 1;
-  bool hasMoreDishes = false;
+  int _dishesPage = 1;
+  bool _hasMoreDishes = false;
 
   String get ratingLabel {
     switch (rating.value) {
@@ -114,9 +115,10 @@ class CreateReviewViewModel extends GetxController {
     }
   }
 
+  /// Picker dobara khulne par purani search saaf karne ke liye.
   void resetRestaurantSearch() {
-    searchDebounce?.cancel();
-    searchRequestId++;
+    _searchDebounce?.cancel();
+    _searchRequestId++;
     restaurantResults.clear();
     restaurantQuery.value = '';
     searchError.value = '';
@@ -124,9 +126,9 @@ class CreateReviewViewModel extends GetxController {
   }
 
   Future<void> searchRestaurants(String query) async {
-    searchDebounce?.cancel();
+    _searchDebounce?.cancel();
 
-    final requestId = ++searchRequestId;
+    final requestId = ++_searchRequestId;
     final searchQuery = query.trim();
 
     restaurantQuery.value = searchQuery;
@@ -138,38 +140,43 @@ class CreateReviewViewModel extends GetxController {
       return;
     }
 
+    // Typing ke dauran loader dikhao, result aane se pehle purani list nahi.
     isSearchingRestaurants.value = true;
     searchError.value = '';
 
-    searchDebounce = Timer(
-      const Duration(milliseconds: 350),
-      () async {
-        try {
-          final response = await searchService.search(
-            query: searchQuery,
-            type: 'all',
-          );
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () async {
+      try {
+        final response = await _searchService.search(
+          query: searchQuery,
+          type: 'all',
+        );
 
-          if (requestId != searchRequestId) return;
+        if (requestId != _searchRequestId) return;
 
-          restaurantResults.assignAll(response.restaurants);
-        } on ApiException catch (e) {
-          if (requestId != searchRequestId) return;
+        restaurantResults.assignAll(response.restaurants);
 
-          restaurantResults.clear();
-          searchError.value = e.message;
-        } catch (_) {
-          if (requestId != searchRequestId) return;
+        debugPrint(
+          '[CreateReview] search "$searchQuery": '
+          '${response.restaurants.length} restaurants',
+        );
+      } on ApiException catch (e) {
+        if (requestId != _searchRequestId) return;
 
-          restaurantResults.clear();
-          searchError.value = 'Unable to search restaurants.';
-        } finally {
-          if (requestId == searchRequestId) {
-            isSearchingRestaurants.value = false;
-          }
+        debugPrint('[CreateReview] search error: ${e.message}');
+        restaurantResults.clear();
+        searchError.value = e.message;
+      } catch (e) {
+        if (requestId != _searchRequestId) return;
+
+        debugPrint('[CreateReview] search error: $e');
+        restaurantResults.clear();
+        searchError.value = 'Unable to search restaurants.';
+      } finally {
+        if (requestId == _searchRequestId) {
+          isSearchingRestaurants.value = false;
         }
-      },
-    );
+      }
+    });
   }
 
   Future<void> selectRestaurant(SearchRestaurantModel restaurant) async {
@@ -190,19 +197,24 @@ class CreateReviewViewModel extends GetxController {
       isLoadingDishes.value = true;
       dishError.value = '';
       dishes.clear();
-      dishesPage = 1;
-      hasMoreDishes = false;
+      _dishesPage = 1;
+      _hasMoreDishes = false;
 
-      final response = await restaurantService.getRestaurantDishes(
+      final response = await _restaurantService.getRestaurantDishes(
         id,
         page: 1,
-        limit: dishesPageSize,
+        limit: _dishesPageSize,
       );
 
       if (selectedRestaurantId.value != id) return;
 
+      // Endpoint khud is restaurant ki dishes deta hai, is liye yahan dobara
+      // restaurantId se filter nahi karte (response mein id na ho to list
+      // khali ho jati thi).
       dishes.assignAll(response.dishes);
-      hasMoreDishes = response.dishes.length >= dishesPageSize;
+      _hasMoreDishes = response.dishes.length >= _dishesPageSize;
+
+      debugPrint('[CreateReview] dishes for $id: ${response.dishes.length}');
 
       if (dishId != null && dishId!.isNotEmpty) {
         final matchingDish = dishes.firstWhereOrNull(
@@ -214,10 +226,12 @@ class CreateReviewViewModel extends GetxController {
         }
       }
     } on ApiException catch (e) {
+      debugPrint('[CreateReview] dishes error: ${e.message}');
       if (selectedRestaurantId.value == id) {
         dishError.value = e.message;
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[CreateReview] dishes error: $e');
       if (selectedRestaurantId.value == id) {
         dishError.value = 'Unable to load restaurant dishes.';
       }
@@ -228,11 +242,12 @@ class CreateReviewViewModel extends GetxController {
     }
   }
 
+  /// Dish list ke end par pahunchne par agla page.
   Future<void> loadMoreDishes() async {
     final id = selectedRestaurantId.value;
 
     if (id == null ||
-        !hasMoreDishes ||
+        !_hasMoreDishes ||
         isLoadingDishes.value ||
         isLoadingMoreDishes.value) {
       return;
@@ -241,29 +256,30 @@ class CreateReviewViewModel extends GetxController {
     try {
       isLoadingMoreDishes.value = true;
 
-      final response = await restaurantService.getRestaurantDishes(
+      final response = await _restaurantService.getRestaurantDishes(
         id,
-        page: dishesPage + 1,
-        limit: dishesPageSize,
+        page: _dishesPage + 1,
+        limit: _dishesPageSize,
       );
 
       if (selectedRestaurantId.value != id) return;
 
-      dishesPage += 1;
-      hasMoreDishes = response.dishes.length >= dishesPageSize;
+      _dishesPage += 1;
+      _hasMoreDishes = response.dishes.length >= _dishesPageSize;
 
       final existingIds = dishes.map((dish) => dish.id).toSet();
       dishes.addAll(
         response.dishes.where((dish) => !existingIds.contains(dish.id)),
       );
-    } catch (_) {
-      Get.snackbar('Dishes', 'Could not load more dishes.');
+    } catch (e) {
+      debugPrint('[CreateReview] more dishes error: $e');
     } finally {
       isLoadingMoreDishes.value = false;
     }
   }
 
   void selectDish(RestaurantDishModel dish) {
+    // Sirf tab reject karo jab dish par ID maujood ho aur dusre restaurant ki ho.
     if (dish.restaurantId.isNotEmpty &&
         dish.restaurantId != selectedRestaurantId.value) {
       dishError.value = 'Select a dish from the selected restaurant.';
@@ -283,7 +299,7 @@ class CreateReviewViewModel extends GetxController {
     if (photos.length >= maxPhotos) return;
 
     try {
-      final photo = await imagePicker.pickImage(
+      final photo = await _imagePicker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 80,
       );
@@ -292,7 +308,11 @@ class CreateReviewViewModel extends GetxController {
         photos.add(photo);
       }
     } catch (_) {
-      Get.snackbar('Photo', 'Unable to select photo.');
+      AppSnack.error(
+        'Unable to select photo.',
+        title: 'Photo',
+        position: SnackPosition.TOP,
+      );
     }
   }
 
@@ -302,7 +322,8 @@ class CreateReviewViewModel extends GetxController {
     }
   }
 
-  void refreshMyProfile() {
+  /// Publish ke baad Profile ka "My reviews" grid aur review count bhi naya ho
+  void _refreshMyProfile() {
     if (!Get.isRegistered<UserViewModel>()) return;
     final user = Get.find<UserViewModel>();
     final id = user.currentUser.value?.id ?? '';
@@ -320,30 +341,36 @@ class CreateReviewViewModel extends GetxController {
       isSubmitting.value = true;
       errorMessage.value = '';
 
-      final result = await reviewService.createReview(
+      final result = await _reviewService.createReview(
         restaurantId: restaurant,
         dishId: dish,
         rating: rating.value,
         text: reviewText.value.trim(),
-
+        // TODO: photo upload pending, backend mein upload endpoint nahi.
+        // Endpoint aane par photos[] upload karke yahan URL bhejna hai.
         photoUrl: null,
       );
 
       createdReview.value = result;
-      refreshMyProfile();
+      _refreshMyProfile();
 
       Get.back(result: result);
 
-      Get.snackbar(
-        'Review published',
+      AppSnack.success(
         'Your review has been published successfully.',
+        title: 'Review published',
+        position: SnackPosition.TOP,
       );
     } on ApiException catch (e) {
       errorMessage.value = e.message;
-      Get.snackbar('Unable to publish review', e.message);
+      AppSnack.error(
+        e.message,
+        title: 'Unable to publish review',
+        position: SnackPosition.TOP,
+      );
     } catch (_) {
       errorMessage.value = 'Something went wrong. Please try again.';
-      Get.snackbar('Error', errorMessage.value);
+      AppSnack.error(errorMessage.value, position: SnackPosition.TOP);
     } finally {
       isSubmitting.value = false;
     }
@@ -351,7 +378,7 @@ class CreateReviewViewModel extends GetxController {
 
   @override
   void onClose() {
-    searchDebounce?.cancel();
+    _searchDebounce?.cancel();
 
     restaurantController.dispose();
     dishController.dispose();

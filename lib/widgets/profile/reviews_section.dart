@@ -1,4 +1,3 @@
-// Used in 2 screens: Profile, Public Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,15 +13,15 @@ class ReviewsSection extends StatelessWidget {
     required this.onTap,
   });
 
-  final String label;
+  final String label; // 'My reviews' / 'Reviews'
   final List<UserReviewModel> reviews;
   final ValueChanged<UserReviewModel> onTap;
 
-  static const colors = [
-    AppColors.photoPlaceholder2,
-    AppColors.photoPlaceholder3,
-    AppColors.fieldBorder,
-    AppColors.photoPlaceholder1,
+  static List<Color> get colors => [
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.fieldBorder, // #D2B7A3
+    AppColors.photoPlaceholder1, // #E2CDBD
   ];
 
   @override
@@ -30,10 +29,10 @@ class ReviewsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-
+        // tab: sirf aik (design mein bhi aik hi hai), poori width
         Container(
           height: 44.h,
-          decoration: const BoxDecoration(
+          decoration:  BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.border)),
           ),
           child: Stack(
@@ -58,8 +57,8 @@ class ReviewsSection extends StatelessWidget {
                   ),
                 ],
               ),
-
-              const Positioned(
+              // active tab ka underline
+               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -78,7 +77,7 @@ class ReviewsSection extends StatelessWidget {
             crossAxisCount: 3,
             mainAxisSpacing: 4.h,
             crossAxisSpacing: 4.w,
-            childAspectRatio: 117.67 / 114,
+            childAspectRatio: 117.67 / 114, // design: tile 117.67 x 114
           ),
           itemBuilder: (_, i) => ReviewThumb(
             review: reviews[i],
@@ -92,7 +91,7 @@ class ReviewsSection extends StatelessWidget {
 }
 
 class ReviewThumb extends StatelessWidget {
-  const ReviewThumb({super.key,
+  const ReviewThumb({super.key, 
     required this.review,
     required this.color,
     required this.onTap,

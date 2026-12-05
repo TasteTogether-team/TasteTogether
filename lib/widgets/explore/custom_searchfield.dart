@@ -1,4 +1,3 @@
-// Used in 2 screens: Explore, Followers.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
@@ -27,10 +26,10 @@ final String hintText;
       controller: controller,
       onChanged: onChanged,
       cursorColor: AppColors.primary,
-      style: const TextStyle(fontSize: 15, color: AppColors.textPrimary),
+      style:  TextStyle(fontSize: 15, color: AppColors.textPrimary),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(fontSize: 15, color: AppColors.textMuted),
+        hintStyle:  TextStyle(fontSize: 15, color: AppColors.textMuted),
 
         prefixIcon: prefixIcon == null
             ? null
@@ -39,7 +38,7 @@ final String hintText;
           child: prefixIcon,
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-
+        // filter button right se 4px
         suffixIcon: suffixIcon == null
             ? null
             : Padding(
@@ -54,11 +53,11 @@ final String hintText;
             : const EdgeInsets.symmetric(vertical: 14),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.fieldBorder),
+          borderSide:  BorderSide(color: AppColors.fieldBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide:  BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );

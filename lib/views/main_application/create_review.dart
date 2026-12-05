@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/viewmodels/main_application/createreview_viewmodel.dart';
@@ -35,7 +36,9 @@ class CreateReview extends StatelessWidget {
     ),
   );
 
-  double sheetHeight(BuildContext sheetContext, double fraction) {
+  /// Keyboard khulne par bhi list dikhti rahe: sheet ki height keyboard ke
+  /// hisaab se kam ho jati hai.
+  double _sheetHeight(BuildContext sheetContext, double fraction) {
     final media = MediaQuery.of(sheetContext);
     final available =
         media.size.height - media.viewInsets.bottom - media.padding.top - 48.h;
@@ -43,7 +46,7 @@ class CreateReview extends StatelessWidget {
     return wanted < available ? wanted : available;
   }
 
-  Future<void> showPickerSheet(
+  Future<void> _showPickerSheet(
     BuildContext context, {
     required double heightFactor,
     required Widget Function(BuildContext sheetContext) builder,
@@ -66,7 +69,7 @@ class CreateReview extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 16.h),
               child: SizedBox(
-                height: sheetHeight(sheetContext, heightFactor),
+                height: _sheetHeight(sheetContext, heightFactor),
                 child: builder(sheetContext),
               ),
             ),
@@ -76,7 +79,7 @@ class CreateReview extends StatelessWidget {
     );
   }
 
-  Widget buildSheetMessage(String text) {
+  Widget _sheetMessage(String text) {
     return Center(
       child: Text(
         text,
@@ -92,7 +95,7 @@ class CreateReview extends StatelessWidget {
   Future<void> showRestaurantPicker(BuildContext context) async {
     controller.resetRestaurantSearch();
 
-    await showPickerSheet(
+    await _showPickerSheet(
       context,
       heightFactor: 0.72,
       builder: (sheetContext) {
@@ -120,15 +123,15 @@ class CreateReview extends StatelessWidget {
                 fillColor: AppColors.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14.r),
-                  borderSide: const BorderSide(color: AppColors.fieldBorder),
+                  borderSide: BorderSide(color: AppColors.fieldBorder),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14.r),
-                  borderSide: const BorderSide(color: AppColors.fieldBorder),
+                  borderSide:  BorderSide(color: AppColors.fieldBorder),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14.r),
-                  borderSide: const BorderSide(color: AppColors.primary),
+                  borderSide:  BorderSide(color: AppColors.primary),
                 ),
               ),
             ),
@@ -142,13 +145,13 @@ class CreateReview extends StatelessWidget {
                 }
 
                 if (controller.searchError.value.isNotEmpty) {
-                  return buildSheetMessage(controller.searchError.value);
+                  return _sheetMessage(controller.searchError.value);
                 }
 
                 if (controller.restaurantResults.isEmpty) {
                   final query = controller.restaurantQuery.value;
 
-                  return buildSheetMessage(
+                  return _sheetMessage(
                     query.isEmpty
                         ? 'Search for a restaurant'
                         : 'No restaurants found for "$query"',
@@ -185,15 +188,17 @@ class CreateReview extends StatelessWidget {
 
   Future<void> showDishPicker(BuildContext context) async {
     if (controller.selectedRestaurantId.value == null) {
-      Get.snackbar(
-        'Select restaurant',
+      AppSnack.info(
         'Please select a restaurant first.',
+        title: 'Select restaurant',
+        position: SnackPosition.TOP,
       );
       return;
     }
 
     final scrollController = ScrollController();
 
+    // List ke end ke qareeb pahunchne par agle dishes load hon.
     scrollController.addListener(() {
       if (!scrollController.hasClients) return;
 
@@ -204,7 +209,7 @@ class CreateReview extends StatelessWidget {
       }
     });
 
-    await showPickerSheet(
+    await _showPickerSheet(
       context,
       heightFactor: 0.65,
       builder: (sheetContext) {
@@ -256,7 +261,7 @@ class CreateReview extends StatelessWidget {
                 }
 
                 if (controller.dishes.isEmpty) {
-                  return buildSheetMessage('No dishes found for this restaurant.');
+                  return _sheetMessage('No dishes found for this restaurant.');
                 }
 
                 final loadingMore = controller.isLoadingMoreDishes.value;
@@ -436,14 +441,14 @@ class CreateReview extends StatelessWidget {
                                       enabledBorder: OutlineInputBorder(
                                         borderRadius:
                                             BorderRadius.circular(14.r),
-                                        borderSide: const BorderSide(
+                                        borderSide:  BorderSide(
                                           color: AppColors.fieldBorder,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
                                         borderRadius:
                                             BorderRadius.circular(14.r),
-                                        borderSide: const BorderSide(
+                                        borderSide:  BorderSide(
                                           color: AppColors.primary,
                                           width: 1.5,
                                         ),
@@ -517,7 +522,7 @@ class CreateReview extends StatelessWidget {
                         ? SizedBox(
                             width: 20.r,
                             height: 20.r,
-                            child: const CircularProgressIndicator(
+                            child:  CircularProgressIndicator(
                               strokeWidth: 2,
                               color: AppColors.surface,
                             ),
@@ -541,7 +546,7 @@ class CreateReview extends StatelessWidget {
 }
 
 class RestaurantPickerTile extends StatelessWidget {
-  const RestaurantPickerTile({super.key,
+  const RestaurantPickerTile({super.key, 
     required this.restaurant,
     required this.onTap,
   });
@@ -555,7 +560,7 @@ class RestaurantPickerTile extends StatelessWidget {
       contentPadding: EdgeInsets.symmetric(vertical: 4.h),
       leading: CircleAvatar(
         backgroundColor: AppColors.fieldBorder,
-        child: const Icon(
+        child:  Icon(
           Icons.restaurant,
           color: AppColors.primary,
         ),
@@ -583,7 +588,7 @@ class RestaurantPickerTile extends StatelessWidget {
 }
 
 class DishPickerTile extends StatelessWidget {
-  const DishPickerTile({super.key,
+  const DishPickerTile({super.key, 
     required this.dish,
     required this.onTap,
   });
@@ -597,7 +602,7 @@ class DishPickerTile extends StatelessWidget {
       contentPadding: EdgeInsets.symmetric(vertical: 4.h),
       leading: CircleAvatar(
         backgroundColor: AppColors.fieldBorder,
-        child: const Icon(
+        child:  Icon(
           Icons.restaurant_menu,
           color: AppColors.primary,
         ),

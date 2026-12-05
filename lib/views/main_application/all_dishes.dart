@@ -9,6 +9,7 @@ import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
 
+/// Restaurant details ke "Popular dishes" ka "See all"
 class AllDishes extends StatelessWidget {
   AllDishes({
     super.key,
@@ -19,12 +20,14 @@ class AllDishes extends StatelessWidget {
   final String restaurantId;
   final String restaurantName;
 
+  // Restaurant Details wala hi controller: dishes wahan load ho chuki hoti hain
   late final RestaurantViewModel controller = Get.put(
     RestaurantViewModel(),
     tag: restaurantId,
   );
 
-  void loadMoreDishes() {
+  /// agla page tab hai jab ab tak ke saare pages poore bhare hon
+  void _loadMore() {
     if (controller.isDishesLoading.value) return;
     final loaded = controller.restaurantDishes.length;
     final fullPages = controller.dishesPage.value * controller.dishesLimit.value;
@@ -36,11 +39,11 @@ class AllDishes extends StatelessWidget {
     );
   }
 
-  static const colors = [
-    AppColors.photoPlaceholder2,
-    AppColors.photoPlaceholder3,
-    AppColors.fieldBorder,
-    AppColors.photoPlaceholder1,
+  static List<Color> get colors => [
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.fieldBorder, // #D2B7A3
+    AppColors.photoPlaceholder1, // #E2CDBD
   ];
 
   @override
@@ -62,14 +65,14 @@ class AllDishes extends StatelessWidget {
       body: Obx(() {
         final dishes = controller.restaurantDishes;
         if (dishes.isEmpty && controller.isDishesLoading.value) {
-          return const Center(
+          return  Center(
             child: CircularProgressIndicator(color: AppColors.primary),
           );
         }
         return NotificationListener<ScrollNotification>(
           onNotification: (n) {
             if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
-              loadMoreDishes();
+              _loadMore();
             }
             return false;
           },
@@ -90,7 +93,7 @@ class AllDishes extends StatelessWidget {
               if (i == dishes.length + 1) {
                 return Padding(
                   padding: EdgeInsets.symmetric(vertical: 12.h),
-                  child: const Center(
+                  child:  Center(
                     child: CircularProgressIndicator(color: AppColors.primary),
                   ),
                 );

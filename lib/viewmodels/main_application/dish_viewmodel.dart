@@ -1,5 +1,6 @@
 
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:tastetogether/models/main_application/dishesapimodels/dish_details_model.dart';
 import 'package:tastetogether/models/main_application/dishesapimodels/dish_reviews_model.dart';
 import 'package:tastetogether/models/main_application/dishesapimodels/dish_save_model.dart';
@@ -9,47 +10,55 @@ import 'package:tastetogether/services/api_services/dish_service.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
 
 class DishViewModel extends GetxController {
-  final DishService dishService = DishService();
+  final DishService _dishService = DishService();
 
-  SavedStateStore get savedStateStore => SavedStateStore.to;
+  SavedStateStore get _savedStateStore => SavedStateStore.to;
 
+  // Trending dishes.
   final RxList<TrendingDishModel> trendingDishes =
       <TrendingDishModel>[].obs;
 
   final RxBool isLoadingTrending = false.obs;
   final RxString trendingErrorMessage = ''.obs;
 
+  // Dish details.
   final Rxn<DishDetailsModel> dishDetails =
       Rxn<DishDetailsModel>();
 
   final RxBool isLoadingDetails = false.obs;
   final RxString detailsErrorMessage = ''.obs;
 
+  // Dish reviews.
   final RxList<DishReviewModel> dishReviews =
       <DishReviewModel>[].obs;
 
   final RxBool isLoadingReviews = false.obs;
   final RxString reviewsErrorMessage = ''.obs;
 
+  // Save response.
   final Rxn<DishSaveModel> saveResponse =
       Rxn<DishSaveModel>();
 
   final RxString saveErrorMessage = ''.obs;
 
+  // Track individual dish save requests.
   final RxSet<String> savingDishIds = <String>{}.obs;
 
+  // Trending pagination.
   int trendingPage = 1;
   final int trendingLimit = 20;
 
   final RxBool hasMoreTrending = true.obs;
 
+  // Reviews pagination.
   int reviewsPage = 1;
   final int reviewsLimit = 20;
 
   final RxBool hasMoreReviews = true.obs;
 
-  String? currentReviewsDishId;
+  String? _currentReviewsDishId;
 
+  // Fetch trending dishes.
   Future<void> loadTrendingDishes({
     bool loadMore = false,
   }) async {
@@ -62,7 +71,7 @@ class DishViewModel extends GetxController {
     try {
       final nextPage = loadMore ? trendingPage + 1 : 1;
 
-      final response = await dishService.getTrendingDishes(
+      final response = await _dishService.getTrendingDishes(
         page: nextPage,
         limit: trendingLimit,
       );
@@ -83,18 +92,19 @@ class DishViewModel extends GetxController {
       trendingPage = response.page;
 
       for (final dish in response.dishes) {
-        savedStateStore.setDish(dish.id, dish.isSaved);
+        _savedStateStore.setDish(dish.id, dish.isSaved);
       }
 
       hasMoreTrending.value =
           response.dishes.length >= response.limit;
     } catch (e) {
-      handleError(e, trendingErrorMessage);
+      _handleError(e, trendingErrorMessage);
     } finally {
       isLoadingTrending.value = false;
     }
   }
 
+  // Refresh trending dishes.
   Future<void> refreshTrendingDishes() async {
     if (isLoadingTrending.value) return;
 
@@ -104,6 +114,7 @@ class DishViewModel extends GetxController {
     await loadTrendingDishes();
   }
 
+  // Fetch dish details.
   Future<void> loadDishDetails(String dishId) async {
     if (isLoadingDetails.value || dishId.isEmpty) return;
 
@@ -111,17 +122,18 @@ class DishViewModel extends GetxController {
     detailsErrorMessage.value = '';
 
     try {
-      final response = await dishService.getDishById(dishId);
+      final response = await _dishService.getDishById(dishId);
 
       dishDetails.value = response;
-      savedStateStore.setDish(dishId, response.isSaved);
+      _savedStateStore.setDish(dishId, response.isSaved);
     } catch (e) {
-      handleError(e, detailsErrorMessage);
+      _handleError(e, detailsErrorMessage);
     } finally {
       isLoadingDetails.value = false;
     }
   }
 
+  // Fetch dish reviews.
   Future<void> loadDishReviews(
     String dishId, {
     bool loadMore = false,
@@ -129,10 +141,11 @@ class DishViewModel extends GetxController {
     if (isLoadingReviews.value || dishId.isEmpty) return;
     if (loadMore && !hasMoreReviews.value) return;
 
-    if (currentReviewsDishId != dishId) {
+    // Reset pagination when switching to another dish.
+    if (_currentReviewsDishId != dishId) {
       if (loadMore) return;
 
-      currentReviewsDishId = dishId;
+      _currentReviewsDishId = dishId;
       reviewsPage = 1;
       hasMoreReviews.value = true;
       dishReviews.clear();
@@ -144,7 +157,7 @@ class DishViewModel extends GetxController {
     try {
       final nextPage = loadMore ? reviewsPage + 1 : 1;
 
-      final response = await dishService.getDishReviews(
+      final response = await _dishService.getDishReviews(
         dishId,
         page: nextPage,
         limit: reviewsLimit,
@@ -168,22 +181,24 @@ class DishViewModel extends GetxController {
       hasMoreReviews.value =
           response.reviews.length >= response.limit;
     } catch (e) {
-      handleError(e, reviewsErrorMessage);
+      _handleError(e, reviewsErrorMessage);
     } finally {
       isLoadingReviews.value = false;
     }
   }
 
+  // Refresh dish reviews.
   Future<void> refreshDishReviews(String dishId) async {
     if (isLoadingReviews.value || dishId.isEmpty) return;
 
-    currentReviewsDishId = dishId;
+    _currentReviewsDishId = dishId;
     reviewsPage = 1;
     hasMoreReviews.value = true;
 
     await loadDishReviews(dishId);
   }
 
+  // Save a dish.
   Future<void> saveDish(String dishId) async {
     if (dishId.isEmpty || savingDishIds.contains(dishId)) return;
 
@@ -191,22 +206,19 @@ class DishViewModel extends GetxController {
     saveErrorMessage.value = '';
 
     try {
-      final response = await dishService.saveDish(dishId);
+      final response = await _dishService.saveDish(dishId);
 
       saveResponse.value = response;
-      savedStateStore.setDish(dishId, response.isSaved);
+      _savedStateStore.setDish(dishId, response.isSaved);
     } catch (e) {
-      handleError(e, saveErrorMessage);
-      Get.snackbar(
-        'Error',
-        saveErrorMessage.value,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      _handleError(e, saveErrorMessage);
+      AppSnack.error(saveErrorMessage.value);
     } finally {
       savingDishIds.remove(dishId);
     }
   }
 
+  // Unsave a dish.
   Future<void> unsaveDish(String dishId) async {
     if (dishId.isEmpty || savingDishIds.contains(dishId)) return;
 
@@ -214,22 +226,19 @@ class DishViewModel extends GetxController {
     saveErrorMessage.value = '';
 
     try {
-      final response = await dishService.unsaveDish(dishId);
+      final response = await _dishService.unsaveDish(dishId);
 
       saveResponse.value = response;
-      savedStateStore.setDish(dishId, response.isSaved);
+      _savedStateStore.setDish(dishId, response.isSaved);
     } catch (e) {
-      handleError(e, saveErrorMessage);
-      Get.snackbar(
-        'Error',
-        saveErrorMessage.value,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      _handleError(e, saveErrorMessage);
+      AppSnack.error(saveErrorMessage.value);
     } finally {
       savingDishIds.remove(dishId);
     }
   }
 
+  // Toggle dish saved state.
   Future<void> toggleSaveDish(String dishId) async {
     if (dishId.isEmpty || savingDishIds.contains(dishId)) return;
 
@@ -240,8 +249,9 @@ class DishViewModel extends GetxController {
     }
   }
 
+  // Get current saved state.
   bool isDishSaved(String dishId) {
-    final savedState = savedStateStore.dishState(dishId);
+    final savedState = _savedStateStore.dishState(dishId);
 
     if (savedState != null) return savedState;
 
@@ -258,32 +268,38 @@ class DishViewModel extends GetxController {
     return false;
   }
 
+  // Check whether a dish is being saved or unsaved.
   bool isDishSaving(String dishId) {
     return savingDishIds.contains(dishId);
   }
 
+  // Reset trending pagination.
   void resetTrendingPagination() {
     trendingPage = 1;
     hasMoreTrending.value = true;
   }
 
+  // Reset reviews pagination.
   void resetReviewsPagination() {
     reviewsPage = 1;
     hasMoreReviews.value = true;
-    currentReviewsDishId = null;
+    _currentReviewsDishId = null;
   }
 
+  // Clear dish details.
   void clearDishDetails() {
     dishDetails.value = null;
     detailsErrorMessage.value = '';
   }
 
+  // Clear dish reviews.
   void clearDishReviews() {
     dishReviews.clear();
     reviewsErrorMessage.value = '';
     resetReviewsPagination();
   }
 
+  // Clear all dish data.
   void clearAllDishData() {
     trendingDishes.clear();
     dishDetails.value = null;
@@ -296,15 +312,18 @@ class DishViewModel extends GetxController {
     hasMoreTrending.value = true;
     hasMoreReviews.value = true;
 
-    currentReviewsDishId = null;
+    _currentReviewsDishId = null;
 
     trendingErrorMessage.value = '';
     detailsErrorMessage.value = '';
     reviewsErrorMessage.value = '';
     saveErrorMessage.value = '';
+
+    // Shared saved states are cleared separately during logout.
   }
 
-  void handleError(
+  // Handle API errors.
+  void _handleError(
     dynamic error,
     RxString errorState,
   ) {

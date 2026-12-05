@@ -12,16 +12,17 @@ import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
 
+/// Screen 11 · Saved Places (bottom navbar ka 4th tab)
 class Saved extends StatelessWidget {
   Saved({super.key});
 
   final SavedViewModel controller = Get.put(SavedViewModel());
 
-  static const colors = [
-    AppColors.photoPlaceholder2,
-    AppColors.photoPlaceholder3,
-    AppColors.fieldBorder,
-    AppColors.photoPlaceholder1,
+  static List<Color> get colors => [
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.fieldBorder, // #D2B7A3
+    AppColors.photoPlaceholder1, // #E2CDBD
   ];
 
   @override
@@ -71,28 +72,13 @@ class Saved extends StatelessWidget {
           ),
           Expanded(
             child: Obx(() {
+              // sirf wo items jinka restaurant/dish data API se aaya ho
               final list = controller.visible
                   .where((item) => item.restaurant != null || item.dish != null)
                   .toList();
               if (list.isEmpty && controller.isLoading.value) {
-                return const Center(
+                return  Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
-                );
-              }
-              if (list.isEmpty && controller.errorMessage.value.isNotEmpty) {
-                return RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: controller.fetchSaved,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: EmptyState(
-                      icon: Icons.cloud_off_rounded,
-                      title: 'Could not load saved places',
-                      message: controller.errorMessage.value,
-                      actionLabel: 'Try again',
-                      onAction: controller.fetchSaved,
-                    ),
-                  ),
                 );
               }
               if (list.isEmpty) {
@@ -106,7 +92,7 @@ class Saved extends StatelessWidget {
                     title: 'Nothing saved yet',
                     message: 'Tap the bookmark on any restaurant or dish and it will show up here.',
                     actionLabel: 'Explore restaurants',
-
+                    // Explore bottom navbar ka 2nd tab hai
                     onAction: () =>
                         Get.find<BottomNavbarViewModel>().changeIndex(1),
                   ),
@@ -116,7 +102,7 @@ class Saved extends StatelessWidget {
               return RefreshIndicator(
                 color: AppColors.primary,
                 onRefresh: controller.fetchSaved,
-
+                // list ke end ke qareeb pahunchne par agla page load hota hai
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (n) {
                     if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
@@ -126,14 +112,14 @@ class Saved extends StatelessWidget {
                   },
                   child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-
+                // har card ke neeche 12 (Padding), isliye last par 16 - 12 = 4
                 padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 4.h),
                 itemCount: list.length + (controller.isLoadingMore.value ? 1 : 0),
                 itemBuilder: (_, i) {
                   if (i == list.length) {
                     return Padding(
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      child: const Center(
+                      child:  Center(
                         child: CircularProgressIndicator(
                           color: AppColors.primary,
                         ),

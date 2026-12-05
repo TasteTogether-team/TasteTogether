@@ -1,9 +1,9 @@
-// Used in the Search Results screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Back arrow + orange border wala search box + clear (X) button
 class SearchInputBar extends StatelessWidget {
   const SearchInputBar({
     super.key,
@@ -19,6 +19,7 @@ class SearchInputBar extends StatelessWidget {
   final VoidCallback onClear;
   final ValueChanged<String> onSubmitted;
 
+  /// Likhte waqt (live search ke liye)
   final ValueChanged<String>? onChanged;
 
   @override

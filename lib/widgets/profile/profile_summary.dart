@@ -1,4 +1,3 @@
-// Used in 2 screens: Profile, Public Profile.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,6 +8,8 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
+/// Avatar + 3 stats (Reviews / Followers / Following) + naam + bio.
+/// Profile aur Other user's profile dono yehi use karte hain.
 class ProfileSummary extends StatelessWidget {
   const ProfileSummary({
     super.key,
@@ -22,17 +23,26 @@ class ProfileSummary extends StatelessWidget {
 
   final UserModel profile;
 
+  /// Follow / unfollow ke baad badla hua count; null ho to profile ka apna
   final int? followerCount;
 
+  /// UserAvatar ka style: 1 = terracotta, 2 = charcoal
   final int avatarStyle;
 
+  /// true ho to bio "Bio : bio" ki shakal mein dikhti hai (sirf apni profile
+  /// screen ke liye). Doosre user ki profile par false rehta hai.
   final bool bioWithLabel;
   final VoidCallback? onFollowersTap;
   final VoidCallback? onFollowingTap;
 
-  static String buildInitials(UserModel u) {
-    final source = u.fullName.trim().isNotEmpty ? u.fullName : u.username;
-    final parts = source.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  static String initials(UserModel user) {
+    final source = user.fullName.trim().isNotEmpty
+        ? user.fullName
+        : user.username;
+    final parts = source
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty);
     if (parts.isEmpty) return '?';
     return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
@@ -46,7 +56,7 @@ class ProfileSummary extends StatelessWidget {
           spacing: 20.w,
           children: [
             UserAvatar(
-              initials: buildInitials(profile),
+              initials: initials(profile),
               color: (profile.avatarColor ?? '').isEmpty
                   ? null
                   : colorFromHex(

@@ -1,4 +1,3 @@
-// Used in 4 screens: Edit Profile, Notification Preferences, Settings, Help & Support.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,6 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+
+/// Shared frame of Edit Profile, Settings and Help and support:
+/// back arrow + page title at the top, 16px side padding, and scrolling.
+///
+/// Same idea as AuthPageLayout: a Spacer() inside [children] pushes the
+/// following widgets to the bottom, and the page scrolls on small screens or
+/// when the keyboard is open.
 class AppPageLayout extends StatelessWidget {
   const AppPageLayout({super.key, required this.title, required this.children});
 
@@ -24,7 +30,7 @@ class AppPageLayout extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
                 child: Column(
-
+                  // stretch = children take the full width (cards, buttons)
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(

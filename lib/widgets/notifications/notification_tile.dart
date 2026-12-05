@@ -1,4 +1,3 @@
-// Used in the Notifications screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,6 +7,7 @@ import 'package:tastetogether/utils/helpers.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
+/// Notifications ki aik row: avatar + "**username** message" + time (+ unread dot) + thumbnail
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
     super.key,
@@ -34,9 +34,9 @@ class NotificationTile extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-
+          // unread rows white, earlier rows background par
           color: n.isUnread ? AppColors.surface : null,
-          border: const Border(bottom: BorderSide(color: AppColors.border)),
+          border: Border(bottom: BorderSide(color: AppColors.border)),
         ),
         child: Row(
           spacing: 12.w,
@@ -85,7 +85,7 @@ class NotificationTile extends StatelessWidget {
                         Container(
                           width: 7.r,
                           height: 7.r,
-                          decoration: const BoxDecoration(
+                          decoration:  BoxDecoration(
                             color: AppColors.primary,
                             shape: BoxShape.circle,
                           ),
@@ -104,7 +104,7 @@ class NotificationTile extends StatelessWidget {
                   color: thumbnailColor,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-
+                // photo ho to wo (BoxFit.cover), warna placeholder icon
                 child: (n.thumbnailUrl ?? '').isEmpty
                     ? placeholder()
                     : Image.network(

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 
 import 'package:tastetogether/models/main_application/resturantapimodels/resturant_list_model.dart';
 import 'package:tastetogether/models/main_application/resturantapimodels/resturant_details_model.dart';
@@ -11,39 +12,53 @@ import 'package:tastetogether/services/api_services/restaurant_service.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
 
 class RestaurantViewModel extends GetxController {
+  // API service
   final RestaurantService restaurantService = RestaurantService();
 
+  // Restaurant list
   final RxList<RestaurantListItem> restaurants = <RestaurantListItem>[].obs;
 
+  // Selected restaurant details
   final Rxn<RestaurantDetailsModel> restaurantDetails =
       Rxn<RestaurantDetailsModel>();
 
+  // Restaurant reviews
   final RxList<RestaurantReviewModel> restaurantReviews =
       <RestaurantReviewModel>[].obs;
 
+  // Paginated restaurant dishes
   final RxList<RestaurantDishModel> restaurantDishes =
       <RestaurantDishModel>[].obs;
 
+  // Save and unsave API response
   final Rxn<RestaurantSaveModel> saveResponse = Rxn<RestaurantSaveModel>();
 
+  // Latest saved state for each restaurant
+  // Shared store: Restaurant / Dish / Saved screens ek hi state dekhti hain.
   RxMap<String, bool> get savedStates => SavedStateStore.to.restaurants;
 
+  // Restaurant IDs with an ongoing save or unsave request prevent from dublication 
   final RxSet<String> savingRestaurantIds = <String>{}.obs;
 
+  // Restaurant list pagination
   final restaurantsPage = 1.obs;
   final restaurantsLimit = 20.obs;
 
+  // Restaurant reviews pagination
   final reviewsPage = 1.obs;
   final reviewsLimit = 20.obs;
 
+  // Restaurant dishes pagination
   final dishesPage = 1.obs;
   final dishesLimit = 20.obs;
 
+  // Loading states
   final isRestaurantsLoading = false.obs;
   final isDetailsLoading = false.obs;
   final isReviewsLoading = false.obs;
   final isDishesLoading = false.obs;
 
+  // Fetch paginated restaurants with optional filters
   Future<void> loadRestaurants({
     String? cuisine,
     String? sort,
@@ -52,7 +67,7 @@ class RestaurantViewModel extends GetxController {
     int page = 1,
     int limit = 20,
   }) async {
-    await runWithLoading(isRestaurantsLoading, () async {
+    await _run(isRestaurantsLoading, () async {
       final response = await restaurantService.getRestaurants(
         cuisine: cuisine,
         sort: sort,
@@ -85,8 +100,9 @@ class RestaurantViewModel extends GetxController {
     });
   }
 
+  // Fetch details of a specific restaurant
   Future<void> loadRestaurantDetails(String restaurantId) async {
-    await runWithLoading(isDetailsLoading, () async {
+    await _run(isDetailsLoading, () async {
       final response = await restaurantService.getRestaurantById(restaurantId);
 
       restaurantDetails.value = response;
@@ -94,12 +110,13 @@ class RestaurantViewModel extends GetxController {
     });
   }
 
+  // Fetch paginated reviews of a restaurant
   Future<void> loadRestaurantReviews({
     required String restaurantId,
     int page = 1,
     int limit = 20,
   }) async {
-    await runWithLoading(isReviewsLoading, () async {
+    await _run(isReviewsLoading, () async {
       final response = await restaurantService.getRestaurantReviews(
         restaurantId,
         page: page,
@@ -125,12 +142,13 @@ class RestaurantViewModel extends GetxController {
     });
   }
 
+  // Fetch paginated dishes of a restaurant
   Future<void> loadRestaurantDishes({
     required String restaurantId,
     int page = 1,
     int limit = 20,
   }) async {
-    await runWithLoading(isDishesLoading, () async {
+    await _run(isDishesLoading, () async {
       final response = await restaurantService.getRestaurantDishes(
         restaurantId,
         page: page,
@@ -156,6 +174,7 @@ class RestaurantViewModel extends GetxController {
     });
   }
 
+  // Save a restaurant
   Future<void> saveRestaurant(String restaurantId) async {
     if (restaurantId.isEmpty || savingRestaurantIds.contains(restaurantId)) {
       return;
@@ -179,6 +198,7 @@ class RestaurantViewModel extends GetxController {
     }
   }
 
+  // Unsave a restaurant
   Future<void> unsaveRestaurant(String restaurantId) async {
     if (restaurantId.isEmpty || savingRestaurantIds.contains(restaurantId)) {
       return;
@@ -202,6 +222,7 @@ class RestaurantViewModel extends GetxController {
     }
   }
 
+  // Toggle saved state using the latest known value
   Future<void> toggleSaveRestaurant(
     String restaurantId, {
     required bool defaultValue,
@@ -219,15 +240,18 @@ class RestaurantViewModel extends GetxController {
     }
   }
 
+  // Get the latest saved state of a restaurant
   bool isRestaurantSaved(String restaurantId, bool defaultValue) {
     return savedStates[restaurantId] ?? defaultValue;
   }
 
+  // Check whether a restaurant save request is in progress
   bool isRestaurantSaving(String restaurantId) {
     return savingRestaurantIds.contains(restaurantId);
   }
 
-  Future<void> runWithLoading(RxBool loading, Future<void> Function() operation) async {
+  // Execute an API operation with common loading and error handling
+  Future<void> _run(RxBool loading, Future<void> Function() operation) async {
     if (loading.value) return;
 
     loading.value = true;
@@ -245,32 +269,38 @@ class RestaurantViewModel extends GetxController {
     }
   }
 
+  // Show error message
   void showError(String message) {
-    Get.snackbar('Error', message, snackPosition: SnackPosition.BOTTOM);
+    AppSnack.error(message);
   }
 
+  // Clear restaurant list and pagination
   void clearRestaurants() {
     restaurants.clear();
     restaurantsPage.value = 1;
     restaurantsLimit.value = 20;
   }
 
+  // Clear selected restaurant details
   void clearRestaurantDetails() {
     restaurantDetails.value = null;
   }
 
+  // Clear restaurant reviews and pagination
   void clearRestaurantReviews() {
     restaurantReviews.clear();
     reviewsPage.value = 1;
     reviewsLimit.value = 20;
   }
 
+  // Clear restaurant dishes and pagination
   void clearRestaurantDishes() {
     restaurantDishes.clear();
     dishesPage.value = 1;
     dishesLimit.value = 20;
   }
 
+  // Clear save response
   void clearSaveResponse() {
     saveResponse.value = null;
   }

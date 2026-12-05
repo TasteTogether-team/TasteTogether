@@ -16,23 +16,26 @@ import 'package:tastetogether/widgets/common/outlined_wide_button.dart';
 import 'package:tastetogether/widgets/profile/profile_summary.dart';
 import 'package:tastetogether/widgets/profile/reviews_section.dart';
 
+/// Screen 09 · User Profile (bottom navbar ka 5th tab)
 class Profile extends StatelessWidget {
   Profile({super.key});
 
-  late final UserViewModel controller = createController();
+  late final UserViewModel controller = _initController();
 
-  UserViewModel createController() {
-    final userViewModel = Get.put(UserViewModel());
-
+  UserViewModel _initController() {
+    // yeh controller sirf logged in user ka hai (doosron ke profile tag se alag)
+    final vm = Get.put(UserViewModel());
+    // build ke dauran state change na ho, isliye microtask mein load
     Future.microtask(() async {
-      await userViewModel.loadProfile();
-      final id = userViewModel.currentUser.value?.id ?? '';
-      if (id.isNotEmpty) await userViewModel.loadUserReviews(otherUserId: id);
+      await vm.loadProfile();
+      final id = vm.currentUser.value?.id ?? '';
+      if (id.isNotEmpty) await vm.loadUserReviews(otherUserId: id);
     });
-    return userViewModel;
+    return vm;
   }
 
-  Widget buildStatusView() {
+  /// Profile aane tak (ya error par) dikhne wali body
+  Widget _statusView() {
     final error = controller.errorMessage.value;
     final failed = error.isNotEmpty && !controller.isProfileLoading.value;
     return Center(
@@ -63,7 +66,7 @@ class Profile extends StatelessWidget {
                 ],
               ),
             )
-          : const CircularProgressIndicator(color: AppColors.primary),
+          : CircularProgressIndicator(color: AppColors.primary),
     );
   }
 
@@ -75,7 +78,7 @@ class Profile extends StatelessWidget {
       return Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(
-
+          // Username upar nahi dikhana (full name neeche summary mein hai)
           actions: [
             IconButton(
               tooltip: 'Settings',
@@ -85,9 +88,9 @@ class Profile extends StatelessWidget {
           ],
         ),
         body: profile == null
-            ? buildStatusView()
+            ? _statusView()
             : NotificationListener<ScrollNotification>(
-
+                // reviews grid ke end par agla page
                 onNotification: (n) {
                   if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) {
                     controller.loadMoreUserReviews(profile.id);
@@ -99,11 +102,12 @@ class Profile extends StatelessWidget {
                   onRefresh: () async {
                     await controller.loadProfile();
                     final id = controller.currentUser.value?.id ?? '';
-                    if (id.isNotEmpty)
+                    if (id.isNotEmpty) {
                       await controller.loadUserReviews(otherUserId: id);
+                    }
                   },
                   child: SingleChildScrollView(
-
+                    // list chhoti ho tab bhi pull-to-refresh chale
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: Column(
                       children: [
@@ -131,7 +135,7 @@ class Profile extends StatelessWidget {
                               Padding(
                                 padding: EdgeInsets.only(
                                   top: 4.h,
-                                ),
+                                ), // 12 + 4 = 16
                                 child: OutlinedWideButton(
                                   label: 'Edit Profile',
                                   onPressed: () =>
@@ -144,7 +148,7 @@ class Profile extends StatelessWidget {
                                   title: 'Saved places',
                                   subtitle:
                                       '${Get.find<SavedViewModel>().places.length} restaurants and dishes',
-
+                                  // Saved bottom navbar ka 4th tab hai
                                   onTap: () => Get.find<BottomNavbarViewModel>()
                                       .changeIndex(3),
                                 ),

@@ -1,5 +1,5 @@
 
-
+// Represents the paginated response containing restaurant dishes.
 class RestaurantDishesResponse {
   final List<RestaurantDishModel> dishes;
   final int page;
@@ -26,6 +26,7 @@ class RestaurantDishesResponse {
   }
 }
 
+// Represents an individual dish returned by the restaurant dishes endpoint.
 class RestaurantDishModel {
   final String id;
   final String restaurantId;
