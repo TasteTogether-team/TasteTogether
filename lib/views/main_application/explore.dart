@@ -1,20 +1,20 @@
-
- // ignore_for_file: deprecated_member_use
-
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-
-import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/main_application_models/explore_viewmodel/explore_view_model.dart';
+import 'package:tastetogether/models/main_application/search_filters_model.dart';
+import 'package:tastetogether/viewmodels/main_application/explore_viewmodel.dart';
+import 'package:tastetogether/views/main_application/dish_details.dart';
 import 'package:tastetogether/views/main_application/resturant_details.dart';
 import 'package:tastetogether/views/main_application/search_results.dart';
-import 'package:tastetogether/widgets/explore/custom_serachfield.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/widgets/explore/custom_searchfield.dart';
+import 'package:tastetogether/widgets/search/filter_sheet.dart';
+import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/explore/dish_card.dart';
-import 'package:tastetogether/widgets/explore/food_category_chip.dart';
 import 'package:tastetogether/widgets/explore/nearby_tile.dart';
 import 'package:tastetogether/widgets/explore/resturant_card.dart';
-import 'package:tastetogether/widgets/explore/section_textlabels.dart';
+import 'package:tastetogether/widgets/common/section_header.dart';
 
 class Explore extends StatelessWidget {
   Explore({super.key});
@@ -23,36 +23,32 @@ class Explore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // card ki width screen ke fraction se (232/393, 124/393).
+    // Height ab kahin fixed nahi: card apne content ke hisaab se khud barhta hai
     final cardWidth = MediaQuery.sizeOf(context).width * 0.59;
     final tileWidth = MediaQuery.sizeOf(context).width * 0.315;
-
-    final listHeight = cardWidth * 108 / 232 + 92;
-    final tileListHeight = tileWidth * 104 / 124 + 64;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            left: 4.w,
-            right: 4.w,
-            top: 24.h,
-          ),
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: controller.fetchExplore,
+          child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(left: 4.w, right: 4.w, top: 24.h),
           child: Column(
             spacing: 8.h,
             children: [
-
               // Search bar
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SearchTextField(
+                  controller: controller.searchController,
                   hintText: 'Search restaurants or dishes',
                   onSubmitted: (value) {
                     if (value.trim().isEmpty) return;
-
-                    Get.to(
-                      () => SearchResults(query: value.trim()),
-                    );
+                    Get.to(() => SearchResults(query: value.trim()));
                   },
                   prefixIcon: ImageIcon(
                     const AssetImage('assets/icons/searchbar.png'),
@@ -60,7 +56,21 @@ class Explore extends StatelessWidget {
                     color: AppColors.textMuted,
                   ),
                   suffixIcon: GestureDetector(
-                    onTap: () {},
+                    // Filters sheet -> Apply par filtered Search Results khulte hain
+                    onTap: () async {
+                      final filters = await FilterSheet.show(
+                        const SearchFilters(),
+                      );
+                      if (filters != null) {
+                        // likha hua text bhi saath jata hai
+                        Get.to(
+                          () => SearchResults(
+                            query: controller.searchController.text.trim(),
+                            filters: filters,
+                          ),
+                        );
+                      }
+                    },
                     child: Image.asset(
                       'assets/icons/filter.png',
                       width: 40.r,
@@ -70,161 +80,185 @@ class Explore extends StatelessWidget {
                 ),
               ),
 
-              // Category chips
-              Obx(() {
-                final selected = controller.selectedCategory.value;
-
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Row(
-                    spacing: 8.w,
-                    children: [
-                      for (var i = 0;
-                          i < controller.categories.length;
-                          i++)
-                        FoodCategoryChip(
-                          label: controller.categories[i],
-                          isSelected: i == selected,
-                          onTap: () => controller.selectCategory(i),
+              // Pehli baar data aane tak
+              Obx(
+                () => controller.isLoading.value && controller.restaurants.isEmpty
+                    ? Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child:  LinearProgressIndicator(
+                          color: AppColors.primary,
                         ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+
+              // Feed load na ho to message aur dobara koshish
+              Obx(() {
+                final error = controller.errorMessage.value;
+                if (error.isEmpty ||
+                    controller.isLoading.value ||
+                    controller.restaurants.isNotEmpty) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Column(
+                    children: [
+                      Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: controller.fetchExplore,
+                        child: const Text('Try again'),
+                      ),
                     ],
                   ),
                 );
               }),
 
+              // Category chips
+              Obx(
+                () => ChipRow(
+                  labels: controller.categories.toList(),
+                  selectedIndex: controller.selectedCategory.value,
+                  onSelected: controller.selectCategory,
+                ),
+              ),
+
               // Popular restaurants
               Column(
                 spacing: 4.h,
                 children: [
-                  SectionTextlabels(
-                    title: 'Popular restaurants',
-                    onSeeAllPressed: () {},
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 6.h,
+                    ),
+                    child: SectionHeader(
+                      title: 'Popular restaurants',
+                      trailingText: 'See all',
+                      onTrailingTap: () =>
+                          Get.to(() => SearchResults(initialFilter: 2)),
+                    ),
                   ),
-
-                  SizedBox(
-                    height: listHeight,
-                    child: Obx(
-                      () => ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        itemCount: controller.restaurants.length,
-                        itemBuilder: (context, i) {
-                          final restaurant = controller.restaurants[i];
-
-                          return Padding(
-                            padding: EdgeInsets.only(right: 12.w),
-                            child: SizedBox(
-                              width: cardWidth,
+                  Obx(
+                    () => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 12.w,
+                        children: [
+                          for (final restaurant in controller.restaurants)
+                            ConstrainedBox(
+                              constraints: BoxConstraints.tightFor(
+                                width: cardWidth,
+                              ),
                               child: RestaurantCard(
                                 restaurant: restaurant,
-                                placeholderColor:
-                                    AppColors.photoPlaceholder2,
-                                onTap: () {
-                                  Get.to(
-                                    () => ResturantDetails(
-                                      restaurant: restaurant,
-                                    ),
-                                  );
-                                },
+                                placeholderColor: AppColors.photoPlaceholder2,
+                                onTap: () => Get.to(
+                                  () => ResturantDetails(
+                                    restaurantId: restaurant.id,
+                                  ),
+                                ),
                               ),
                             ),
-                          );
-                        },
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
 
-              // Trending dishes
+              //////// Trending dishes//////
               Column(
                 spacing: 4.h,
                 children: [
-                  SectionTextlabels(
-                    title: 'Trending dishes',
-                    onSeeAllPressed: () {},
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 6.h,
+                    ),
+                    child: SectionHeader(
+                      title: 'Trending dishes',
+                      trailingText: 'See all',
+                      onTrailingTap: () =>
+                          Get.to(() => SearchResults(initialFilter: 1)),
+                    ),
                   ),
-
-                  SizedBox(
-                    height: tileListHeight,
-                    child: Obx(
-                      () => ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        itemCount: controller.dishes.length,
-                        itemBuilder: (context, i) {
-                          final dish = controller.dishes[i];
-
-                          return Padding(
-                            padding: EdgeInsets.only(right: 12.w),
-                            child: SizedBox(
-                              width: tileWidth,
+                  Obx(
+                    () => SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 12.w,
+                        children: [
+                          for (final dish in controller.dishes)
+                            ConstrainedBox(
+                              constraints: BoxConstraints.tightFor(
+                                width: tileWidth,
+                              ),
                               child: DishCard(
                                 dish: dish,
-                                placeholderColor:
-                                    AppColors.photoPlaceholder2,
-                                onTap: () {
-                                  Get.to(
-                                    () => ResturantDetails(
-                                      restaurant:
-                                          controller.restaurantOfDish(dish),
-                                    ),
-                                  );
-                                },
+                                placeholderColor: AppColors.photoPlaceholder2,
+                                onTap: () =>
+                                    Get.to(() => DishDetails(dishId: dish.id)),
                               ),
                             ),
-                          );
-                        },
+                        ],
                       ),
                     ),
                   ),
                 ],
               ),
 
-              // Nearby restaurants
+              ///////Nearby ///////
               Column(
                 spacing: 4.h,
                 children: [
-                  SectionTextlabels(
-                    title: 'Nearby',
-                    onSeeAllPressed: () {},
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 6.h,
+                    ),
+                    child: SectionHeader(
+                      title: 'Nearby',
+                      trailingText: 'See all',
+                      onTrailingTap: () =>
+                          Get.to(() => SearchResults(initialFilter: 2)),
+                    ),
                   ),
-
                   Obx(
                     () => ListView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        16.w,
-                        0,
-                        16.w,
-                        16.h,
-                      ),
+                      padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
                       itemCount: controller.nearby.length,
-                      itemBuilder: (context, i) {
-                        final restaurant = controller.nearby[i];
-
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: 8.h),
-                          child: NearbyTile(
-                            restaurant: restaurant,
-                            onTap: () {
-                              Get.to(
-                                () => ResturantDetails(
-                                  restaurant: restaurant,
-                                ),
-                              );
-                            },
+                      itemBuilder: (context, i) => Padding(
+                        padding: EdgeInsets.only(bottom: 8.h),
+                        child: NearbyTile(
+                          restaurant: controller.nearby[i],
+                          onTap: () => Get.to(
+                            () => ResturantDetails(
+                              restaurantId: controller.nearby[i].id,
+                            ),
                           ),
-                        );
-                      },
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
             ],
           ),
+        ),
         ),
       ),
     );

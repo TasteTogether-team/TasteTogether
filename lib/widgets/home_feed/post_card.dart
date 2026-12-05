@@ -2,7 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
+import 'package:tastetogether/utils/app_assets.dart';
+import 'package:tastetogether/widgets/common/user_avatar.dart';
+
+import 'photo_placeholder.dart';
 
 class PostCard extends StatelessWidget {
   const PostCard({
@@ -17,10 +20,12 @@ class PostCard extends StatelessWidget {
     required this.likes,
     required this.comments,
     this.imageUrl,
-    this.avatarColor = AppColors.primary,
+    this.avatarUrl,
+    this.avatarColor,
     this.isLiked = false,
     this.isSaved = false,
     this.onTap,
+    this.onUserTap,
     this.onMore,
     this.onLike,
     this.onComment,
@@ -37,10 +42,14 @@ class PostCard extends StatelessWidget {
   final int likes;
   final int comments;
   final String? imageUrl;
-  final Color avatarColor;
+
+  /// Profile photo; null ho to initials
+  final String? avatarUrl;
+  final Color? avatarColor;
   final bool isLiked;
   final bool isSaved;
   final VoidCallback? onTap;
+  final VoidCallback? onUserTap; // avatar / username par tap
   final VoidCallback? onMore;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
@@ -53,7 +62,7 @@ class PostCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20.r),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,61 +73,63 @@ class PostCard extends StatelessWidget {
             child: Row(
               spacing: 10.w,
               children: [
-                CircleAvatar(
-                  radius: 20.r,
-                  backgroundColor: avatarColor,
-                  child: Text(
-                    initials,
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surface,
-                    ),
+                GestureDetector(
+                  onTap: onUserTap,
+                  child: UserAvatar(
+                    initials: initials,
+                    imageUrl: avatarUrl,
+                    color: avatarColor ?? AppColors.primary,
+                    size: 40,
+                    fontSize: 14,
                   ),
                 ),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2.h,
-                    children: [
-                      Text(
-                        username,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Row(
-                        spacing: 4.w,
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 12.r,
-                            color: AppColors.primaryDeep,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onUserTap,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 2.h,
+                      children: [
+                        Text(
+                          username,
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
                           ),
-                          Flexible(
-                            child: Text(
-                              restaurant,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.primaryDeep,
+                        ),
+                        Row(
+                          spacing: 4.w,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 12.r,
+                              color: AppColors.primaryDeep,
+                            ),
+                            Flexible(
+                              child: Text(
+                                restaurant,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.primaryDeep,
+                                ),
                               ),
                             ),
-                          ),
-                          Text(
-                            '· $timeAgo',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              color: AppColors.textMuted,
+                            Text(
+                              '· $timeAgo',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: AppColors.textMuted,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 IconButton(
@@ -214,14 +225,24 @@ class PostCard extends StatelessWidget {
             child: Row(
               children: [
                 ActionButton(
-                  icon: isLiked ? Icons.favorite : Icons.favorite_border,
-                  color: AppColors.primary,
+                  // liked = asset (likes.png). Unliked outline heart ka asset nahi hai.
+                  icon: isLiked
+                      ? Image.asset(AppAssets.likes, width: 22.r, height: 22.r)
+                      : Icon(
+                          Icons.favorite_border,
+                          size: 22.r,
+                          color: AppColors.primary,
+                        ),
                   count: likes,
                   onTap: onLike,
                 ),
                 ActionButton(
-                  icon: Icons.chat_bubble_outline,
-                  color: AppColors.textPrimary,
+                  icon: Image.asset(
+                    AppAssets.comments,
+                    width: 22.r,
+                    height: 22.r,
+                    color: AppColors.textPrimary,
+                  ),
                   count: comments,
                   onTap: onComment,
                 ),
@@ -233,11 +254,19 @@ class PostCard extends StatelessWidget {
                     width: 44.r,
                     height: 44.r,
                   ),
-                  icon: Icon(
-                    isSaved ? Icons.bookmark : Icons.bookmark_border,
-                    size: 22.r,
-                    color: AppColors.textPrimary,
-                  ),
+                  // not saved = asset (flag.png). Filled bookmark ka asset nahi hai.
+                  icon: isSaved
+                      ? Icon(
+                          Icons.bookmark,
+                          size: 22.r,
+                          color: AppColors.textPrimary,
+                        )
+                      : Image.asset(
+                          AppAssets.bookmark,
+                          width: 22.r,
+                          height: 22.r,
+                          color: AppColors.textPrimary,
+                        ),
                 ),
               ],
             ),
@@ -287,13 +316,11 @@ class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
     required this.icon,
-    required this.color,
     required this.count,
     this.onTap,
   });
 
-  final IconData icon;
-  final Color color;
+  final Widget icon;
   final int count;
   final VoidCallback? onTap;
 
@@ -309,7 +336,7 @@ class ActionButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 6.w,
           children: [
-            Icon(icon, size: 22.r, color: color),
+            icon,
             Text(
               '$count',
               style: TextStyle(

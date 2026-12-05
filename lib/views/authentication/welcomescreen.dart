@@ -1,15 +1,18 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../routes/app_routes.dart';
-
 import '../../theme/appcolors.dart';
-import '../../utils/aap_text_styles.dart';
-import '../../widgets/app_logo.dart';
+import '../../utils/app_assets.dart';
+import '../../widgets/common/app_logo.dart';
 import '../../widgets/auth/auth_footer_link.dart';
-import '../../widgets/custom_button.dart';
+import '../../widgets/common/custom_button.dart';
+import '../../widgets/common/theme_toggle_button.dart';
+
+import 'package:tastetogether/views/authentication/login_view.dart';
+import 'package:tastetogether/views/authentication/signupscreen.dart';
 
 /// Screen 1 of 4 - "01 · Welcome" in the design.
 /// No controller needed: it only navigates.
@@ -18,8 +21,10 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      // backgroundColor theme se aata hai (scaffoldBackgroundColor)
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -29,6 +34,12 @@ class WelcomeScreen extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 28.h),
                 child: Column(
                   children: [
+                    // Theme toggle (sun / moon)
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: ThemeToggleButton(),
+                    ),
+
                     // Photo collage: two columns, the right one starts lower.
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,16 +47,18 @@ class WelcomeScreen extends StatelessWidget {
                         Expanded(
                           child: Column(
                             children: [
-                              _PhotoTile(
+                              PhotoTile(
                                 label: 'Photo · Ramen',
-                                color: AppColors.tile1,
+                                color: AppColors.photoPlaceholder1,
                                 height: 200,
+                                imagePath: AppAssets.welcomeRamen,
                               ),
                               SizedBox(height: 12.h),
-                              _PhotoTile(
+                              PhotoTile(
                                 label: 'Photo · Pastry',
-                                color: AppColors.tile2,
+                                color: AppColors.photoPlaceholder3,
                                 height: 150,
+                                imagePath: AppAssets.welcomePastry,
                               ),
                             ],
                           ),
@@ -56,16 +69,18 @@ class WelcomeScreen extends StatelessWidget {
                             padding: EdgeInsets.only(top: 48.h),
                             child: Column(
                               children: [
-                                _PhotoTile(
+                                PhotoTile(
                                   label: 'Photo · Margherita',
-                                  color: AppColors.tile3,
+                                  color: AppColors.fieldBorder,
                                   height: 150,
+                                  imagePath: AppAssets.welcomeMargherita,
                                 ),
                                 SizedBox(height: 12.h),
-                                _PhotoTile(
+                                PhotoTile(
                                   label: 'Photo · Lamb kofta',
-                                  color: AppColors.tile4,
+                                  color: AppColors.photoPlaceholder2,
                                   height: 200,
+                                  imagePath: AppAssets.welcomeKofta,
                                 ),
                               ],
                             ),
@@ -74,33 +89,40 @@ class WelcomeScreen extends StatelessWidget {
                       ],
                     ),
                     SizedBox(height: 28.h),
-                    const AppLogo(
-                      boxSize: 36,
-                      iconSize: 22,
-                      radius: 11,
-                      fontSize: 26,
-                    ),
+                    const AppLogo(boxSize: 36, fontSize: 26),
                     SizedBox(height: 12.h),
-                    Text('Discover. Review. Connect.', style: AppTextStyles.tagline),
+                    Text(
+                      'Discover. Review. Connect.',
+                      style: GoogleFonts.dmSans(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w500,
+                        color: cs.onSurface,
+                      ),
+                    ),
                     SizedBox(height: 8.h),
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 300.w),
                       child: Text(
                         'Honest reviews and dish ratings from people who love to eat.',
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.subtitle,
+                        style: GoogleFonts.dmSans(
+                          fontSize: 15.sp,
+                          height: 1.5,
+                          fontWeight: FontWeight.w400,
+                          color: cs.onSurface.withOpacity(0.65),
+                        ),
                       ),
                     ),
                     const Spacer(),
                     CustomButton(
                       text: 'Get Started',
-                      onPressed: () => Get.toNamed(AppRoutes.signup),
+                      onPressed: () => Get.to(() => SignupScreen()),
                     ),
                     SizedBox(height: 8.h),
                     AuthFooterLink(
                       question: 'Already have an account?',
                       linkText: 'Log in',
-                      onTap: () => Get.toNamed(AppRoutes.login),
+                      onTap: () => Get.to(() => LoginScreen()),
                     ),
                   ],
                 ),
@@ -113,43 +135,56 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Placeholder photo (the design also shows grey placeholders here).
-/// To use real photos later: replace the child with
-/// Image.asset(AppAssets.photoRamen, fit: BoxFit.cover) inside a ClipRRect.
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({
+/// Photo tile for the welcome collage.
+/// Shows a bundled asset image; if [imagePath] is null or the file is
+/// missing, it falls back to the grey placeholder (no crash).
+class PhotoTile extends StatelessWidget {
+  const PhotoTile({
+    super.key,
     required this.label,
     required this.color,
     required this.height,
+    this.imagePath,
   });
 
   final String label;
   final Color color;
   final double height; // design pixels
+  final String? imagePath;
+
+  Widget _placeholder() => Container(
+    color: color,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.image_outlined, size: 26.sp, color: AppColors.textPrimary),
+        SizedBox(height: 6.h),
+        Text(
+          label,
+          style: GoogleFonts.dmSans(
+            fontSize: 11.sp,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height.h,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20.r),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.image_outlined, size: 26.sp, color: AppColors.textPrimary),
-          SizedBox(height: 6.h),
-          Text(
-            label,
-            style: GoogleFonts.dmSans(
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20.r),
+      child: SizedBox(
+        height: height.h,
+        width: double.infinity,
+        child: imagePath == null
+            ? _placeholder()
+            : Image.asset(
+                imagePath!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _placeholder(),
+              ),
       ),
     );
   }

@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
+
+import '../home_feed/photo_placeholder.dart';
+
 
 /// Details screens ka common layout: upar 280 ki photo, uske upar back/save
-/// buttons, aur neeche rounded sheet (24 radius) jo photo par 24 chadhti hai.
+/// buttons, aur neeche rounded sheet (24 radius) jo photo par 24 height tak overlap karti hai
 class HeroSheet extends StatelessWidget {
   const HeroSheet({
     super.key,
@@ -67,12 +69,12 @@ class HeroSheet extends StatelessWidget {
         Positioned(
           top: topInset + 8.h,
           left: 16.w,
-          child: _CircleButton(icon: Icons.arrow_back_rounded, onTap: onBack),
+          child: CircleButton(icon: Icons.arrow_back_rounded, onTap: onBack),
         ),
         Positioned(
           top: topInset + 8.h,
           right: 16.w,
-          child: _CircleButton(
+          child: CircleButton(
             icon: isSaved ? Icons.bookmark : Icons.bookmark_border_rounded,
             onTap: onSave,
           ),
@@ -82,8 +84,8 @@ class HeroSheet extends StatelessWidget {
   }
 }
 
-class _CircleButton extends StatelessWidget {
-  const _CircleButton({required this.icon, required this.onTap});
+class CircleButton extends StatelessWidget {
+  const CircleButton({super.key, required this.icon, required this.onTap});
 
   final IconData icon;
   final VoidCallback onTap;
@@ -92,7 +94,7 @@ class _CircleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
+      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,

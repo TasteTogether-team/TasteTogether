@@ -11,12 +11,16 @@ class SearchInputBar extends StatelessWidget {
     required this.onBack,
     required this.onClear,
     required this.onSubmitted,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final VoidCallback onBack;
   final VoidCallback onClear;
   final ValueChanged<String> onSubmitted;
+
+  /// Likhte waqt (live search ke liye)
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,7 @@ class SearchInputBar extends StatelessWidget {
                         autofocus: controller.text.isEmpty,
                         textInputAction: TextInputAction.search,
                         onSubmitted: onSubmitted,
+                        onChanged: onChanged,
                         cursorColor: AppColors.primary,
                         style: TextStyle(
                           fontSize: 15.sp,

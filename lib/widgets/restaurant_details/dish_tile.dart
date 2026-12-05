@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/dish_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_details_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
+
+import '../home_feed/photo_placeholder.dart';
+
 
 /// Restaurant Details ke "Popular dishes" ka card (148 wide, photo 112)
 class DishTile extends StatelessWidget {
@@ -14,7 +16,7 @@ class DishTile extends StatelessWidget {
     this.onTap,
   });
 
-  final Dish dish;
+  final PopularDishModel dish;
   final Color placeholderColor;
   final VoidCallback? onTap;
 
@@ -38,7 +40,7 @@ class DishTile extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14.r),
                 child: PhotoPlaceholder(
-                  imageUrl: dish.imageUrl,
+                  imageUrl: dish.photoUrl,
                   placeholderColor: placeholderColor,
                   iconSize: 22,
                   spacing: 4,
@@ -71,7 +73,7 @@ class DishTile extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   Text(
-                    dish.rating.toStringAsFixed(1),
+                    dish.avgRating.toStringAsFixed(1),
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w700,
@@ -79,7 +81,7 @@ class DishTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '(${dish.ratingCount})',
+                    '(${dish.reviewCount})',
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: AppColors.textMuted,

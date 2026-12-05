@@ -1,19 +1,21 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/dish_model.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
+
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
+
+import '../home_feed/photo_placeholder.dart';
 
 class DishCard extends StatelessWidget {
-  final Dish dish;
-  final Color placeholderColor;
+  final ExploreDishModel dish;
+  final Color? placeholderColor; // null ho to PhotoPlaceholder ka default (photoPlaceholder2)
   final VoidCallback? onTap;
 
   const DishCard({
     super.key,
     required this.dish,
-    this.placeholderColor = AppColors.photoPlaceholder2,
+    this.placeholderColor,
     this.onTap,
   });
 
@@ -31,7 +33,7 @@ class DishCard extends StatelessWidget {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14.r),
               child: PhotoPlaceholder(
-                imageUrl: dish.imageUrl,
+                imageUrl: dish.photoUrl,
                 placeholderColor: placeholderColor,
                 iconSize: 22,
                 spacing: 4,
@@ -74,13 +76,9 @@ class DishCard extends StatelessWidget {
             child: Row(
               spacing: 3.w,
               children: [
-                Icon(
-                  Icons.star_rounded,
-                  size: 12.r,
-                  color: AppColors.primary,
-                ),
+                Icon(Icons.star_rounded, size: 12.r, color: AppColors.primary),
                 Text(
-                  dish.rating.toStringAsFixed(1),
+                  dish.avgRating.toStringAsFixed(1),
                   style: TextStyle(
                     fontSize: 12.sp,
                     height: 16 / 12,

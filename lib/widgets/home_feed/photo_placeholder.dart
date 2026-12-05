@@ -9,7 +9,7 @@ class PhotoPlaceholder extends StatelessWidget {
     this.label,
     this.labelPrefix = 'Photo',
     this.imageUrl,
-    this.placeholderColor = AppColors.photoPlaceholder2, // #DCC5B3
+    this.placeholderColor, // default: AppColors.photoPlaceholder2 (#DCC5B3), photoHolder() mein
     this.iconSize = 28,
     this.spacing = 6,
     this.fontSize = 11,
@@ -18,7 +18,7 @@ class PhotoPlaceholder extends StatelessWidget {
   final String? label; // null ho to sirf prefix likha aata hai
   final String labelPrefix; // e.g. 'Photo', 'Cover photo', 'Dish photo'
   final String? imageUrl;
-  final Color placeholderColor;
+  final Color? placeholderColor;
   final double iconSize;
   final double spacing;
   final double fontSize;
@@ -26,7 +26,8 @@ class PhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = imageUrl;
-    if (url == null) return photoHolder();
+    // photoUrl null ya khali ho to placeholder
+    if (url == null || url.isEmpty) return photoHolder();
 
     return Image.network(
       url,
@@ -40,7 +41,7 @@ class PhotoPlaceholder extends StatelessWidget {
   Widget photoHolder() {
     final text = label == null ? labelPrefix : '$labelPrefix · $label';
     return Container(
-      color: placeholderColor,
+      color: placeholderColor ?? AppColors.photoPlaceholder2,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: spacing.h,

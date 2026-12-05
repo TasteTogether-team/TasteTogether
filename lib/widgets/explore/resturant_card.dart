@@ -1,19 +1,22 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/resturant_model.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
+
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/widgets/home_feed/photo_placeholder.dart';
+
+import '../home_feed/photo_placeholder.dart';
+
 
 class RestaurantCard extends StatelessWidget {
-  final Restaurant restaurant;
-  final Color placeholderColor;
+  final ExploreRestaurantModel restaurant;
+  final Color? placeholderColor; // null ho to PhotoPlaceholder ka default (photoPlaceholder2)
   final VoidCallback? onTap;
 
   const RestaurantCard({
     super.key,
     required this.restaurant,
-    this.placeholderColor = AppColors.photoPlaceholder2,
+    this.placeholderColor,
     this.onTap,
   });
 
@@ -24,7 +27,7 @@ class RestaurantCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -35,7 +38,7 @@ class RestaurantCard extends StatelessWidget {
               aspectRatio: 232 / 108,
               child: PhotoPlaceholder(
                 label: restaurant.name,
-                imageUrl: restaurant.imageUrl,
+                imageUrl: restaurant.photoUrl,
                 placeholderColor: placeholderColor,
                 iconSize: 24,
                 spacing: 4,
@@ -59,7 +62,9 @@ class RestaurantCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${restaurant.cuisine} · ${restaurant.area}',
+                    restaurant.neighborhood.isEmpty
+                        ? restaurant.cuisine
+                        : '${restaurant.cuisine} · ${restaurant.neighborhood}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -79,7 +84,7 @@ class RestaurantCard extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         Text(
-                          restaurant.rating.toStringAsFixed(1),
+                          restaurant.avgRating.toStringAsFixed(1),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,

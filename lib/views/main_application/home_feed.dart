@@ -1,13 +1,22 @@
-
- // ignore_for_file: deprecated_member_use
-
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
+import 'package:tastetogether/viewmodels/main_application/homefeed_tabbar_viewmodel.dart';
+import 'package:tastetogether/viewmodels/user_activity/notification_ui_viewmodel.dart';
+//import 'package:tastetogether/viewmodels/main_application/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
+import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel.dart';
+//import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel_ext.dart';
+
+import 'package:tastetogether/views/main_application/create_review.dart';
+import 'package:tastetogether/views/user_activity/notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
+//import 'package:tastetogether/viewmodels/user_activity_models/notifications_viewmodel/notifications_view_model.dart';
+import 'package:tastetogether/widgets/common/chip_row.dart';
+import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/tabbar_view_model.dart';
-import 'package:tastetogether/views/main_application/search_results.dart';
+import 'package:tastetogether/utils/app_assets.dart';
+//import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/tabbar_view_model.dart';
 import 'package:tastetogether/widgets/home_feed/feed_list.dart';
 import 'package:tastetogether/widgets/home_feed/tabbar.dart';
 
@@ -16,35 +25,37 @@ class HomeFeed extends StatelessWidget {
 
   final TabbarViewModel tabbarcontroller = Get.put(TabbarViewModel());
 
+  late final NotificationsViewModel notificationsController =
+      initNotifications();
+
+  NotificationsViewModel initNotifications() {
+    final notificationsViewModel = Get.put(NotificationsViewModel());
+
+    notificationsViewModel.fetchNotifications();
+
+    return notificationsViewModel;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background, // #F8F7F4
       body: SafeArea(
         child: Column(
           children: [
-
-            // Header
-            Padding(
-              padding: EdgeInsets.only(
-                left: 16.w,
-                right: 8.w,
-                top: 24.h,
-              ),
+            //////// header (design: 56 high) ////////
+            Container(
+              height: 56.h,
+              padding: EdgeInsets.only(left: 16.w, right: 8.w),
               child: Row(
                 children: [
-
-                  // Logo and title
+                  ///// logo and title /////
                   Expanded(
                     child: Row(
                       spacing: 8.w,
                       children: [
-                        Image.asset(
-                          'assets/icons/logo.png',
-                          width: 30.r,
-                          height: 30.r,
-                        ),
-
+                        Image.asset(AppAssets.logo, width: 30.r, height: 30.r),
+                        // choti screen / bara font par text kat jaye, Row na phate
                         Flexible(
                           child: Text(
                             'TasteTogether',
@@ -62,78 +73,141 @@ class HomeFeed extends StatelessWidget {
                     ),
                   ),
 
-                  // Search icon
+                  ///// search icon (44 box) /////
                   IconButton(
-                    onPressed: () => Get.to(
-                      () => SearchResults(),
-                    ),
+                    // Design: Search icon -> Explore (bottom navbar ka 2nd tab)
+                    onPressed: () =>
+                        Get.find<BottomNavbarViewModel>().changeIndex(1),
                     padding: EdgeInsets.zero,
                     constraints: BoxConstraints.tightFor(
                       width: 44.r,
                       height: 44.r,
                     ),
                     icon: ImageIcon(
-                      const AssetImage('assets/icons/search.png'),
+                      const AssetImage(AppAssets.search),
                       size: 44.r,
                       color: AppColors.textPrimary,
                     ),
                   ),
 
-                  // Notification bell
-                  Stack(
-                    children: [
-                      IconButton(
-                        onPressed: () {},
-                        padding: EdgeInsets.zero,
-                        constraints: BoxConstraints.tightFor(
-                          width: 44.r,
-                          height: 44.r,
-                        ),
-                        icon: ImageIcon(
-                          const AssetImage('assets/icons/bell.png'),
-                          size: 44.r,
+                  ///// bell icon: 24 logical, 44 touch target /////
+                  // Unread ho to bellUnread asset, warna bell asset.
+                  // Dot code se nahi bana, sirf asset se aata hai.
+                  ///// bell icon: 24 logical, 44 touch target /////
+                  // Dot code se banta hai: unread ho to hi dikhta hai
+                  IconButton(
+                    onPressed: () => Get.to(() => Notifications()),
+                    padding: EdgeInsets.zero,
+                    constraints: BoxConstraints.tightFor(
+                      width: 44.r,
+                      height: 44.r,
+                    ),
+                    icon: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Image.asset(
+                          AppAssets.bell,
+                          width: 24.r,
+                          height: 24.r,
                           color: AppColors.textPrimary,
                         ),
-                      ),
-
-                      Positioned(
-                        top: 10.h,
-                        right: 11.w,
-                        child: Container(
-                          width: 13.r,
-                          height: 13.r,
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: AppColors.background,
-                              width: 2,
-                            ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Obx(
+                            () => notificationsController.hasUnread
+                                ? Container(
+                                    width: 10.r,
+                                    height: 10.r,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.background,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
 
-            // TabBar (Following | Community)
+            //////// TabBar (Following | Community) ////////
             AppTabBar(
               tabs: const ['Following', 'Community'],
               controller: tabbarcontroller.tabController,
             ),
 
-            // TabBarView
             Expanded(
               child: TabBarView(
                 controller: tabbarcontroller.tabController,
                 children: [
+                  // Following: jin ko follow karte ho unki posts
                   FeedList(
                     posts: tabbarcontroller.followingPosts,
+                    onLike: tabbarcontroller.toggleLike,
+                    onSave: tabbarcontroller.toggleSave,
+                    onRefresh: tabbarcontroller.refreshFeeds,
+                    isLoading: tabbarcontroller.isLoading,
+                    onLoadMore: () => tabbarcontroller.loadMore(0),
+                    isLoadingMore: tabbarcontroller.isLoadingMore,
+                    emptyState: EmptyState(
+                      icon: Icons.people_outline_rounded,
+                      title: 'No posts yet',
+                      message: 'Follow food lovers in the Community tab to see their reviews here.',
+                      actionLabel: 'Find people',
+                      onAction: () => tabbarcontroller.goToTab(1),
+                    ),
                   ),
-                  FeedList(
-                    posts: tabbarcontroller.communityPosts,
+
+                  // Community: sab ki posts + Trending / New chips
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(top: 12.h),
+                        child: Obx(
+                          () => ChipRow(
+                            labels: TabbarViewModel.communityFilters,
+                            selectedIndex:
+                                tabbarcontroller.communityFilter.value,
+                            onSelected: tabbarcontroller.selectCommunityFilter,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: FeedList(
+                          posts: tabbarcontroller.communityPosts,
+                          onLike: tabbarcontroller.toggleLike,
+                          onSave: tabbarcontroller.toggleSave,
+                          onRefresh: tabbarcontroller.refreshFeeds,
+                          isLoading: tabbarcontroller.isLoading,
+                          onLoadMore: () => tabbarcontroller.loadMore(1),
+                          isLoadingMore: tabbarcontroller.isLoadingMore,
+                          emptyState: EmptyState(
+                            icon: Icons.restaurant_menu_rounded,
+                            title: 'Nothing here yet',
+                            message: 'Be the first to review a dish and start the conversation.',
+                            actionLabel: 'Write a review',
+                            onAction: () async {
+                              final created = await Get.to(
+                                () => CreateReview(),
+                              );
+                              // review publish hua: feed dobara load
+                              if (created != null) {
+                                tabbarcontroller.refreshFeeds();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

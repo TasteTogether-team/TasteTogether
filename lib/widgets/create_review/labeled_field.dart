@@ -1,11 +1,15 @@
+
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
-/// Label (14 w500) + neeche 6 ka gap + field
 class LabeledField extends StatelessWidget {
-  const LabeledField({super.key, required this.label, required this.child});
+  const LabeledField({
+    super.key,
+    required this.label,
+    required this.child,
+  });
 
   final String label;
   final Widget child;
@@ -30,7 +34,6 @@ class LabeledField extends StatelessWidget {
   }
 }
 
-/// Icon + text input (52 high, white, fieldBorder, radius 14)
 class IconTextField extends StatelessWidget {
   const IconTextField({
     super.key,
@@ -38,12 +41,18 @@ class IconTextField extends StatelessWidget {
     required this.icon,
     this.hintText,
     this.textCapitalization = TextCapitalization.none,
+    this.readOnly = false,
+    this.enabled = true,
+    this.onTap,
   });
 
   final TextEditingController controller;
   final IconData icon;
   final String? hintText;
   final TextCapitalization textCapitalization;
+  final bool readOnly;
+  final bool enabled;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +71,15 @@ class IconTextField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              readOnly: readOnly,
+              enabled: enabled,
+              onTap: onTap,
               textCapitalization: textCapitalization,
               cursorColor: AppColors.primary,
-              style: TextStyle(fontSize: 16.sp, color: AppColors.textPrimary),
+              style: TextStyle(
+                fontSize: 16.sp,
+                color: AppColors.textPrimary,
+              ),
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(
@@ -78,6 +93,12 @@ class IconTextField extends StatelessWidget {
               ),
             ),
           ),
+          if (readOnly)
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 22.r,
+              color: AppColors.textMuted,
+            ),
         ],
       ),
     );

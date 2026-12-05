@@ -3,22 +3,306 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
+
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/main_application_models/create_review_viewmodel/create_review_view_model.dart';
+import 'package:tastetogether/viewmodels/main_application/createreview_viewmodel.dart';
+import 'package:tastetogether/models/main_application/searchapimodel/search_model.dart';
+import 'package:tastetogether/models/main_application/resturantapimodels/resturant_dishes_model.dart';
 import 'package:tastetogether/widgets/create_review/labeled_field.dart';
 import 'package:tastetogether/widgets/create_review/photo_tiles.dart';
 import 'package:tastetogether/widgets/create_review/star_rating_picker.dart';
 
 class CreateReview extends StatelessWidget {
-  CreateReview({super.key, this.restaurantName, this.dishName});
+  CreateReview({
+    super.key,
+    this.restaurantId,
+    this.dishId,
+    this.restaurantName,
+    this.dishName,
+  });
 
-  /// Details screen se aaye to pehle se bhara hota hai, "+" button se aaye to null
+  final String? restaurantId;
+  final String? dishId;
   final String? restaurantName;
   final String? dishName;
 
   late final CreateReviewViewModel controller = Get.put(
-    CreateReviewViewModel(restaurantName: restaurantName, dishName: dishName),
+    CreateReviewViewModel(
+      restaurantId: restaurantId,
+      dishId: dishId,
+      restaurantName: restaurantName,
+      dishName: dishName,
+    ),
   );
+
+  /// Keyboard khulne par bhi list dikhti rahe: sheet ki height keyboard ke
+  /// hisaab se kam ho jati hai.
+  double _sheetHeight(BuildContext sheetContext, double fraction) {
+    final media = MediaQuery.of(sheetContext);
+    final available =
+        media.size.height - media.viewInsets.bottom - media.padding.top - 48.h;
+    final wanted = media.size.height * fraction;
+    return wanted < available ? wanted : available;
+  }
+
+  Future<void> _showPickerSheet(
+    BuildContext context, {
+    required double heightFactor,
+    required Widget Function(BuildContext sheetContext) builder,
+  }) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(22.r),
+        ),
+      ),
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 20.h, 16.w, 16.h),
+              child: SizedBox(
+                height: _sheetHeight(sheetContext, heightFactor),
+                child: builder(sheetContext),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sheetMessage(String text) {
+    return Center(
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: AppColors.textMuted,
+          fontSize: 14.sp,
+        ),
+      ),
+    );
+  }
+
+  Future<void> showRestaurantPicker(BuildContext context) async {
+    controller.resetRestaurantSearch();
+
+    await _showPickerSheet(
+      context,
+      heightFactor: 0.72,
+      builder: (sheetContext) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Select Restaurant',
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: 16.h),
+
+            TextField(
+              autofocus: true,
+              onChanged: controller.searchRestaurants,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(
+                hintText: 'Search restaurant',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: AppColors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14.r),
+                  borderSide: BorderSide(color: AppColors.fieldBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14.r),
+                  borderSide:  BorderSide(color: AppColors.fieldBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14.r),
+                  borderSide:  BorderSide(color: AppColors.primary),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 12.h),
+
+            Expanded(
+              child: Obx(() {
+                if (controller.isSearchingRestaurants.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (controller.searchError.value.isNotEmpty) {
+                  return _sheetMessage(controller.searchError.value);
+                }
+
+                if (controller.restaurantResults.isEmpty) {
+                  final query = controller.restaurantQuery.value;
+
+                  return _sheetMessage(
+                    query.isEmpty
+                        ? 'Search for a restaurant'
+                        : 'No restaurants found for "$query"',
+                  );
+                }
+
+                return ListView.separated(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  itemCount: controller.restaurantResults.length,
+                  separatorBuilder: (_, _) => Divider(
+                    color: AppColors.fieldBorder,
+                    height: 1.h,
+                  ),
+                  itemBuilder: (_, index) {
+                    final restaurant = controller.restaurantResults[index];
+
+                    return RestaurantPickerTile(
+                      restaurant: restaurant,
+                      onTap: () {
+                        controller.selectRestaurant(restaurant);
+                        Navigator.pop(sheetContext);
+                      },
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> showDishPicker(BuildContext context) async {
+    if (controller.selectedRestaurantId.value == null) {
+      AppSnack.info(
+        'Please select a restaurant first.',
+        title: 'Select restaurant',
+        position: SnackPosition.TOP,
+      );
+      return;
+    }
+
+    final scrollController = ScrollController();
+
+    // List ke end ke qareeb pahunchne par agle dishes load hon.
+    scrollController.addListener(() {
+      if (!scrollController.hasClients) return;
+
+      final position = scrollController.position;
+
+      if (position.pixels >= position.maxScrollExtent - 120) {
+        controller.loadMoreDishes();
+      }
+    });
+
+    await _showPickerSheet(
+      context,
+      heightFactor: 0.65,
+      builder: (sheetContext) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Select Dish',
+              style: TextStyle(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            SizedBox(height: 16.h),
+
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoadingDishes.value) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (controller.dishError.value.isNotEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          controller.dishError.value,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        TextButton(
+                          onPressed: () {
+                            final id = controller.selectedRestaurantId.value;
+                            if (id != null) {
+                              controller.loadDishes(id);
+                            }
+                          },
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                if (controller.dishes.isEmpty) {
+                  return _sheetMessage('No dishes found for this restaurant.');
+                }
+
+                final loadingMore = controller.isLoadingMoreDishes.value;
+
+                return ListView.separated(
+                  controller: scrollController,
+                  itemCount: controller.dishes.length + (loadingMore ? 1 : 0),
+                  separatorBuilder: (_, _) => Divider(
+                    color: AppColors.fieldBorder,
+                    height: 1.h,
+                  ),
+                  itemBuilder: (_, index) {
+                    if (index >= controller.dishes.length) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      );
+                    }
+
+                    final dish = controller.dishes[index];
+
+                    return DishPickerTile(
+                      dish: dish,
+                      onTap: () {
+                        controller.selectDish(dish);
+                        Navigator.pop(sheetContext);
+                      },
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        );
+      },
+    );
+
+    scrollController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +319,6 @@ class CreateReview extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // close
                       SizedBox(
                         height: 56.h,
                         child: Align(
@@ -58,6 +341,7 @@ class CreateReview extends StatelessWidget {
                           ),
                         ),
                       ),
+
                       Text(
                         'Write a Review',
                         style: TextStyle(
@@ -68,35 +352,41 @@ class CreateReview extends StatelessWidget {
                           color: AppColors.textPrimary,
                         ),
                       ),
+
                       SizedBox(height: 16.h),
 
                       Column(
                         spacing: 12.h,
                         children: [
-                          // Restaurant
                           LabeledField(
                             label: 'Restaurant',
                             child: IconTextField(
                               controller: controller.restaurantController,
                               icon: Icons.search_rounded,
                               hintText: 'Search restaurant',
-                              // TODO: restaurant search API (autocomplete)
-                              textCapitalization: TextCapitalization.words,
+                              readOnly: true,
+                              onTap: () => showRestaurantPicker(context),
                             ),
                           ),
 
-                          // Dish
-                          LabeledField(
-                            label: 'Dish name',
-                            child: IconTextField(
-                              controller: controller.dishController,
-                              icon: Icons.restaurant_menu_rounded,
-                              hintText: 'What did you eat?',
-                              textCapitalization: TextCapitalization.sentences,
+                          Obx(
+                            () => LabeledField(
+                              label: 'Dish name',
+                              child: IconTextField(
+                                controller: controller.dishController,
+                                icon: Icons.restaurant_menu_rounded,
+                                hintText: controller.selectedRestaurantId.value ==
+                                        null
+                                    ? 'Select restaurant first'
+                                    : 'Select dish',
+                                readOnly: true,
+                                enabled: controller.selectedRestaurantId.value !=
+                                    null,
+                                onTap: () => showDishPicker(context),
+                              ),
                             ),
                           ),
 
-                          // Rating
                           LabeledField(
                             label: 'Your rating',
                             child: Obx(
@@ -108,7 +398,6 @@ class CreateReview extends StatelessWidget {
                             ),
                           ),
 
-                          // Review
                           LabeledField(
                             label: 'Your review',
                             child: SizedBox(
@@ -135,7 +424,8 @@ class CreateReview extends StatelessWidget {
                                       color: AppColors.textPrimary,
                                     ),
                                     decoration: InputDecoration(
-                                      hintText: 'Tell others what you liked',
+                                      hintText:
+                                          'Tell others what you liked',
                                       hintStyle: TextStyle(
                                         fontSize: 15.sp,
                                         color: AppColors.textMuted,
@@ -149,18 +439,16 @@ class CreateReview extends StatelessWidget {
                                         28.h,
                                       ),
                                       enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          14.r,
-                                        ),
-                                        borderSide: const BorderSide(
+                                        borderRadius:
+                                            BorderRadius.circular(14.r),
+                                        borderSide:  BorderSide(
                                           color: AppColors.fieldBorder,
                                         ),
                                       ),
                                       focusedBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          14.r,
-                                        ),
-                                        borderSide: const BorderSide(
+                                        borderRadius:
+                                            BorderRadius.circular(14.r),
+                                        borderSide:  BorderSide(
                                           color: AppColors.primary,
                                           width: 1.5,
                                         ),
@@ -185,7 +473,6 @@ class CreateReview extends StatelessWidget {
                             ),
                           ),
 
-                          // Photo
                           LabeledField(
                             label: 'Photo',
                             child: Align(
@@ -197,15 +484,19 @@ class CreateReview extends StatelessWidget {
                                   children: [
                                     for (
                                       var i = 0;
-                                      i < controller.photoCount.value;
+                                      i < controller.photos.length;
                                       i++
                                     )
                                       SelectedPhotoTile(
-                                        onRemove: controller.removePhoto,
+                                        path: controller.photos[i].path,
+                                        onRemove: () =>
+                                            controller.removePhoto(i),
                                       ),
-                                    if (controller.photoCount.value <
+                                    if (controller.photos.length <
                                         CreateReviewViewModel.maxPhotos)
-                                      AddPhotoTile(onTap: controller.addPhoto),
+                                      AddPhotoTile(
+                                        onTap: controller.addPhoto,
+                                      ),
                                   ],
                                 ),
                               ),
@@ -213,26 +504,25 @@ class CreateReview extends StatelessWidget {
                           ),
                         ],
                       ),
+
                       SizedBox(height: 24.h),
                     ],
                   ),
                 ),
               ),
 
-              // Publish
               Padding(
                 padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 28.h),
                 child: Obx(
                   () => FilledButton(
-                    onPressed:
-                        controller.canSubmit && !controller.isSubmitting.value
+                    onPressed: controller.canSubmit
                         ? controller.publishReview
                         : null,
                     child: controller.isSubmitting.value
                         ? SizedBox(
                             width: 20.r,
                             height: 20.r,
-                            child: const CircularProgressIndicator(
+                            child:  CircularProgressIndicator(
                               strokeWidth: 2,
                               color: AppColors.surface,
                             ),
@@ -251,6 +541,88 @@ class CreateReview extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class RestaurantPickerTile extends StatelessWidget {
+  const RestaurantPickerTile({super.key, 
+    required this.restaurant,
+    required this.onTap,
+  });
+
+  final SearchRestaurantModel restaurant;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(vertical: 4.h),
+      leading: CircleAvatar(
+        backgroundColor: AppColors.fieldBorder,
+        child:  Icon(
+          Icons.restaurant,
+          color: AppColors.primary,
+        ),
+      ),
+      title: Text(
+        restaurant.name,
+        style: TextStyle(
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        restaurant.cuisine.isNotEmpty
+            ? restaurant.cuisine
+            : restaurant.neighborhood,
+        style: TextStyle(
+          fontSize: 12.sp,
+          color: AppColors.textMuted,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+class DishPickerTile extends StatelessWidget {
+  const DishPickerTile({super.key, 
+    required this.dish,
+    required this.onTap,
+  });
+
+  final RestaurantDishModel dish;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(vertical: 4.h),
+      leading: CircleAvatar(
+        backgroundColor: AppColors.fieldBorder,
+        child:  Icon(
+          Icons.restaurant_menu,
+          color: AppColors.primary,
+        ),
+      ),
+      title: Text(
+        dish.name,
+        style: TextStyle(
+          fontSize: 15.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      ),
+      subtitle: Text(
+        '${dish.reviewCount} reviews',
+        style: TextStyle(
+          fontSize: 12.sp,
+          color: AppColors.textMuted,
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }

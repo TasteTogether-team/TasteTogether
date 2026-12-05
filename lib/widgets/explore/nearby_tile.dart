@@ -1,29 +1,27 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tastetogether/models/resturant_model.dart';
+//import 'package:tastetogether/models/resturant_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 
 class NearbyTile extends StatelessWidget {
-  final Restaurant restaurant;
+  final ExploreRestaurantModel restaurant;
   final VoidCallback? onTap;
 
   const NearbyTile({super.key, required this.restaurant, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final distance = restaurant.distanceKm;
-    final imageUrl = restaurant.imageUrl;
-    final subtitle = distance == null
-        ? restaurant.cuisine
-        : '${restaurant.cuisine} · ${distance.toStringAsFixed(1)} km';
+    final imageUrl = restaurant.photoUrl;
+    final subtitle = restaurant.cuisine;
 
     return Material(
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side:  BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,
@@ -38,11 +36,11 @@ class NearbyTile extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: imageUrl == null
-                      ? _placeholder()
+                      ? placeholder()
                       : Image.network(
                           imageUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => _placeholder(),
+                          errorBuilder: (_, _, _) => placeholder(),
                         ),
                 ),
               ),
@@ -94,7 +92,7 @@ class NearbyTile extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         Text(
-                          restaurant.rating.toStringAsFixed(1),
+                          restaurant.avgRating.toStringAsFixed(1),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,
@@ -124,7 +122,7 @@ class NearbyTile extends StatelessWidget {
     );
   }
 
-  Widget _placeholder() {
+  Widget placeholder() {
     return ColoredBox(
       color: AppColors.photoPlaceholder2,
       child: Center(

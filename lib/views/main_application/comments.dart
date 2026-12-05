@@ -2,11 +2,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:tastetogether/models/post_models.dart';
+import 'package:tastetogether/models/main_application/commentsapimodel/comment_model.dart';
+
+import 'package:tastetogether/models/main_application/post_models.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:tastetogether/viewmodels/main_application_models/comments_viewmodel/comments_view_model.dart';
+import 'package:tastetogether/utils/helpers.dart';
+import 'package:tastetogether/viewmodels/main_application/comment_viewmodel.dart';
+
 import 'package:tastetogether/widgets/comments/comment_tile.dart';
 import 'package:tastetogether/widgets/comments/post_summary_card.dart';
+import 'package:tastetogether/widgets/common/action_sheet.dart';
+import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
 class Comments extends StatelessWidget {
@@ -14,9 +20,23 @@ class Comments extends StatelessWidget {
 
   final Post post;
 
+  // har review ka apna controller (tag = review id)
   late final CommentsViewModel controller = Get.put(
-    CommentsViewModel(initialCount: post.comments),
+    CommentsViewModel(reviewId: post.id, initialCount: post.comments),
+    tag: post.id,
   );
+
+  /// Apne comment par long press: delete ka sheet
+  void confirmDelete(CommentModel c) {
+    ActionSheet.show([
+      SheetAction(
+        icon: Icons.delete_outline_rounded,
+        label: 'Delete comment',
+        destructive: true,
+        onTap: () => controller.deleteOwn(c),
+      ),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +62,7 @@ class Comments extends StatelessWidget {
             ),
             Obx(
               () => Text(
-                '${controller.totalCount.value}',
+                '${controller.totalCount}',
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w400,
@@ -52,7 +72,7 @@ class Comments extends StatelessWidget {
             ),
           ],
         ),
-        shape: const Border(bottom: BorderSide(color: AppColors.border)),
+        shape:  Border(bottom: BorderSide(color: AppColors.border)),
       ),
       body: Column(
         children: [
@@ -60,28 +80,98 @@ class Comments extends StatelessWidget {
 
           // comments list
           Expanded(
-            child: Obx(
-              () => ListView.builder(
-                controller: controller.scrollController,
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
-                itemCount: controller.comments.length,
-                itemBuilder: (_, i) {
-                  final c = controller.comments[i];
-                  return CommentTile(
-                    comment: c,
-                    onLike: () => controller.toggleLike(c.id),
-                    // TODO: reply feature
-                    onReply: () {},
+            child: Obx(() {
+              final items = controller.comments;
+              final myId = controller.currentUser.value?.id;
+
+              if (items.isEmpty) {
+                if (controller.isLoading.value) {
+                  return Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   );
-                },
-              ),
-            ),
+                }
+                final failed = controller.errorMessage.value.isNotEmpty;
+                return SingleChildScrollView(
+                  child: failed
+                      ? EmptyState(
+                          icon: Icons.chat_bubble_outline_rounded,
+                          title: 'Could not load comments',
+                          message: controller.errorMessage.value,
+                          actionLabel: 'Try again',
+                          onAction: () =>
+                              controller.fetchComments(controller.reviewId),
+                        )
+                      : EmptyState(
+                          icon: Icons.chat_bubble_outline_rounded,
+                          title: 'No comments yet',
+                          message: 'Start the conversation.',
+                          actionLabel: 'Add a comment',
+                          onAction: controller.focusNode.requestFocus,
+                        ),
+                );
+              }
+
+              return RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: () => controller.refreshComments(controller.reviewId),
+                child: ListView.builder(
+                  controller: controller.scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
+                  itemCount: items.length,
+                  itemBuilder: (_, i) {
+                    final c = items[i];
+                    return CommentTile(
+                      key: ValueKey(c.id),
+                      comment: c,
+                      currentUserId: myId,
+                      onLike: () => controller.toggleLike(c),
+                      onReply: () => controller.startReply(c),
+                      onDelete: confirmDelete,
+                    );
+                  },
+                ),
+              );
+            }),
           ),
+
+          // "Replying to @user" bar
+          Obx(() {
+            final parent = controller.replyingTo.value;
+            if (parent == null) return const SizedBox.shrink();
+            return Container(
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 8.w, 8.h),
+              decoration:  BoxDecoration(
+                color: AppColors.background,
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Replying to ${parent.author.username}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: controller.cancelReply,
+                    icon: Icon(Icons.close_rounded, size: 18.r),
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            );
+          }),
 
           // add comment bar
           Container(
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-            decoration: const BoxDecoration(
+            decoration:  BoxDecoration(
               color: AppColors.surface,
               border: Border(top: BorderSide(color: AppColors.border)),
             ),
@@ -90,14 +180,31 @@ class Comments extends StatelessWidget {
               child: Row(
                 spacing: 10.w,
                 children: [
-                  // TODO: logged in user ke initials
-                  const UserAvatar(initials: 'LH', style: 1, fontSize: 13),
+                  Obx(() {
+                    final me = controller.currentUser.value;
+                    final name = me == null
+                        ? ''
+                        : (me.fullName.trim().isNotEmpty
+                              ? me.fullName
+                              : me.username);
+                    final color = me?.avatarColor;
+                    return UserAvatar(
+                      initials: UserAvatar.initialsOf(name),
+                      imageUrl: me?.avatarUrl,
+                      style: 1,
+                      fontSize: 13,
+                      color: color == null || color.isEmpty
+                          ? null
+                          : colorFromHex(color, fallback: AppColors.primary),
+                    );
+                  }),
                   Expanded(
                     child: SizedBox(
                       height: 44.h,
                       child: TextField(
                         controller: controller.textController,
-                        onSubmitted: (_) => controller.addComment(),
+                        focusNode: controller.focusNode,
+                        onSubmitted: (_) => controller.submit(),
                         textInputAction: TextInputAction.send,
                         cursorColor: AppColors.primary,
                         style: TextStyle(
@@ -117,13 +224,13 @@ class Comments extends StatelessWidget {
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(999.r),
-                            borderSide: const BorderSide(
+                            borderSide:  BorderSide(
                               color: AppColors.fieldBorder,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(999.r),
-                            borderSide: const BorderSide(
+                            borderSide:  BorderSide(
                               color: AppColors.primary,
                               width: 1.5,
                             ),
@@ -137,14 +244,24 @@ class Comments extends StatelessWidget {
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: controller.addComment,
+                      onTap: controller.submit,
                       child: SizedBox(
                         width: 44.r,
                         height: 44.r,
-                        child: Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 20.r,
-                          color: AppColors.surface,
+                        child: Obx(
+                          () => controller.isAddingComment.value
+                              ? Padding(
+                                  padding: EdgeInsets.all(12.r),
+                                  child:  CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.surface,
+                                  ),
+                                )
+                              : Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 20.r,
+                                  color: AppColors.surface,
+                                ),
                         ),
                       ),
                     ),

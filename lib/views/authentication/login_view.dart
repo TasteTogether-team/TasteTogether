@@ -1,26 +1,24 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../viewmodels/auth/auth_controller.dart';
-import '../../routes/app_routes.dart';
-
-import '../../utils/aap_text_styles.dart';
-import '../../widgets/app_logo.dart';
-import '../../widgets/auth/auth_footer_link.dart';
-import '../../widgets/auth/auth_page_layout.dart';
-import '../../widgets/custom_button.dart';
-import '../../widgets/custom_text_field.dart';
-
-
-
+import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
+import 'package:tastetogether/views/authentication/forgetpasswordscreen.dart';
+import 'package:tastetogether/views/authentication/signupscreen.dart';
+import 'package:tastetogether/theme/appcolors.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tastetogether/widgets/auth/auth_footer_link.dart';
+import 'package:tastetogether/widgets/auth/auth_page_layout.dart';
+import 'package:tastetogether/widgets/common/app_logo.dart';
+import 'package:tastetogether/widgets/common/custom_button.dart';
+import 'package:tastetogether/widgets/common/custom_text_field.dart';
 
 /// Screen 2 of 4 - "02 · Login".
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   // Creates the controller (or reuses it if it already exists)
+
   AuthController get controller => Get.put(AuthController(), permanent: true);
 
   @override
@@ -30,11 +28,25 @@ class LoginScreen extends StatelessWidget {
         SizedBox(height: 8.h),
         const AppLogo(),
         SizedBox(height: 24.h),
-        Text('Welcome back', style: AppTextStyles.heading),
+        Text(
+          'Welcome back',
+          style: GoogleFonts.dmSans(
+            fontSize: 32.sp,
+            height: 40 / 32,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.64.sp,
+            color: AppColors.textPrimary,
+          ),
+        ),
         SizedBox(height: 8.h),
         Text(
           'Log in to see what your friends are eating.',
-          style: AppTextStyles.subtitle,
+          style: GoogleFonts.dmSans(
+            fontSize: 15.sp,
+            height: 1.5,
+            fontWeight: FontWeight.w400,
+            color: AppColors.textMuted,
+          ),
         ),
         SizedBox(height: 32.h),
 
@@ -71,12 +83,22 @@ class LoginScreen extends StatelessWidget {
         SizedBox(height: 10.h),
         Align(
           alignment: Alignment.centerRight,
-          child: InkWell(
-            onTap: () => Get.toNamed(AppRoutes.forgotPassword),
-            child: SizedBox(
-              height: 44.h,
-              child: Center(
-                child: Text('Forgot password?', style: AppTextStyles.linkSmall),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => Get.to(() => ForgotPasswordScreen()),
+              child: SizedBox(
+                height: 44.h,
+                child: Center(
+                  child: Text(
+                    'Forgot password?',
+                    style: GoogleFonts.dmSans(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primaryDeep,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -84,11 +106,10 @@ class LoginScreen extends StatelessWidget {
 
         // Obx rebuilds only this button when isLoading changes.
         Obx(
-              () => CustomButton(
+          () => CustomButton(
             text: 'Log in',
             isLoading: controller.isLoading.value,
-            onPressed: () => Get.toNamed(AppRoutes.signup),
-
+            onPressed: controller.login,
           ),
         ),
 
@@ -96,8 +117,8 @@ class LoginScreen extends StatelessWidget {
         AuthFooterLink(
           question: 'New to TasteTogether?',
           linkText: 'Sign up',
-          // offNamed = replace this screen (so Back from Sign up goes to Welcome)
-          onTap: () => Get.offNamed(AppRoutes.signup),
+          // Replaces the login screen so the Back button does not return to Login.
+          onTap: () => Get.off(() => SignupScreen()),
         ),
       ],
     );
