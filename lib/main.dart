@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -7,7 +8,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
 import 'package:tastetogether/services/fcm/fcm_service.dart';
 import 'package:tastetogether/theme/app_theme.dart';
+import 'package:tastetogether/utils/localization/app_language.dart';
+import 'package:tastetogether/utils/localization/app_translations.dart';
 import 'package:tastetogether/viewmodels/Theme/theme_viewmodel.dart';
+import 'package:tastetogether/viewmodels/Language/language_viewmodel.dart';
 import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
 import 'package:tastetogether/views/authentication/welcomescreen.dart';
 import 'package:tastetogether/views/main_application/bottom_navbar.dart';
@@ -23,6 +27,9 @@ void main() async {
 
   // Light / Dark theme state
   Get.put(ThemeController(), permanent: true);
+
+  // Selected app language (English by default, saved in GetStorage)
+  Get.put(LanguageController(), permanent: true);
 
   // Login, logout, and 401 handling across the app
   Get.put(AuthController(), permanent: true);
@@ -60,6 +67,18 @@ class MyApp extends StatelessWidget {
       builder: (context, child) => GetMaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'TasteTogether',
+
+        // Localization: English is the default and the fallback.
+        // More languages are added in utils/localization/app_language.dart
+        translations: AppTranslations(),
+        locale: Get.find<LanguageController>().locale,
+        fallbackLocale: AppLanguages.fallback.locale,
+        supportedLocales: AppLanguages.locales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
 
         // Design mein splash nahi: token hai to Home, warna Welcome
         home: TokenStorage.hasToken
