@@ -1,11 +1,13 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/viewmodels/Language/language_viewmodel.dart';
 import 'package:tastetogether/viewmodels/Theme/theme_viewmodel.dart';
 import 'package:tastetogether/viewmodels/user_activity/setting_ui_viewmodel.dart';
 import 'package:tastetogether/views/user_activity/notification_preferences.dart';
 import 'package:tastetogether/views/user_activity/edit_profile_screen.dart';
 import 'package:tastetogether/views/user_activity/help_support_screen.dart';
+import 'package:tastetogether/views/user_activity/language_screen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -68,6 +70,17 @@ class SettingsScreen extends StatelessWidget {
                   trailing: PreferenceSwitch(value: isDark),
                 );
               }),
+              divider(),
+              // App language (state LanguageController mein, GetStorage mein save)
+              Obx(
+                    () => SettingsRow(
+                  icon: Icons.language,
+                  title: 'language_title'.tr,
+                  trailingText:
+                  Get.find<LanguageController>().current.value.nativeName,
+                  onTap: () => Get.to(() => const LanguageScreen()),
+                ),
+              ),
             ],
           ),
         ),
@@ -130,18 +143,18 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     child: initials.isEmpty
                         ? Icon(
-                            Icons.person_outline,
-                            size: 26.sp,
-                            color: AppColors.surface,
-                          )
+                      Icons.person_outline,
+                      size: 26.sp,
+                      color: AppColors.surface,
+                    )
                         : Text(
-                            initials,
-                            style: GoogleFonts.dmSans(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.surface,
-                            ),
-                          ),
+                      initials,
+                      style: GoogleFonts.dmSans(
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.surface,
+                      ),
+                    ),
                   ),
                   SizedBox(width: 14.w),
                   Expanded(

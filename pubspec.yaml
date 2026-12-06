@@ -63,6 +63,7 @@ dependencies:
   firebase_messaging: ^17.1.0
   cloud_firestore: ^7.2.0
   googleapis_auth: ^2.3.7
+  flutter_localization: ^1.0.0
 
 dev_dependencies:
   # The "flutter_test" package contains the Flutter testing framework.
