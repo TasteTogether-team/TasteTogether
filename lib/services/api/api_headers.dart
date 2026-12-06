@@ -2,6 +2,7 @@
 import 'package:tastetogether/services/api/token_storage.dart';
 
 class ApiHeaders {
+  // Headers without authentication
   static Map<String, String> headerWithContentTypeJsonOnly() {
     return {
       'Content-Type': 'application/json',
@@ -9,6 +10,7 @@ class ApiHeaders {
     };
   }
 
+  // Headers with optional Bearer token
   static Map<String, String> headerWithAndContentTypeJson({
     bool includeAuth = true,
     String? token,
@@ -26,6 +28,7 @@ class ApiHeaders {
     return headers;
   }
 
+  // General header builder used by ApiClient
   static Map<String, String> build({String? token}) {
     return headerWithAndContentTypeJson(
       includeAuth: token != null,

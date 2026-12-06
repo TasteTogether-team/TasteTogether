@@ -1,9 +1,9 @@
-// Used in 7 screens: Dish Details, Restaurant Details, All Dishes, All Reviews, Public Profile, Followers, Notifications.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+/// AppBar ke leading mein lagne wala back arrow
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key});
 

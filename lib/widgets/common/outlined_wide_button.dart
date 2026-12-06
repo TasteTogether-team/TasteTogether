@@ -1,9 +1,11 @@
-// Used in 9 screens: Home Feed, Comments, Dish Details, Restaurant Details, Saved, Profile, Public Profile, Followers, Notifications.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Outlined button (48 high): "See all 248 reviews", "Edit Profile", "Following"
+/// - icon:      label se pehle chhota icon
+/// - fullWidth: false ho to button sirf apne content jitna chaudha (padding 24)
 class OutlinedWideButton extends StatelessWidget {
   const OutlinedWideButton({
     super.key,
@@ -19,6 +21,7 @@ class OutlinedWideButton extends StatelessWidget {
   final IconData? icon;
   final bool fullWidth;
 
+  /// Followers list wala chhota button: 104 x 44, radius 12, text 14
   final bool compact;
 
   @override
@@ -32,7 +35,7 @@ class OutlinedWideButton extends StatelessWidget {
       padding: compact
           ? EdgeInsets.zero
           : (fullWidth ? null : EdgeInsets.symmetric(horizontal: 24.w)),
-      side: const BorderSide(color: AppColors.primary, width: 1.5),
+      side:  BorderSide(color: AppColors.primary, width: 1.5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(compact ? 12.r : 14.r),
       ),

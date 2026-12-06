@@ -9,6 +9,10 @@ import 'package:tastetogether/viewmodels/main_application/dish_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/resturant_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/search_viewmodel.dart';
 
+/// Search Results screen ka controller: chips, filters aur text field yahan hain,
+/// data API wale SearchViewModel / RestaurantViewModel / DishViewModel se aata hai.
+/// Text likha ho to search API (isme page / limit nahi), khali ho to
+/// restaurants list aur trending dishes (dono page / limit ke saath, scroll par agla page).
 class SearchResultsViewModel extends GetxController {
   SearchResultsViewModel({
     String query = '',
@@ -24,28 +28,36 @@ class SearchResultsViewModel extends GetxController {
   final RxString query = ''.obs;
   final RxInt selectedFilter;
 
+  /// Filter sheet se aaye hue sort / min rating
   final Rx<SearchFilters> appliedFilters;
   final RxList<SearchResult> results = <SearchResult>[].obs;
 
+  /// true jab tak results aa rahe hain
   final RxBool isLoading = false.obs;
 
+  /// Search fail ho to message (list khali hone par screen par dikhta hai)
   final RxString errorMessage = ''.obs;
 
-  final SearchViewModel searchViewModel = SearchViewModel();
-  final RestaurantViewModel restaurantViewModel = RestaurantViewModel();
-  final DishViewModel dishViewModel = DishViewModel();
+  // Registered controllers nahi, sirf is screen ke apne helpers
+  final SearchViewModel _search = SearchViewModel();
+  final RestaurantViewModel _restaurants = RestaurantViewModel();
+  final DishViewModel _dishes = DishViewModel();
 
+  /// agla page load ho raha ho to list ke neeche spinner
   final RxBool isLoadingMore = false.obs;
 
-  static const int pageLimit = 20;
-  int restaurantPage = 1;
-  bool hasMoreRestaurants = true;
-  bool hasMoreDishes = true;
+  static const int _pageLimit = 20;
+  int _restaurantPage = 1;
+  bool _hasMoreRestaurants = true;
+  bool _hasMoreDishes = true;
 
-  Timer? queryDebounce;
+  /// Likhte waqt har key par search na ho, isliye rukti hai
+  Timer? _debounce;
 
-  int searchSequence = 0;
+  /// Purani (der se aayi) request nayi ke results na badle
+  int _searchSeq = 0;
 
+  /// "N results for ..." wali line. Khali query par chip ke hisab se naam.
   String get countLabel {
     final n = filtered.length;
     final text = query.value;
@@ -60,6 +72,7 @@ class SearchResultsViewModel extends GetxController {
     }
   }
 
+  /// Filter lagne ke baad jo list dikhni hai
   List<SearchResult> get filtered {
     final f = appliedFilters.value;
     final list = results
@@ -74,10 +87,12 @@ class SearchResultsViewModel extends GetxController {
           }
         })
         .where((r) {
+          // filter sheet: minimum rating (0 = Any)
           return r.rating >= f.minRating;
         })
         .toList();
 
+    // sort: 0 = Best match (API ka order), 1 = Top rated
     if (f.sort == 1) list.sort((a, b) => b.rating.compareTo(a.rating));
     return list;
   }
@@ -88,95 +103,101 @@ class SearchResultsViewModel extends GetxController {
     search();
   }
 
+  /// Text field mein likhte hi (thori der ruk kar) search
   void onQueryChanged(String _) {
-    queryDebounce?.cancel();
-    queryDebounce = Timer(const Duration(milliseconds: 450), search);
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 450), search);
   }
 
   void selectFilter(int index) => selectedFilter.value = index;
 
   void applyFilters(SearchFilters filters) => appliedFilters.value = filters;
 
+  /// Query ho to search API, khali ho to popular restaurants (Explore ke "See all" se).
   Future<void> search() async {
-    queryDebounce?.cancel();
-    final seq = ++searchSequence;
+    _debounce?.cancel();
+    final seq = ++_searchSeq;
     final text = queryController.text.trim();
     query.value = text;
     isLoading.value = true;
     errorMessage.value = '';
     try {
       if (text.isEmpty) {
-        restaurantPage = 1;
+        // Explore ke "See all": restaurants aur trending dishes, pehla page
+        _restaurantPage = 1;
         await Future.wait([
-          restaurantViewModel.loadRestaurants(limit: pageLimit),
-          dishViewModel.loadTrendingDishes(),
+          _restaurants.loadRestaurants(limit: _pageLimit),
+          _dishes.loadTrendingDishes(),
         ]);
-        if (seq != searchSequence) return;
-        hasMoreRestaurants = restaurantViewModel.restaurants.length >= pageLimit;
-        hasMoreDishes = dishViewModel.hasMoreTrending.value;
-        results.assignAll(emptyQueryResults());
+        if (seq != _searchSeq) return;
+        _hasMoreRestaurants = _restaurants.restaurants.length >= _pageLimit;
+        _hasMoreDishes = _dishes.hasMoreTrending.value;
+        results.assignAll(_emptyQueryResults());
       } else {
-        await searchViewModel.search(value: text, type: 'all');
-        if (seq != searchSequence) return;
-        errorMessage.value = searchViewModel.errorMessage.value;
+        await _search.search(value: text, type: 'all');
+        if (seq != _searchSeq) return;
+        errorMessage.value = _search.errorMessage.value;
         results.assignAll([
-          ...searchViewModel.restaurants.map(SearchResult.fromSearchRestaurant),
-          ...searchViewModel.dishes.map(SearchResult.fromSearchDish),
+          ..._search.restaurants.map(SearchResult.fromSearchRestaurant),
+          ..._search.dishes.map(SearchResult.fromSearchDish),
         ]);
       }
     } finally {
-      if (seq == searchSequence) isLoading.value = false;
+      if (seq == _searchSeq) isLoading.value = false;
     }
   }
 
-  List<SearchResult> emptyQueryResults() => [
-    ...restaurantViewModel.restaurants.map(SearchResult.fromListItem),
-    ...dishViewModel.trendingDishes.map(SearchResult.fromTrendingDish),
+  /// Khali query par dikhne wali list: restaurants + trending dishes
+  List<SearchResult> _emptyQueryResults() => [
+    ..._restaurants.restaurants.map(SearchResult.fromListItem),
+    ..._dishes.trendingDishes.map(SearchResult.fromTrendingDish),
   ];
 
+  /// List ke end par agla page (sirf khali query par; text search API mein
+  /// page / limit hai hi nahi). Selected chip ke hisab se restaurants / dishes.
   Future<void> loadMore() async {
     if (query.value.isNotEmpty || isLoading.value || isLoadingMore.value) {
       return;
     }
-    final wantRestaurants = selectedFilter.value != 1 && hasMoreRestaurants;
-    final wantDishes = selectedFilter.value != 2 && hasMoreDishes;
+    final wantRestaurants = selectedFilter.value != 1 && _hasMoreRestaurants;
+    final wantDishes = selectedFilter.value != 2 && _hasMoreDishes;
     if (!wantRestaurants && !wantDishes) return;
 
     isLoadingMore.value = true;
     try {
       await Future.wait([
-        if (wantRestaurants) loadMoreRestaurants(),
-        if (wantDishes) loadMoreDishes(),
+        if (wantRestaurants) _loadMoreRestaurants(),
+        if (wantDishes) _loadMoreDishes(),
       ]);
-      results.assignAll(emptyQueryResults());
+      results.assignAll(_emptyQueryResults());
     } finally {
       isLoadingMore.value = false;
     }
   }
 
-  Future<void> loadMoreRestaurants() async {
-    final next = restaurantPage + 1;
-    final before = restaurantViewModel.restaurants.length;
-    await restaurantViewModel.loadRestaurants(page: next, limit: pageLimit);
-    final added = restaurantViewModel.restaurants.length - before;
-    if (added > 0) restaurantPage = next;
-    hasMoreRestaurants = added >= pageLimit;
+  Future<void> _loadMoreRestaurants() async {
+    final next = _restaurantPage + 1;
+    final before = _restaurants.restaurants.length;
+    await _restaurants.loadRestaurants(page: next, limit: _pageLimit);
+    final added = _restaurants.restaurants.length - before;
+    if (added > 0) _restaurantPage = next;
+    _hasMoreRestaurants = added >= _pageLimit;
   }
 
-  Future<void> loadMoreDishes() async {
-    await dishViewModel.loadTrendingDishes(loadMore: true);
-    hasMoreDishes = dishViewModel.hasMoreTrending.value;
+  Future<void> _loadMoreDishes() async {
+    await _dishes.loadTrendingDishes(loadMore: true);
+    _hasMoreDishes = _dishes.hasMoreTrending.value;
   }
 
   void clearQuery() {
     queryController.clear();
-
+    // khali text par popular restaurants wapas
     search();
   }
 
   @override
   void onClose() {
-    queryDebounce?.cancel();
+    _debounce?.cancel();
     queryController.dispose();
     super.onClose();
   }

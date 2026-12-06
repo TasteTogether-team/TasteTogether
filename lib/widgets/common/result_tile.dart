@@ -1,9 +1,12 @@
-// Used in 3 screens: Search Results, All Dishes, Saved.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Photo + naam + subtitle + rating wali card row.
+/// Search results aur Saved places dono yehi use karte hain:
+///  - badge:    "Dish" / "Restaurant" pill (sirf search mein)
+///  - trailing: card ke right ka button (sirf saved mein, bookmark hatane ke liye)
 class ResultTile extends StatelessWidget {
   const ResultTile({
     super.key,
@@ -27,6 +30,7 @@ class ResultTile extends StatelessWidget {
   final String? badge;
   final Widget? trailing;
 
+  /// API se aayi photo; null/khali ho ya load na ho to placeholder dikhta hai
   final String? imageUrl;
 
   @override
@@ -35,10 +39,10 @@ class ResultTile extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side:  BorderSide(color: AppColors.border),
       ),
       child: Padding(
-
+        // trailing button ho to right padding 4 (design), warna 10
         padding: EdgeInsets.fromLTRB(
           10.r,
           10.r,
@@ -87,7 +91,7 @@ class ResultTile extends StatelessWidget {
                         spacing: 2.h,
                         children: [
                           if (badge != null)
-
+                            // Align: badge sirf text jitna chaudha rahe
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Container(

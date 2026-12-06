@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel.dart';
@@ -10,23 +11,31 @@ import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
 
+/// Notification preferences (Settings se khulti hai).
+///
+/// 6 switches ki value API se aati hai (GET /api/notifications/prefs) aur
+/// badalne par PATCH hoti hai. Jab tak API se value na aaye koi switch
+/// (default / dummy value ke saath) nahi dikhta.
 class NotificationPreferencesScreen extends StatelessWidget {
   NotificationPreferencesScreen({super.key});
 
-  late final NotificationsViewModel controller = createController();
+  late final NotificationsViewModel controller = _initController();
 
-  NotificationsViewModel createController() {
-    final notificationsViewModel = Get.isRegistered<NotificationsViewModel>()
+  NotificationsViewModel _initController() {
+    final vm = Get.isRegistered<NotificationsViewModel>()
         ? Get.find<NotificationsViewModel>()
         : Get.put(NotificationsViewModel());
-
-    Future.microtask(notificationsViewModel.fetchNotificationPreferences);
-    return notificationsViewModel;
+    // build ke dauran state change na ho, isliye microtask mein load
+    Future.microtask(vm.fetchNotificationPreferences);
+    return vm;
   }
 
-  Widget divider() => const Divider(height: 1, color: AppColors.border);
+  Widget divider() =>  Divider(height: 1, color: AppColors.border);
 
-  Future<void> changePreference(String group, String key, bool value) async {
+  /// Ek switch badla: PATCH poora body bhejta hai (push ki 4 keys + email ki 2,
+  /// jaisa API doc mein hai), sirf badli hui key naye value ke saath. Fail ho to
+  /// message, switch wahi rehta hai (kyunke value API ke jawab se aati hai).
+  Future<void> _change(String group, String key, bool value) async {
     if (controller.isUpdatingPreferences.value) return;
     final prefs = controller.notificationPreferences.value;
     if (prefs == null) return;
@@ -47,12 +56,11 @@ class NotificationPreferencesScreen extends StatelessWidget {
       body: {'push': push, 'email': email},
     );
     if (!ok) {
-      Get.snackbar(
-        'Oops',
-        controller.preferencesError.value.isEmpty
+      AppSnack.error(
+        controller.errorMessage.value.isEmpty
             ? 'Could not save your preferences.'
-            : controller.preferencesError.value,
-        snackPosition: SnackPosition.BOTTOM,
+            : controller.errorMessage.value,
+        title: 'Oops',
       );
     }
   }
@@ -77,11 +85,12 @@ class NotificationPreferencesScreen extends StatelessWidget {
         Obx(() {
           final prefs = controller.notificationPreferences.value;
 
+          // API se aane tak spinner, fail ho to message + Try again
           if (prefs == null) {
             if (controller.isLoadingPreferences.value) {
               return Padding(
                 padding: EdgeInsets.only(top: 48.h),
-                child: const Center(
+                child:  Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
                 ),
               );
@@ -91,9 +100,9 @@ class NotificationPreferencesScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    controller.preferencesError.value.isEmpty
+                    controller.errorMessage.value.isEmpty
                         ? 'Could not load your preferences.'
-                        : controller.preferencesError.value,
+                        : controller.errorMessage.value,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15.sp,
@@ -125,28 +134,28 @@ class NotificationPreferencesScreen extends StatelessWidget {
                       title: 'Likes',
                       description: 'When someone likes your review',
                       value: push.likes,
-                      onChanged: (v) => changePreference('push', 'likes', v),
+                      onChanged: (v) => _change('push', 'likes', v),
                     ),
                     divider(),
                     PreferenceTile(
                       title: 'Comments',
                       description: 'When someone comments on your review',
                       value: push.comments,
-                      onChanged: (v) => changePreference('push', 'comments', v),
+                      onChanged: (v) => _change('push', 'comments', v),
                     ),
                     divider(),
                     PreferenceTile(
                       title: 'New followers',
                       description: 'When someone starts following you',
                       value: push.follows,
-                      onChanged: (v) => changePreference('push', 'follows', v),
+                      onChanged: (v) => _change('push', 'follows', v),
                     ),
                     divider(),
                     PreferenceTile(
                       title: 'Saves',
                       description: 'When someone saves your review',
                       value: push.saves,
-                      onChanged: (v) => changePreference('push', 'saves', v),
+                      onChanged: (v) => _change('push', 'saves', v),
                     ),
                   ],
                 ),
@@ -163,14 +172,14 @@ class NotificationPreferencesScreen extends StatelessWidget {
                       title: 'Weekly digest',
                       description: 'Top reviews from people you follow',
                       value: email.digest,
-                      onChanged: (v) => changePreference('email', 'digest', v),
+                      onChanged: (v) => _change('email', 'digest', v),
                     ),
                     divider(),
                     PreferenceTile(
                       title: 'Tips and updates',
                       description: 'News about new features',
                       value: email.tips,
-                      onChanged: (v) => changePreference('email', 'tips', v),
+                      onChanged: (v) => _change('email', 'tips', v),
                     ),
                   ],
                 ),

@@ -25,6 +25,7 @@ class RestaurantReviewsResponse {
   }
 }
 
+// Represents an individual restaurant review.
 class RestaurantReviewModel {
   final String id;
   final String userId;
@@ -83,6 +84,7 @@ class RestaurantReviewModel {
   }
 }
 
+// Represents the author information nested inside a restaurant review.
 class RestaurantReviewAuthorModel {
   final String id;
   final String fullName;
@@ -109,6 +111,7 @@ class RestaurantReviewAuthorModel {
   }
 }
 
+// Represents the optional dish information nested inside a restaurant review.
 class RestaurantReviewDishModel {
   final String id;
   final String name;

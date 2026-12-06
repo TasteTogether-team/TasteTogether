@@ -1,9 +1,9 @@
-// Used in 3 screens: Explore, Dish Details, Restaurant Details.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// "Popular dishes ........ See all" ya "Customer reviews ........ 248"
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,

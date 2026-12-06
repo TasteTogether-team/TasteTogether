@@ -1,4 +1,3 @@
-// Used in 4 screens: Home Feed, Explore, Search Results, Saved.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,11 +21,11 @@ class FoodCategoryChip extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-
+        // upar neeche 4px extra sirf tap karne ki jagah barhane ke liye
         padding: EdgeInsets.symmetric(vertical: 4.h),
         child: Container(
-          constraints: BoxConstraints(minHeight: 36.h),
-          alignment: Alignment.center,
+          constraints: BoxConstraints(minHeight: 36.h), // design: 36
+          alignment: Alignment.center, // text ko beech mein rakhta hai
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.surface,

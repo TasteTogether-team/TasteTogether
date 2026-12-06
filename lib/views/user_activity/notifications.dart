@@ -2,76 +2,79 @@
 import 'package:flutter/material.dart';
 import 'package:tastetogether/models/main_application/post_models.dart';
 import 'package:tastetogether/models/user_activity/notificationapimodel/notification_ui_model.dart';
-
+//import 'package:tastetogether/models/user_activity/notification_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/review_service.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_bottomnavbar_viewmodel.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_ui_viewmodel.dart';
-
+//import 'package:tastetogether/viewmodels/main_application/main_application_models_home_feed_viewmodel_bottomnavbar_view_model.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel.dart';
-
+//import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel_ext.dart';
 import 'package:tastetogether/views/main_application/comments.dart';
 import 'package:tastetogether/views/user_activity/public_profile.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/notifications/notification_tile.dart';
 
+/// Screen 08 · Notifications (Home ke bell se khulti hai)
 class Notifications extends StatelessWidget {
   Notifications({super.key});
 
-  late final NotificationsViewModel controller = createController();
+  // Home pehle hi isay bana deta hai (bell ka dot), warna yahan bana lo
+  late final NotificationsViewModel controller = _initController();
 
-  NotificationsViewModel createController() {
-    final notificationsViewModel = Get.isRegistered<NotificationsViewModel>()
+  NotificationsViewModel _initController() {
+    final vm = Get.isRegistered<NotificationsViewModel>()
         ? Get.find<NotificationsViewModel>()
         : Get.put(NotificationsViewModel());
-
-    Future.microtask(notificationsViewModel.fetchNotifications);
-    return notificationsViewModel;
+    // har dafa kholne par taaza list (build ke dauran state change na ho, isliye microtask)
+    Future.microtask(vm.fetchNotifications);
+    return vm;
   }
 
-  final ReviewService reviewService = ReviewService();
+  final ReviewService _reviewService = ReviewService();
 
-  final RxBool isOpening = false.obs;
+  // review kholne ki request chal rahi ho to dobara tap na chale
+  final RxBool _opening = false.obs;
 
-  Future<void> openNotification(AppNotification n) async {
+  /// Design: Follow row -> us user ki profile, Like / comment row -> Comments
+  Future<void> _open(AppNotification n) async {
     if (n.isUnread) controller.markNotificationAsRead(n.id);
 
     if (!n.isAboutReview) {
       if (n.actorId.isNotEmpty) Get.to(() => PublicProfile(userId: n.actorId));
       return;
     }
-    if (isOpening.value) return;
-    isOpening.value = true;
+    if (_opening.value) return;
+    _opening.value = true;
     try {
-      final review = await reviewService.getReview(n.targetId);
+      final review = await _reviewService.getReview(n.targetId);
       Get.to(() => Comments(post: Post.fromReview(review)));
     } catch (e) {
-      Get.snackbar(
-        'Error',
+      AppSnack.error(
         e is ApiException ? e.message : 'Could not open this review.',
-        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
-      isOpening.value = false;
+      _opening.value = false;
     }
   }
 
-  static const thumbColors = [
-    AppColors.photoPlaceholder2,
-    AppColors.fieldBorder,
-    AppColors.photoPlaceholder3,
-    AppColors.photoPlaceholder1,
+  static List<Color> get thumbColors => [
+    AppColors.photoPlaceholder2, // #DCC5B3
+    AppColors.fieldBorder, // #D2B7A3
+    AppColors.photoPlaceholder3, // #C9A892
+    AppColors.photoPlaceholder1, // #E2CDBD
   ];
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-
+      // screen band hone par sab "read" ho jati hain (bell ka dot hat jata hai)
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && controller.hasUnread) {
           controller.markAllNotificationsAsRead();
@@ -96,12 +99,13 @@ class Notifications extends StatelessWidget {
           final earlier = controller.earlierItems;
 
           if (unread.isEmpty && earlier.isEmpty) {
+            // pehli load: spinner
             if (controller.isLoadingNotifications.value) {
-              return const Center(
+              return  Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               );
             }
-
+            // load fail hui: message + Try again
             if (controller.errorMessage.value.isNotEmpty) {
               return Center(
                 child: Padding(
@@ -149,7 +153,7 @@ class Notifications extends StatelessWidget {
           Widget tile(int i, List<AppNotification> items) => NotificationTile(
             notification: items[i],
             thumbnailColor: thumbColors[i % thumbColors.length],
-            onTap: () => openNotification(items[i]),
+            onTap: () => _open(items[i]),
           );
 
           return RefreshIndicator(
@@ -194,7 +198,7 @@ class NotificationSectionLabel extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.52,
+            letterSpacing: 0.52, // 0.04em
             color: AppColors.textMuted,
           ),
         ),

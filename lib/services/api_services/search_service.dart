@@ -3,6 +3,7 @@ import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 
 class SearchService {
+  /// GET /api/search?q=taco&type=all&sort=best_match
   Future<SearchResponseModel> search({
     required String query,
     String type = 'all',

@@ -1,4 +1,3 @@
-// Used in the Explore screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,15 +7,16 @@ import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
 
+
 class RestaurantCard extends StatelessWidget {
   final ExploreRestaurantModel restaurant;
-  final Color placeholderColor;
+  final Color? placeholderColor; // null ho to PhotoPlaceholder ka default (photoPlaceholder2)
   final VoidCallback? onTap;
 
   const RestaurantCard({
     super.key,
     required this.restaurant,
-    this.placeholderColor = AppColors.photoPlaceholder2,
+    this.placeholderColor,
     this.onTap,
   });
 
@@ -27,7 +27,7 @@ class RestaurantCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: InkWell(
         onTap: onTap,

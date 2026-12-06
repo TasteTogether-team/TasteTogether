@@ -1,10 +1,11 @@
-// Used in 4 screens: Home Feed, Explore, Search Results, Saved.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../explore/food_category_chip.dart';
 
+
+/// Horizontal scroll hone wali chips ki row (Explore, Search, Saved teeno mein)
 class ChipRow extends StatelessWidget {
   const ChipRow({
     super.key,
@@ -18,6 +19,7 @@ class ChipRow extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
+  /// null ho to screen wala 16 left/right padding
   final EdgeInsetsGeometry? padding;
 
   @override

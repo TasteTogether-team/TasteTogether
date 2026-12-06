@@ -11,6 +11,7 @@ import 'package:tastetogether/views/main_application/explore.dart';
 import 'package:tastetogether/views/main_application/home_feed.dart';
 import 'package:tastetogether/views/user_activity/profile.dart';
 import 'package:tastetogether/views/user_activity/saved.dart';
+//import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/bottomnavbar_view_model.dart';
 
 class BottomNavbarScreen extends StatelessWidget {
   BottomNavbarScreen({super.key});
@@ -25,6 +26,8 @@ class BottomNavbarScreen extends StatelessWidget {
     Profile(),
   ];
 
+  /// Design: active icon = primary (#B65C45), active label = primaryDeep.
+  /// Is liye activeIcon alag rang mein; label ka rang selectedItemColor se.
   BottomNavigationBarItem navItem(String asset, String label) {
     return BottomNavigationBarItem(
       icon: ImageIcon(AssetImage(asset)),
@@ -42,7 +45,7 @@ class BottomNavbarScreen extends StatelessWidget {
       ),
       bottomNavigationBar: Container(
         constraints: BoxConstraints(minHeight: 84.h),
-        decoration: const BoxDecoration(
+        decoration:  BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
         child: Obx(
@@ -51,7 +54,7 @@ class BottomNavbarScreen extends StatelessWidget {
             onTap: (index) async {
               if (index == 2) {
                 final created = await Get.to(() => CreateReview());
-
+                // review publish hua: feed mein nayi review aaye
                 if (created != null && Get.isRegistered<TabbarViewModel>()) {
                   Get.find<TabbarViewModel>().refreshFeeds();
                 }

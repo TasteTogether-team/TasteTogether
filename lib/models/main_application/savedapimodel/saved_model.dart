@@ -1,5 +1,5 @@
 
-
+/// GET /api/saved?type=all&page=1&limit=20
 class SavedItemsResponse {
   final List<SavedItemModel> items;
   final int page;
@@ -26,6 +26,7 @@ class SavedItemsResponse {
   }
 }
 
+/// Represents one saved restaurant or dish.
 class SavedItemModel {
   final String type;
   final DateTime? savedAt;
@@ -57,6 +58,7 @@ class SavedItemModel {
   }
 }
 
+/// Saved restaurant details returned by the Saved API.
 class SavedRestaurantModel {
   final String id;
   final String name;
@@ -107,6 +109,7 @@ class SavedRestaurantModel {
   }
 }
 
+/// Saved dish details returned by the Saved API.
 class SavedDishModel {
   final String id;
   final String restaurantId;

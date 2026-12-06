@@ -47,4 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-assets/firebase/service_account.json
+/e-commerce-1bd25-firebase-adminsdk-kf6d9-2c55b0e149.json
+/assets/firebase/
+

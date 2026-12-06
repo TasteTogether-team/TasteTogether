@@ -23,6 +23,8 @@ class Explore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // card ki width screen ke fraction se (232/393, 124/393).
+    // Height ab kahin fixed nahi: card apne content ke hisaab se khud barhta hai
     final cardWidth = MediaQuery.sizeOf(context).width * 0.59;
     final tileWidth = MediaQuery.sizeOf(context).width * 0.315;
 
@@ -38,7 +40,7 @@ class Explore extends StatelessWidget {
           child: Column(
             spacing: 8.h,
             children: [
-
+              // Search bar
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SearchTextField(
@@ -54,12 +56,13 @@ class Explore extends StatelessWidget {
                     color: AppColors.textMuted,
                   ),
                   suffixIcon: GestureDetector(
-
+                    // Filters sheet -> Apply par filtered Search Results khulte hain
                     onTap: () async {
                       final filters = await FilterSheet.show(
                         const SearchFilters(),
                       );
                       if (filters != null) {
+                        // likha hua text bhi saath jata hai
                         Get.to(
                           () => SearchResults(
                             query: controller.searchController.text.trim(),
@@ -77,17 +80,19 @@ class Explore extends StatelessWidget {
                 ),
               ),
 
+              // Pehli baar data aane tak
               Obx(
                 () => controller.isLoading.value && controller.restaurants.isEmpty
                     ? Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: const LinearProgressIndicator(
+                        child:  LinearProgressIndicator(
                           color: AppColors.primary,
                         ),
                       )
                     : const SizedBox.shrink(),
               ),
 
+              // Feed load na ho to message aur dobara koshish
               Obx(() {
                 final error = controller.errorMessage.value;
                 if (error.isEmpty ||
@@ -116,6 +121,7 @@ class Explore extends StatelessWidget {
                 );
               }),
 
+              // Category chips
               Obx(
                 () => ChipRow(
                   labels: controller.categories.toList(),
@@ -124,6 +130,7 @@ class Explore extends StatelessWidget {
                 ),
               ),
 
+              // Popular restaurants
               Column(
                 spacing: 4.h,
                 children: [
@@ -169,6 +176,7 @@ class Explore extends StatelessWidget {
                 ],
               ),
 
+              //////// Trending dishes//////
               Column(
                 spacing: 4.h,
                 children: [
@@ -211,6 +219,7 @@ class Explore extends StatelessWidget {
                 ],
               ),
 
+              ///////Nearby ///////
               Column(
                 spacing: 4.h,
                 children: [

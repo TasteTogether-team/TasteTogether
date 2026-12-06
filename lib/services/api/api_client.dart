@@ -12,8 +12,10 @@ import 'package:tastetogether/services/api/token_storage.dart';
 class ApiClient {
   static const Duration requestTimeout = Duration(seconds: 30);
 
+  // Called when an authenticated request receives 401.
   static void Function()? onUnauthorized;
 
+  // GET Request
   static Future<dynamic> get(
     String path, {
     Map<String, String>? query,
@@ -27,6 +29,7 @@ class ApiClient {
     );
   }
 
+  // POST Request
   static Future<dynamic> post(
     String path, {
     Map<String, dynamic>? body,
@@ -40,6 +43,7 @@ class ApiClient {
     );
   }
 
+  // PATCH Request
   static Future<dynamic> patch(
     String path, {
     Map<String, dynamic>? body,
@@ -53,6 +57,7 @@ class ApiClient {
     );
   }
 
+  // DELETE Request
   static Future<dynamic> delete(
     String path, {
     bool auth = true,
@@ -64,6 +69,7 @@ class ApiClient {
     );
   }
 
+  // Main request handler
   static Future<dynamic> sendRequest(
     String method,
     String path, {
@@ -110,6 +116,7 @@ class ApiClient {
     }
   }
 
+  // Response handling
   static dynamic handleResponse(
     http.Response response, {
     required bool auth,
@@ -139,6 +146,7 @@ class ApiClient {
     );
   }
 
+  // JSON decoding
   static dynamic decodeResponse(String body) {
     try {
       return jsonDecode(body);
@@ -147,6 +155,7 @@ class ApiClient {
     }
   }
 
+  // Extract error message
   static String errorMessage(dynamic data, int statusCode) {
     final message = extractMessage(data);
 
@@ -174,6 +183,7 @@ class ApiClient {
     }
   }
 
+  // Extract message from API response
   static String? extractMessage(dynamic data) {
     if (data is! Map) return null;
 

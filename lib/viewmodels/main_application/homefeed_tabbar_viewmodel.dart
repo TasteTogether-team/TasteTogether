@@ -2,16 +2,19 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:tastetogether/models/main_application/post_models.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/dish_service.dart';
 import 'package:tastetogether/services/api_services/review_service.dart';
 import 'package:tastetogether/services/api_services/saved_service.dart';
-import 'package:tastetogether/services/FCM/fcm_sender.dart';
+import 'package:tastetogether/services/fcm/fcm_sender.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_viewmodel.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
 import 'package:tastetogether/viewmodels/user_activity/saved_viewmodel.dart';
 
+/// Home feed screen ka controller: tabs, Community chips aur like / save (dish).
+/// Posts API wale HomeFeedViewModel se aati hain (har tab ka apna).
 class TabbarViewModel extends GetxController
     with GetSingleTickerProviderStateMixin {
   late final TabController tabController;
@@ -21,28 +24,33 @@ class TabbarViewModel extends GetxController
   final RxList<Post> followingPosts = <Post>[].obs;
   final RxList<Post> communityPosts = <Post>[].obs;
 
+  /// True jab tak feed load ho rahi hai.
   final RxBool isLoading = false.obs;
 
+  /// True jab agla page load ho raha hai.
   final RxBool isLoadingMore = false.obs;
 
-  final RxString followingError = ''.obs;
-  final RxString communityError = ''.obs;
+  final ReviewService _reviewService = ReviewService();
+  final DishService _dishService = DishService();
+  final SavedService _savedService = SavedService();
 
-  final ReviewService reviewService = ReviewService();
-  final DishService dishService = DishService();
-  final SavedService savedService = SavedService();
+  /// Jin posts ki like request chal rahi hai (double tap se do requests na jayen)
+  final Set<String> _likeInFlight = {};
 
-  final Set<String> likeInFlight = {};
+  /// Jin dishes ki save request chal rahi hai
+  final Set<String> _saveInFlight = {};
 
-  final Set<String> saveInFlight = {};
+  // Registered controllers nahi, har tab ka apna API helper
+  final HomeFeedViewModel _following = HomeFeedViewModel();
+  final HomeFeedViewModel _community = HomeFeedViewModel();
 
-  final HomeFeedViewModel followingFeed = HomeFeedViewModel();
-  final HomeFeedViewModel communityFeed = HomeFeedViewModel();
-
+  /// Community tab ke upar ki chips. Ek waqt mein ek select, shuru mein Trending.
+  /// (Nearby / Top rated hata diye: unka data API se nahi aata.)
   static const List<String> communityFilters = ['Trending', 'New'];
 
   final RxInt communityFilter = 0.obs;
 
+  /// API ka original order (newest pehle).
   final List<String> communityOrder = [];
 
   @override
@@ -57,18 +65,22 @@ class TabbarViewModel extends GetxController
       }
     });
 
+    // Load feeds from API when screen opens.
     refreshFeeds();
   }
 
+  /// Switch between Following and Community tabs.
   void goToTab(int index) {
     tabController.animateTo(index);
   }
 
+  /// Select Community filter.
   void selectCommunityFilter(int index) {
     communityFilter.value = index;
     sortCommunity();
   }
 
+  /// Sort Community posts according to selected filter.
   void sortCommunity() {
     final list = communityPosts.toList();
 
@@ -76,11 +88,13 @@ class TabbarViewModel extends GetxController
         communityOrder.indexOf(a.id).compareTo(communityOrder.indexOf(b.id));
 
     if (communityFilter.value == 0) {
+      // Trending: likes + comments zyada wali posts pehle (barabar ho to API order)
       list.sort((a, b) {
         final c = (b.likes + b.comments).compareTo(a.likes + a.comments);
         return c != 0 ? c : byApiOrder(a, b);
       });
     } else {
+      // New: asli date se sab se nayi pehle (date na ho to API order)
       list.sort((a, b) {
         final da = a.createdAt;
         final db = b.createdAt;
@@ -95,8 +109,10 @@ class TabbarViewModel extends GetxController
     communityPosts.assignAll(list);
   }
 
+  /// Like / Unlike post (review) API se.
+  /// Pehle screen foran badalti hai, API fail ho to wapas pehle jaisi.
   Future<void> toggleLike(String id) async {
-    if (likeInFlight.contains(id)) return;
+    if (_likeInFlight.contains(id)) return;
 
     final current = [
       ...followingPosts,
@@ -106,7 +122,7 @@ class TabbarViewModel extends GetxController
 
     final wasLiked = current.isLiked;
     final oldLikes = current.likes;
-    likeInFlight.add(id);
+    _likeInFlight.add(id);
 
     updatePost(
       id,
@@ -118,33 +134,39 @@ class TabbarViewModel extends GetxController
 
     try {
       final result = wasLiked
-          ? await reviewService.unlikeReview(id)
-          : await reviewService.likeReview(id);
+          ? await _reviewService.unlikeReview(id)
+          : await _reviewService.likeReview(id);
 
+      // server ka asli count
       updatePost(
         id,
         (p) => p.copyWith(isLiked: result.liked, likes: result.likeCount),
       );
 
+      // Push: post ke malik ko (sirf like par, unlike par nahi)
       if (!wasLiked && result.liked) {
         FcmSender.notifyLike(toUserId: current.userId, dishName: current.dishName);
       }
     } catch (e) {
+      // API fail: pehle wali halat
       updatePost(id, (p) => p.copyWith(isLiked: wasLiked, likes: oldLikes));
-      Get.snackbar(
-        'Oops',
+      AppSnack.error(
         e is ApiException ? e.message : 'Could not update your like.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Oops',
       );
     } finally {
-      likeInFlight.remove(id);
-
+      _likeInFlight.remove(id);
+      // Trending ka order likes badalne par dobara
       if (communityFilter.value == 0) {
         sortCommunity();
       }
     }
   }
 
+  /// Post ka bookmark: us post ki dish Save / Unsave hoti hai (API: dish save).
+  /// Review ko alag save karne ki API nahi hai, isliye dish save hoti hai
+  /// (Saved tab mein dishes mein aati hai). State SavedStateStore mein hoti hai,
+  /// is liye Dish / Saved screens mein bhi wahi nazar aati hai.
   Future<void> toggleSave(String id) async {
     final post = [
       ...followingPosts,
@@ -153,52 +175,54 @@ class TabbarViewModel extends GetxController
     final dishId = post?.dishId ?? '';
     if (post == null) return;
     if (dishId.isEmpty) {
-      Get.snackbar(
-        'Save',
-        'This post has no dish to save.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppSnack.info('This post has no dish to save.', title: 'Save');
       return;
     }
-    if (saveInFlight.contains(dishId)) return;
+    if (_saveInFlight.contains(dishId)) return;
 
     final store = SavedStateStore.to;
     final wasSaved = store.dishState(dishId) ?? false;
-    saveInFlight.add(dishId);
+    _saveInFlight.add(dishId);
 
+    // pehle screen foran badalti hai, API fail ho to wapas
     store.setDish(dishId, !wasSaved);
     try {
       final result = wasSaved
-          ? await dishService.unsaveDish(dishId)
-          : await dishService.saveDish(dishId);
+          ? await _dishService.unsaveDish(dishId)
+          : await _dishService.saveDish(dishId);
       store.setDish(dishId, result.isSaved);
 
+      // Saved tab ki list bhi taaza ho (warna nayi dish wahan nazar nahi aati)
       if (Get.isRegistered<SavedViewModel>()) {
         Get.find<SavedViewModel>().fetchSaved();
       }
 
+      // Push: post ke malik ko (sirf save par, unsave par nahi)
       if (!wasSaved && result.isSaved) {
         FcmSender.notifySave(toUserId: post.userId, dishName: post.dishName);
       }
     } catch (e) {
       store.setDish(dishId, wasSaved);
-      Get.snackbar(
-        'Oops',
+      AppSnack.error(
         e is ApiException ? e.message : 'Could not update your saved dishes.',
-        snackPosition: SnackPosition.BOTTOM,
+        title: 'Oops',
       );
     } finally {
-      saveInFlight.remove(dishId);
+      _saveInFlight.remove(dishId);
     }
   }
 
-  Future<void> syncSavedDishes() async {
+  /// GET /api/saved?type=dish ke saare pages se SavedStateStore bharta hai,
+  /// taake 20 se zyada saved dishes hon tab bhi Home ke bookmark sahi dikhein.
+  /// Jo dish store mein saved thi lekin ab server ki list mein nahi (doosre phone
+  /// se unsave hui), uska bookmark khali kar deta hai.
+  Future<void> _syncSavedDishes() async {
     try {
       final savedIds = <String>{};
       var complete = false;
       var page = 1;
       while (page <= 50) {
-        final response = await savedService.getSaved(
+        final response = await _savedService.getSaved(
           type: 'dish',
           page: page,
           limit: 50,
@@ -217,6 +241,7 @@ class TabbarViewModel extends GetxController
         page++;
       }
 
+      // poori list mili ho tabhi purani saved state hatao
       if (complete) {
         final store = SavedStateStore.to;
         final stale = store.dishes.entries
@@ -224,7 +249,7 @@ class TabbarViewModel extends GetxController
               (e) =>
                   e.value &&
                   !savedIds.contains(e.key) &&
-                  !saveInFlight.contains(e.key),
+                  !_saveInFlight.contains(e.key),
             )
             .map((e) => e.key)
             .toList();
@@ -233,15 +258,21 @@ class TabbarViewModel extends GetxController
         }
       }
     } catch (_) {
+      // bookmark sirf default (khali) rahega, feed par asar nahi
     }
   }
 
+  /// Comments screen se aaya asli count (feed ke card par bhi wahi dikhe)
   void setCommentCount(String id, int count) {
     updatePost(id, (p) => p.copyWith(comments: count));
-
+    // Trending ka order comments badalne par bhi badal sakta hai
     if (communityFilter.value == 0) sortCommunity();
   }
 
+  /// Update post in both lists.
+  /// Same post can exist in Following and Community.
+  ///
+  /// Named updatePost to avoid conflict with GetxController.update().
   void updatePost(String id, Post Function(Post) change) {
     for (final list in [followingPosts, communityPosts]) {
       final index = list.indexWhere((p) => p.id == id);
@@ -252,50 +283,53 @@ class TabbarViewModel extends GetxController
     }
   }
 
+  /// Pull to refresh.
+  /// Fetches both Following and Community feeds from API.
+  /// If one tab fails, the other can still display its data.
   Future<void> refreshFeeds() async {
     isLoading.value = true;
-    followingError.value = '';
-    communityError.value = '';
 
     try {
       await Future.wait([
-        followingFeed.fetchHomeFeed(tab: 'following'),
-        communityFeed.fetchHomeFeed(tab: 'community'),
+        _following.fetchHomeFeed(tab: 'following'),
+        _community.fetchHomeFeed(tab: 'community'),
       ]);
 
-      if (followingFeed.errorMessage.value.isEmpty) {
-        followingPosts.assignAll(followingFeed.reviews.map(Post.fromHomeFeed));
-      } else {
-        followingError.value = followingFeed.errorMessage.value;
+      // Update Following feed if API succeeds.
+      if (_following.errorMessage.value.isEmpty) {
+        followingPosts.assignAll(_following.reviews.map(Post.fromHomeFeed));
       }
 
-      if (communityFeed.errorMessage.value.isEmpty) {
-        communityPosts.assignAll(communityFeed.reviews.map(Post.fromHomeFeed));
+      // Update Community feed if API succeeds.
+      if (_community.errorMessage.value.isEmpty) {
+        communityPosts.assignAll(_community.reviews.map(Post.fromHomeFeed));
 
         communityOrder
           ..clear()
           ..addAll(communityPosts.map((p) => p.id));
 
         sortCommunity();
-      } else {
-        communityError.value = communityFeed.errorMessage.value;
       }
 
-      syncSavedDishes();
+      // Home feed API dish ki saved state nahi bhejti: saved dishes ka poora
+      // list (saare pages) laa kar bookmark sahi karo. Feed ko rokta nahi.
+      _syncSavedDishes();
 
-      final error = followingFeed.errorMessage.value.isNotEmpty
-          ? followingFeed.errorMessage.value
-          : communityFeed.errorMessage.value;
+      final error = _following.errorMessage.value.isNotEmpty
+          ? _following.errorMessage.value
+          : _community.errorMessage.value;
       if (error.isNotEmpty) {
-        Get.snackbar('Oops', error, snackPosition: SnackPosition.BOTTOM);
+        AppSnack.error(error, title: 'Oops');
       }
     } finally {
       isLoading.value = false;
     }
   }
 
+  /// List ke end par agla page (tab: 0 = Following, 1 = Community).
+  /// Pehle se maujood posts ki like / save state nahi badalti.
   Future<void> loadMore(int tab) async {
-    final api = tab == 0 ? followingFeed : communityFeed;
+    final api = tab == 0 ? _following : _community;
     final posts = tab == 0 ? followingPosts : communityPosts;
     if (isLoading.value || isLoadingMore.value || !api.hasMore.value) return;
 

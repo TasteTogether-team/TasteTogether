@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/viewmodels/Theme/theme_viewmodel.dart';
 import 'package:tastetogether/viewmodels/user_activity/setting_ui_viewmodel.dart';
 import 'package:tastetogether/views/user_activity/notification_preferences.dart';
 import 'package:tastetogether/views/user_activity/edit_profile_screen.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
+import 'package:tastetogether/widgets/common/preference_tile.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
@@ -49,9 +51,23 @@ class SettingsScreen extends StatelessWidget {
               SettingsRow(
                 icon: Icons.shield_outlined,
                 title: 'Privacy settings',
-
+                // TODO: this screen is not part of this task. Add its route later.
                 onTap: null,
               ),
+              divider(),
+              // Light / Dark theme toggle (state ThemeController mein, GetStorage mein save)
+              Obx(() {
+                final theme = Get.find<ThemeController>();
+                final isDark = theme.isDarkMode.value;
+                return SettingsRow(
+                  icon: isDark
+                      ? Icons.dark_mode_outlined
+                      : Icons.light_mode_outlined,
+                  title: 'Dark mode',
+                  onTap: theme.toggleTheme,
+                  trailing: PreferenceSwitch(value: isDark),
+                );
+              }),
             ],
           ),
         ),
@@ -71,7 +87,7 @@ class SettingsScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 title: 'About TasteTogether',
                 trailingText: SettingsController.appVersion,
-
+                // TODO: no "About" screen exists in this task.
                 onTap: null,
               ),
             ],
@@ -90,6 +106,7 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  /// Top card: avatar, name, email. Tap = open Edit Profile.
   Widget buildProfileCard() {
     return AppCard(
       child: InkWell(
@@ -107,7 +124,7 @@ class SettingsScreen extends StatelessWidget {
                     width: 52.w,
                     height: 52.w,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.primary,
                       shape: BoxShape.circle,
                     ),
@@ -170,18 +187,25 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
+/// One row inside a settings card: icon box, title, optional grey text, chevron.
+/// Private (_) because only this file uses it.
 class SettingsRow extends StatelessWidget {
-  const SettingsRow({super.key,
+  const SettingsRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.onTap,
     this.trailingText,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String? trailingText;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap; // null = nothing happens yet
+
+  /// null nahi to chevron ki jagah ye widget (jaise switch) dikhta hai
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -223,11 +247,12 @@ class SettingsRow extends StatelessWidget {
                 ),
                 SizedBox(width: 8.w),
               ],
-              Icon(
-                Icons.chevron_right,
-                size: 20.sp,
-                color: AppColors.textMuted,
-              ),
+              trailing ??
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20.sp,
+                    color: AppColors.textMuted,
+                  ),
             ],
           ),
         ),

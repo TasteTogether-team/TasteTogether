@@ -15,9 +15,11 @@ import '../../widgets/auth/auth_page_layout.dart';
 import '../../widgets/common/custom_button.dart';
 import '../../widgets/common/custom_text_field.dart';
 
+/// Screen 3 of 4 - Sign Up.
 class SignupScreen extends StatelessWidget {
   const SignupScreen({super.key});
 
+  // Creates the controller or reuses the existing registered instance.
   AuthController get controller => Get.put(AuthController(), permanent: true);
 
   @override
@@ -26,6 +28,7 @@ class SignupScreen extends StatelessWidget {
       children: [
         SizedBox(height: 4.h),
 
+        // Screen heading
         Text(
           'Create account',
           style: GoogleFonts.dmSans(
@@ -39,6 +42,7 @@ class SignupScreen extends StatelessWidget {
 
         SizedBox(height: 8.h),
 
+        // Screen description
         Text(
           'Join a community of food lovers.',
           style: GoogleFonts.dmSans(
@@ -51,11 +55,12 @@ class SignupScreen extends StatelessWidget {
 
         SizedBox(height: 24.h),
 
+        // Signup form with field validation
         Form(
           key: controller.signupFormKey,
           child: Column(
             children: [
-
+              // Full name field
               CustomTextField(
                 label: 'Full name',
                 hint: 'Your full name',
@@ -68,6 +73,7 @@ class SignupScreen extends StatelessWidget {
 
               SizedBox(height: 14.h),
 
+              // Username field
               CustomTextField(
                 label: 'Username',
                 hint: 'choose_a_username',
@@ -78,6 +84,7 @@ class SignupScreen extends StatelessWidget {
 
               SizedBox(height: 14.h),
 
+              // Email field
               CustomTextField(
                 label: 'Email',
                 hint: 'you@email.com',
@@ -89,6 +96,7 @@ class SignupScreen extends StatelessWidget {
 
               SizedBox(height: 14.h),
 
+              // Password field
               CustomTextField(
                 label: 'Password',
                 hint: 'At least 8 characters',
@@ -100,6 +108,7 @@ class SignupScreen extends StatelessWidget {
 
               SizedBox(height: 14.h),
 
+              // Confirm password field
               CustomTextField(
                 label: 'Confirm password',
                 hint: 'Re-enter your password',
@@ -116,6 +125,7 @@ class SignupScreen extends StatelessWidget {
 
         SizedBox(height: 22.h),
 
+        // Rebuilds the button when the loading state changes.
         Obx(
           () => CustomButton(
             text: 'Create account',
@@ -126,6 +136,7 @@ class SignupScreen extends StatelessWidget {
 
         const Spacer(),
 
+        // Navigation to the login screen.
         AuthFooterLink(
           question: 'Already have an account?',
           linkText: 'Log in',

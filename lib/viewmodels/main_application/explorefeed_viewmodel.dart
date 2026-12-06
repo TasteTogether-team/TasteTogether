@@ -4,9 +4,11 @@ import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/explorefeed_service.dart';
 
-class ExploreFeedViewModel extends GetxController {
-  final ExploreFeedService exploreFeedService = ExploreFeedService();
 
+class ExploreFeedViewModel extends GetxController {
+  final ExploreFeedService _exploreFeedService = ExploreFeedService();
+
+  // Explore feed data
   final RxList<String> categories = <String>[].obs;
 
   final RxList<ExploreRestaurantModel> popularRestaurants =
@@ -18,6 +20,7 @@ class ExploreFeedViewModel extends GetxController {
   final RxList<ExploreRestaurantModel> nearby =
       <ExploreRestaurantModel>[].obs;
 
+  // Loading and error state
   final RxBool isLoading = false.obs;
   final RxString errorMessage = ''.obs;
 
@@ -27,12 +30,13 @@ class ExploreFeedViewModel extends GetxController {
     fetchExploreFeed();
   }
 
+  // Fetch explore feed
   Future<void> fetchExploreFeed() async {
     try {
       isLoading.value = true;
       errorMessage.value = '';
 
-      final response = await exploreFeedService.getExploreFeed();
+      final response = await _exploreFeedService.getExploreFeed();
 
       categories.assignAll(response.categories);
       popularRestaurants.assignAll(response.popularRestaurants);
@@ -40,13 +44,14 @@ class ExploreFeedViewModel extends GetxController {
       nearby.assignAll(response.nearby);
     } on ApiException catch (e) {
       errorMessage.value = e.message;
-    } catch (_) {
+    } catch (e) {
       errorMessage.value = 'Something went wrong. Please try again.';
     } finally {
       isLoading.value = false;
     }
   }
 
+  // Refresh explore feed
   Future<void> refreshExploreFeed() async {
     await fetchExploreFeed();
   }

@@ -1,9 +1,9 @@
-// Used in 2 screens: Dish Details, Restaurant Details.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
+/// Neeche chipka hua white bar + aik bara button (52 high)
 class BottomActionBar extends StatelessWidget {
   const BottomActionBar({
     super.key,
@@ -20,7 +20,7 @@ class BottomActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
-      decoration: const BoxDecoration(
+      decoration:  BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
       ),

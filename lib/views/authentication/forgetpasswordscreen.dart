@@ -9,8 +9,12 @@ import 'package:tastetogether/widgets/auth/auth_page_layout.dart';
 import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
 import 'package:tastetogether/widgets/common/custom_text_field.dart';
+
 import 'reset_password_screen.dart';
 
+/// Screen 4 of 4 - "13 · Forgot Password".
+/// It has two views in the design: the email form, and "Check your inbox".
+/// The controller's isEmailSent decides which one is shown.
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -18,11 +22,15 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Obx watches isEmailSent and swaps the two views when it changes.
     return Obx(
       () => controller.isEmailSent.value ? buildSentView() : buildFormView(),
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // View 1: enter your email
+  // ---------------------------------------------------------------------------
   Widget buildFormView() {
     return AuthPageLayout(
       children: [
@@ -73,13 +81,16 @@ class ForgotPasswordScreen extends StatelessWidget {
         AuthFooterLink(
           question: 'Remembered it?',
           linkText: 'Log in',
-
+          // Forgot password is always opened from Login, so going back = Login.
           onTap: () => Get.back(),
         ),
       ],
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // View 2: "Check your inbox"
+  // ---------------------------------------------------------------------------
   Widget buildSentView() {
     return AuthPageLayout(
       children: [
@@ -102,7 +113,7 @@ class ForgotPasswordScreen extends StatelessWidget {
               SizedBox(height: 8.h),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 300.w),
-
+                // RichText lets us make only the email bold.
                 child: RichText(
                   textAlign: TextAlign.center,
                   text: TextSpan(
@@ -127,7 +138,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                               color: AppColors.textPrimary,
                             ),
                       ),
-
+                      // BACKEND INTEGRATION: "30 minutes" is copied from the
+                      // design. It must match the real expiry time.
                       const TextSpan(text: '. It expires in 30 minutes.'),
                     ],
                   ),
@@ -185,7 +197,7 @@ class ForgotPasswordScreen extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: controller.sendResetLink,
-
+            //  onPressed: controller.resetForgotPasswordState,
             style: TextButton.styleFrom(minimumSize: Size(0, 44.h)),
             child: Text(
               "Didn't get it? Send again",
@@ -201,6 +213,7 @@ class ForgotPasswordScreen extends StatelessWidget {
     );
   }
 
+  // Round beige circle with an icon (used in both views).
   Widget circleIcon({
     required double size,
     required double iconSize,
@@ -209,7 +222,7 @@ class ForgotPasswordScreen extends StatelessWidget {
     return Container(
       width: size.w,
       height: size.w,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.border,
         shape: BoxShape.circle,
       ),

@@ -1,5 +1,6 @@
 
 import 'package:get/get.dart';
+import 'package:tastetogether/utils/app_snack.dart';
 import 'package:tastetogether/models/main_application/savedapimodel/saved_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/restaurant_service.dart';
@@ -16,20 +17,21 @@ class SavedViewModel extends GetxController {
 
   final RxInt selectedFilter = 0.obs;
 
+  // Saved items received from the Saved API.
   final RxList<SavedItemModel> places = <SavedItemModel>[].obs;
 
   final RxBool isLoading = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxBool hasMore = true.obs;
-  final RxString errorMessage = ''.obs;
 
-  final SavedService savedService = SavedService();
-  final RestaurantService restaurantService = RestaurantService();
-  final DishService dishService = DishService();
+  final SavedService _savedService = SavedService();
+  final RestaurantService _restaurantService = RestaurantService();
+  final DishService _dishService = DishService();
 
   int currentPage = 1;
   final int limit = 20;
 
+  /// Returns the list according to the selected UI filter.
   List<SavedItemModel> get visible {
     switch (selectedFilter.value) {
       case 1:
@@ -53,40 +55,42 @@ class SavedViewModel extends GetxController {
     fetchSaved();
   }
 
+  /// Select All, Restaurants, or Dishes filter.
   void selectFilter(int index) {
     if (index < 0 || index >= filters.length) return;
     selectedFilter.value = index;
   }
 
+  /// Fetch saved restaurants and dishes.
   Future<void> fetchSaved() async {
     if (isLoading.value) return;
 
     isLoading.value = true;
-    errorMessage.value = '';
     currentPage = 1;
     hasMore.value = true;
 
     try {
-      final response = await savedService.getSaved(
+      final response = await _savedService.getSaved(
         type: 'all',
         page: currentPage,
         limit: limit,
       );
 
       places.assignAll(response.items);
-      syncSavedStore(response.items);
+      _syncStore(response.items);
       hasMore.value = response.items.length >= response.limit;
     } on ApiException catch (e) {
-      errorMessage.value = e.message;
-      showError(e.message);
+      _showError(e.message);
     } catch (_) {
-      errorMessage.value = 'Invalid server response. Please try again.';
-      showError(errorMessage.value);
+      _showError(
+        'Server ka jawab samajh nahi aaya. Dobara try karein.',
+      );
     } finally {
       isLoading.value = false;
     }
   }
 
+  /// Load the next page of saved items.
   Future<void> loadMoreSaved() async {
     if (isLoading.value ||
         isLoadingMore.value ||
@@ -99,7 +103,7 @@ class SavedViewModel extends GetxController {
     try {
       final nextPage = currentPage + 1;
 
-      final response = await savedService.getSaved(
+      final response = await _savedService.getSaved(
         type: 'all',
         page: nextPage,
         limit: limit,
@@ -107,22 +111,23 @@ class SavedViewModel extends GetxController {
 
       if (response.items.isNotEmpty) {
         places.addAll(response.items);
-        syncSavedStore(response.items);
+        _syncStore(response.items);
         currentPage = nextPage;
       }
 
       hasMore.value = response.items.length >= response.limit;
     } on ApiException catch (e) {
-      showError(e.message);
+      _showError(e.message);
     } catch (_) {
-      showError(
-        'Invalid server response. Please try again.',
+      _showError(
+        'Server ka jawab samajh nahi aaya. Dobara try karein.',
       );
     } finally {
       isLoadingMore.value = false;
     }
   }
 
+  /// Remove a saved restaurant or dish from the server and list.
   Future<void> remove(SavedItemModel item) async {
     try {
       if (item.type == 'restaurant') {
@@ -130,13 +135,13 @@ class SavedViewModel extends GetxController {
 
         if (restaurant == null) return;
 
-        await restaurantService.unsaveRestaurant(restaurant.id);
+        await _restaurantService.unsaveRestaurant(restaurant.id);
       } else if (item.type == 'dish') {
         final dish = item.dish;
 
         if (dish == null) return;
 
-        await dishService.unsaveDish(dish.id);
+        await _dishService.unsaveDish(dish.id);
       } else {
         return;
       }
@@ -148,15 +153,17 @@ class SavedViewModel extends GetxController {
         SavedStateStore.to.setDish(item.dish!.id, false);
       }
     } on ApiException catch (e) {
-      showError(e.message);
+      _showError(e.message);
     } catch (_) {
-      showError(
-        'Invalid server response. Please try again.',
+      _showError(
+        'Server ka jawab samajh nahi aaya. Dobara try karein.',
       );
     }
   }
 
-  void syncSavedStore(List<SavedItemModel> items) {
+  /// Refresh saved items.
+  // Saved list mein jo hai wo saved hi hai: baqi screens ka bookmark sync.
+  void _syncStore(List<SavedItemModel> items) {
     for (final item in items) {
       if (item.type == 'restaurant' && item.restaurant != null) {
         SavedStateStore.to.setRestaurant(item.restaurant!.id, true);
@@ -170,11 +177,7 @@ class SavedViewModel extends GetxController {
     await fetchSaved();
   }
 
-  void showError(String message) {
-    Get.snackbar(
-      'Oops',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-    );
+  void _showError(String message) {
+    AppSnack.error(message, title: 'Oops');
   }
 }

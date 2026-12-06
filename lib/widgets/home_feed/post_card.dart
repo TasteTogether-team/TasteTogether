@@ -1,4 +1,3 @@
-// Used in the Home Feed screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,7 +21,7 @@ class PostCard extends StatelessWidget {
     required this.comments,
     this.imageUrl,
     this.avatarUrl,
-    this.avatarColor = AppColors.primary,
+    this.avatarColor,
     this.isLiked = false,
     this.isSaved = false,
     this.onTap,
@@ -44,12 +43,13 @@ class PostCard extends StatelessWidget {
   final int comments;
   final String? imageUrl;
 
+  /// Profile photo; null ho to initials
   final String? avatarUrl;
-  final Color avatarColor;
+  final Color? avatarColor;
   final bool isLiked;
   final bool isSaved;
   final VoidCallback? onTap;
-  final VoidCallback? onUserTap;
+  final VoidCallback? onUserTap; // avatar / username par tap
   final VoidCallback? onMore;
   final VoidCallback? onLike;
   final VoidCallback? onComment;
@@ -62,12 +62,12 @@ class PostCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20.r),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
+          // 1. Header
           Padding(
             padding: EdgeInsets.fromLTRB(12.w, 12.h, 4.w, 0),
             child: Row(
@@ -78,7 +78,7 @@ class PostCard extends StatelessWidget {
                   child: UserAvatar(
                     initials: initials,
                     imageUrl: avatarUrl,
-                    color: avatarColor,
+                    color: avatarColor ?? AppColors.primary,
                     size: 40,
                     fontSize: 14,
                   ),
@@ -149,6 +149,7 @@ class PostCard extends StatelessWidget {
             ),
           ),
 
+          // 2. Photo + title + review (tap = detail)
           InkWell(
             onTap: onTap,
             child: Column(
@@ -218,12 +219,13 @@ class PostCard extends StatelessWidget {
             ),
           ),
 
+          // 3. Actions
           Padding(
             padding: EdgeInsets.fromLTRB(8.w, 4.h, 6.w, 6.h),
             child: Row(
               children: [
                 ActionButton(
-
+                  // liked = asset (likes.png). Unliked outline heart ka asset nahi hai.
                   icon: isLiked
                       ? Image.asset(AppAssets.likes, width: 22.r, height: 22.r)
                       : Icon(
@@ -239,6 +241,7 @@ class PostCard extends StatelessWidget {
                     AppAssets.comments,
                     width: 22.r,
                     height: 22.r,
+                    color: AppColors.textPrimary,
                   ),
                   count: comments,
                   onTap: onComment,
@@ -251,7 +254,7 @@ class PostCard extends StatelessWidget {
                     width: 44.r,
                     height: 44.r,
                   ),
-
+                  // not saved = asset (flag.png). Filled bookmark ka asset nahi hai.
                   icon: isSaved
                       ? Icon(
                           Icons.bookmark,
@@ -262,6 +265,7 @@ class PostCard extends StatelessWidget {
                           AppAssets.bookmark,
                           width: 22.r,
                           height: 22.r,
+                          color: AppColors.textPrimary,
                         ),
                 ),
               ],
@@ -326,7 +330,7 @@ class ActionButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(22.r),
       child: Padding(
-
+        // 11 + icon 22 + 11 = 44 touch height
         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 11.h),
         child: Row(
           mainAxisSize: MainAxisSize.min,

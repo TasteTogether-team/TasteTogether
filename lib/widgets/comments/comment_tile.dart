@@ -1,4 +1,3 @@
-// Used in the Comments screen.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,20 +7,23 @@ import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/helpers.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
-String commentInitials(CommentModel c) {
-  final name = c.author.fullName.trim().isNotEmpty
-      ? c.author.fullName
-      : c.author.username;
+/// "Layla Hassan" -> "LH" (naam khali ho to username)
+String initials(CommentModel comment) {
+  final name = comment.author.fullName.trim().isNotEmpty
+      ? comment.author.fullName
+      : comment.author.username;
   final initials = UserAvatar.initialsOf(name);
   return initials.isEmpty ? '?' : initials;
 }
 
-Color? commentAvatarColor(CommentModel c) {
-  final hex = c.author.avatarColor;
+/// API  avatarColor; null to show avatar  default style
+Color? avatarColor(CommentModel comment) {
+  final hex = comment.author.avatarColor;
   if (hex == null || hex.isEmpty) return null;
   return colorFromHex(hex, fallback: AppColors.primary);
 }
 
+/// Aik comment (replies samet). Reply par sirf username + text dikhta hai.
 class CommentTile extends StatelessWidget {
   const CommentTile({
     super.key,
@@ -36,92 +38,95 @@ class CommentTile extends StatelessWidget {
   final VoidCallback onLike;
   final VoidCallback? onReply;
 
+  /// Logged in user ki id: sirf apne comment / reply par long press se delete
   final String? currentUserId;
   final ValueChanged<CommentModel>? onDelete;
 
-  bool isOwnComment(CommentModel c) =>
+  bool isMine(CommentModel c) =>
       onDelete != null && currentUserId != null && c.userId == currentUserId;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onLongPress: isOwnComment(comment) ? () => onDelete!(comment) : null,
+      onLongPress: isMine(comment) ? () => onDelete!(comment) : null,
       child: Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12.w,
-        children: [
-          UserAvatar(
-            initials: commentInitials(comment),
-            size: 36,
-            fontSize: 13,
-            color: commentAvatarColor(comment),
-            imageUrl: comment.author.avatarUrl,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NameLine(comment: comment),
-                Body(text: comment.text),
-                SizedBox(
-                  height: 44.h,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onReply,
-                      child: Text(
-                        'Reply',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textMuted,
+        padding: EdgeInsets.symmetric(vertical: 12.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12.w,
+          children: [
+            UserAvatar(
+              initials: initials(comment),
+              size: 36,
+              fontSize: 13,
+              color: avatarColor(comment),
+              imageUrl: comment.author.avatarUrl,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NameLine(comment: comment),
+                  Body(text: comment.text),
+                  SizedBox(
+                    height: 44.h,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onReply,
+                        child: Text(
+                          'Reply',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                for (final reply in comment.replies)
-                  ReplyTile(
-                    reply: reply,
-                    onLongPress: isOwnComment(reply) ? () => onDelete!(reply) : null,
-                  ),
-              ],
-            ),
-          ),
-
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onLike,
-            child: SizedBox(
-              width: 44.r,
-              height: 44.r,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    comment.isLiked ? Icons.favorite : Icons.favorite_border,
-                    size: 18.r,
-                    color: comment.isLiked
-                        ? AppColors.primary
-                        : AppColors.textPrimary,
-                  ),
-                  Text(
-                    '${comment.likeCount}',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: AppColors.textPrimary,
+                  for (final reply in comment.replies)
+                    ReplyTile(
+                      reply: reply,
+                      onLongPress: isMine(reply)
+                          ? () => onDelete!(reply)
+                          : null,
                     ),
-                  ),
                 ],
               ),
             ),
-          ),
-        ],
-      ),
+            // like button 44 x 44
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onLike,
+              child: SizedBox(
+                width: 44.r,
+                height: 44.r,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      comment.isLiked ? Icons.favorite : Icons.favorite_border,
+                      size: 18.r,
+                      color: comment.isLiked
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
+                    ),
+                    Text(
+                      '${comment.likeCount}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -211,29 +216,29 @@ class ReplyTile extends StatelessWidget {
       behavior: HitTestBehavior.translucent,
       onLongPress: onLongPress,
       child: Padding(
-      padding: EdgeInsets.only(top: 2.h, bottom: 4.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10.w,
-        children: [
-          UserAvatar(
-            initials: commentInitials(reply),
-            size: 28,
-            fontSize: 11,
-            color: commentAvatarColor(reply),
-            imageUrl: reply.author.avatarUrl,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NameLine(comment: reply),
-                Body(text: reply.text),
-              ],
+        padding: EdgeInsets.only(top: 2.h, bottom: 4.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10.w,
+          children: [
+            UserAvatar(
+              initials: initials(reply),
+              size: 28,
+              fontSize: 11,
+              color: avatarColor(reply),
+              imageUrl: reply.author.avatarUrl,
             ),
-          ),
-        ],
-      ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NameLine(comment: reply),
+                  Body(text: reply.text),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

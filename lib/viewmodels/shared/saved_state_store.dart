@@ -1,5 +1,10 @@
 import 'package:get/get.dart';
 
+/// Ek hi jagah saved/bookmark state.
+///
+/// Restaurant, Dish aur Saved viewmodels yehi store use karte hain, taake
+/// kisi bhi screen par save/unsave karne se baqi screens (Explore, Search,
+/// Restaurant, Dish, Saved tab) mein bookmark ek jaisa rahe.
 class SavedStateStore extends GetxService {
   static SavedStateStore get to => Get.isRegistered<SavedStateStore>()
       ? Get.find<SavedStateStore>()
@@ -21,6 +26,7 @@ class SavedStateStore extends GetxService {
     dishes[id] = saved;
   }
 
+  /// Logout par sab saaf.
   void clear() {
     restaurants.clear();
     dishes.clear();

@@ -2,6 +2,7 @@ import 'package:tastetogether/models/main_application/reviewapimodels/review_mod
 import 'package:tastetogether/models/user_activity/notificationapimodel/notification_model.dart';
 import 'package:tastetogether/utils/helpers.dart';
 
+
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -24,23 +25,29 @@ class AppNotification {
   final String targetType;
   final String targetId;
 
+  /// Jis user ne like / comment / save / follow kiya
   final String actorId;
   final String username;
   final String initials;
 
+  /// Username ke baad ka hissa: "liked your review."
   final String message;
   final String timeAgo;
   final bool isUnread;
 
+  /// "#C96E5E" jaisa hex
   final String? avatarColor;
   final String? avatarUrl;
 
+  /// Review ki photoUrl (GET /api/reviews/{id}); null ho to placeholder
   final String? thumbnailUrl;
 
   bool get isFollow => type.toLowerCase().contains('follow');
 
+  /// Follow ki notification mein review ki photo nahi hoti
   bool get hasThumbnail => !isFollow;
 
+  /// like / comment / save kisi review ke baare mein hain (targetId = review id)
   bool get isAboutReview =>
       !isFollow && targetType.toLowerCase() == 'review' && targetId.isNotEmpty;
 
@@ -58,7 +65,7 @@ class AppNotification {
         : parts.take(2).map((p) => p[0].toUpperCase()).join();
 
     final t = n.type.toLowerCase();
-
+    // review mil jaye to "... your review of Skillet Biscuit."
     final dish = review?.dish.name.trim() ?? '';
     final of = dish.isEmpty ? '' : ' of $dish';
     final String message;

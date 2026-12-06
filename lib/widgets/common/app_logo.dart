@@ -1,4 +1,3 @@
-// Used in 2 screens: Welcome, Login.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/app_assets.dart';
 
+
+/// Design ka logo: terracotta tile (do rings) + "TasteTogether".
+/// Tile asset (logo.png) ka apna rang/corner hain, is liye bina color.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.boxSize = 32, this.fontSize = 20});
 
