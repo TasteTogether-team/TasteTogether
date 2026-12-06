@@ -14,6 +14,7 @@ import 'package:tastetogether/widgets/comments/post_summary_card.dart';
 import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class Comments extends StatelessWidget {
   Comments({super.key, required this.post});
@@ -31,7 +32,7 @@ class Comments extends StatelessWidget {
     ActionSheet.show([
       SheetAction(
         icon: Icons.delete_outline_rounded,
-        label: 'Delete comment',
+        label: l10n.deleteComment,
         destructive: true,
         onTap: () => controller.deleteOwn(c),
       ),
@@ -53,16 +54,16 @@ class Comments extends StatelessWidget {
           spacing: 4.w,
           children: [
             Text(
-              'Comments',
+              l10n.comments,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.2,
+                letterSpacing: tracking(-0.2),
               ),
             ),
             Obx(
               () => Text(
-                '${controller.totalCount}',
+                lnum(controller.totalCount),
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w400,
@@ -95,17 +96,17 @@ class Comments extends StatelessWidget {
                   child: failed
                       ? EmptyState(
                           icon: Icons.chat_bubble_outline_rounded,
-                          title: 'Could not load comments',
+                          title: l10n.couldNotLoadComments,
                           message: controller.errorMessage.value,
-                          actionLabel: 'Try again',
+                          actionLabel: l10n.tryAgain,
                           onAction: () =>
                               controller.fetchComments(controller.reviewId),
                         )
                       : EmptyState(
                           icon: Icons.chat_bubble_outline_rounded,
-                          title: 'No comments yet',
-                          message: 'Start the conversation.',
-                          actionLabel: 'Add a comment',
+                          title: l10n.noCommentsYet,
+                          message: l10n.startConversation,
+                          actionLabel: l10n.addComment,
                           onAction: controller.focusNode.requestFocus,
                         ),
                 );
@@ -140,7 +141,7 @@ class Comments extends StatelessWidget {
             final parent = controller.replyingTo.value;
             if (parent == null) return const SizedBox.shrink();
             return Container(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 8.w, 8.h),
+              padding: EdgeInsetsDirectional.fromSTEB(16.w, 8.h, 8.w, 8.h),
               decoration:  BoxDecoration(
                 color: AppColors.background,
                 border: Border(top: BorderSide(color: AppColors.border)),
@@ -149,7 +150,7 @@ class Comments extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Replying to ${parent.author.username}',
+                      l10n.replyingTo(parent.author.username),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -212,7 +213,7 @@ class Comments extends StatelessWidget {
                           color: AppColors.textPrimary,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Add a comment',
+                          hintText: l10n.addComment,
                           hintStyle: TextStyle(
                             fontSize: 15.sp,
                             color: AppColors.textMuted,

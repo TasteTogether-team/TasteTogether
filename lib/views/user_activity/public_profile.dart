@@ -16,6 +16,7 @@ import 'package:tastetogether/widgets/common/confirm_sheet.dart';
 import 'package:tastetogether/widgets/profile/follow_button.dart';
 import 'package:tastetogether/widgets/profile/profile_summary.dart';
 import 'package:tastetogether/widgets/profile/reviews_section.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 17 · Other User's Profile
 class PublicProfile extends StatelessWidget {
@@ -65,7 +66,7 @@ class PublicProfile extends StatelessWidget {
                         controller.loadUserById(userId);
                         controller.loadUserReviews(otherUserId: userId);
                       },
-                      child: const Text('Try again'),
+                      child: Text(l10n.tryAgain),
                     ),
                   ],
                 ),
@@ -96,13 +97,13 @@ class PublicProfile extends StatelessWidget {
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
+            letterSpacing: tracking(-0.2),
           ),
         ),
         actions: [
           if (!isSelf)
             IconButton(
-              tooltip: 'More options',
+              tooltip: l10n.moreOptions,
               onPressed: () => _openOptions(profile.username),
               icon: Icon(Icons.more_horiz_rounded, size: 22.r),
             ),
@@ -163,7 +164,7 @@ class PublicProfile extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(top: 12.h),
               child: ReviewsSection(
-                label: 'Reviews',
+                label: l10n.reviews,
                 reviews: controller.userReviews.toList(),
                 onTap: (review) => Get.to(
                   () => review.dishId != null
@@ -186,33 +187,33 @@ class PublicProfile extends StatelessWidget {
     ActionSheet.show([
       SheetAction(
         icon: Icons.ios_share_rounded,
-        label: 'Share profile',
+        label: l10n.shareProfile,
         // TODO: share sheet (share_plus) + asli deep link jab backend ready ho
         onTap: () {},
       ),
       SheetAction(
         icon: Icons.link_rounded,
-        label: 'Copy profile link',
+        label: l10n.copyProfileLink,
         onTap: () {
           // TODO: asli deep link jab backend ready ho
           Clipboard.setData(
             ClipboardData(text: 'https://tastetogether.app/u/$username'),
           );
           AppSnack.info(
-            'Profile link copied.',
-            title: 'Link copied',
+            l10n.profileLinkCopied,
+            title: l10n.linkCopied,
             position: SnackPosition.TOP,
           );
         },
       ),
       SheetAction(
         icon: Icons.volume_off_outlined,
-        label: 'Mute $username',
+        label: l10n.muteUser(username),
         onTap: () => ConfirmSheet.show(
-          title: 'Mute $username?',
+          title: l10n.muteUserQuestion(username),
           message:
-              'Their reviews won’t show in your Home or Community feed. You will still follow each other, and they are not told.',
-          confirmLabel: 'Mute',
+              l10n.muteBody,
+          confirmLabel: l10n.mute,
           // TODO: API - mute user. Phir Home / Community feed se unki posts hatana.
           // Design: Mute ke baad isi profile par wapas.
           onConfirm: () {},
@@ -220,13 +221,13 @@ class PublicProfile extends StatelessWidget {
       ),
       SheetAction(
         icon: Icons.block_rounded,
-        label: 'Block $username',
+        label: l10n.blockUser(username),
         destructive: true,
         onTap: () => ConfirmSheet.show(
-          title: 'Block $username?',
+          title: l10n.blockUserQuestion(username),
           message:
-              'They won’t be able to see your profile or reviews, and you won’t see theirs. They are not told that you blocked them.',
-          confirmLabel: 'Block',
+              l10n.blockBody,
+          confirmLabel: l10n.block,
           // TODO: API - block user
           onConfirm: () {
             // Design: Block ke baad Home Feed par
@@ -237,7 +238,7 @@ class PublicProfile extends StatelessWidget {
       ),
       SheetAction(
         icon: Icons.flag_outlined,
-        label: 'Report user',
+        label: l10n.reportUser,
         destructive: true,
         // TODO: API - report user (design mein iska alag screen nahi)
         onTap: () {},

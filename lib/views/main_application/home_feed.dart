@@ -19,6 +19,7 @@ import 'package:tastetogether/utils/app_assets.dart';
 //import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/tabbar_view_model.dart';
 import 'package:tastetogether/widgets/home_feed/feed_list.dart';
 import 'package:tastetogether/widgets/home_feed/tabbar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class HomeFeed extends StatelessWidget {
   HomeFeed({super.key});
@@ -46,7 +47,7 @@ class HomeFeed extends StatelessWidget {
             //////// header (design: 56 high) ////////
             Container(
               height: 56.h,
-              padding: EdgeInsets.only(left: 16.w, right: 8.w),
+              padding: EdgeInsetsDirectional.only(start: 16.w, end: 8.w),
               child: Row(
                 children: [
                   ///// logo and title /////
@@ -64,7 +65,7 @@ class HomeFeed extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 20.sp,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.4,
+                              letterSpacing: tracking(-0.4),
                               color: AppColors.textPrimary,
                             ),
                           ),
@@ -112,8 +113,8 @@ class HomeFeed extends StatelessWidget {
                           height: 24.r,
                           color: AppColors.textPrimary,
                         ),
-                        Positioned(
-                          right: 0,
+                        PositionedDirectional(
+                          end: 0,
                           top: 0,
                           child: Obx(
                             () => notificationsController.hasUnread
@@ -141,7 +142,7 @@ class HomeFeed extends StatelessWidget {
 
             //////// TabBar (Following | Community) ////////
             AppTabBar(
-              tabs: const ['Following', 'Community'],
+              tabs: [l10n.following, l10n.community],
               controller: tabbarcontroller.tabController,
             ),
 
@@ -160,9 +161,9 @@ class HomeFeed extends StatelessWidget {
                     isLoadingMore: tabbarcontroller.isLoadingMore,
                     emptyState: EmptyState(
                       icon: Icons.people_outline_rounded,
-                      title: 'No posts yet',
-                      message: 'Follow food lovers in the Community tab to see their reviews here.',
-                      actionLabel: 'Find people',
+                      title: l10n.noPostsYet,
+                      message: l10n.followFoodLovers,
+                      actionLabel: l10n.findPeople,
                       onAction: () => tabbarcontroller.goToTab(1),
                     ),
                   ),
@@ -192,9 +193,9 @@ class HomeFeed extends StatelessWidget {
                           isLoadingMore: tabbarcontroller.isLoadingMore,
                           emptyState: EmptyState(
                             icon: Icons.restaurant_menu_rounded,
-                            title: 'Nothing here yet',
-                            message: 'Be the first to review a dish and start the conversation.',
-                            actionLabel: 'Write a review',
+                            title: l10n.nothingHereYet,
+                            message: l10n.beFirstToReview,
+                            actionLabel: l10n.writeReviewShort,
                             onAction: () async {
                               final created = await Get.to(
                                 () => CreateReview(),

@@ -15,6 +15,7 @@ import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
 import 'package:tastetogether/widgets/search/filter_sheet.dart';
 import 'package:tastetogether/widgets/search/search_input_bar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class SearchResults extends StatelessWidget {
   SearchResults({
@@ -154,7 +155,7 @@ class SearchResults extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          error.isEmpty ? 'No results found' : error,
+                          error.isEmpty ? l10n.noResultsFound : error,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14.sp,
@@ -164,7 +165,7 @@ class SearchResults extends StatelessWidget {
                         if (error.isNotEmpty)
                           TextButton(
                             onPressed: controller.search,
-                            child: const Text('Try again'),
+                            child: Text(l10n.tryAgain),
                           ),
                       ],
                     ),
@@ -194,7 +195,7 @@ class SearchResults extends StatelessWidget {
                         );
                       }
                       return ResultTile(
-                        badge: list[i].isDish ? 'Dish' : 'Restaurant',
+                        badge: list[i].isDish ? l10n.dish : l10n.restaurant,
                         name: list[i].name,
                         subtitle: list[i].subtitle,
                         rating: list[i].rating,

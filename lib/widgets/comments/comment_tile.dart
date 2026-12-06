@@ -6,6 +6,7 @@ import 'package:tastetogether/models/main_application/commentsapimodel/comment_m
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/utils/helpers.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// "Layla Hassan" -> "LH" (naam khali ho to username)
 String initials(CommentModel comment) {
@@ -72,12 +73,12 @@ class CommentTile extends StatelessWidget {
                   SizedBox(
                     height: 44.h,
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: onReply,
                         child: Text(
-                          'Reply',
+                          l10n.reply,
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w500,
@@ -115,7 +116,7 @@ class CommentTile extends StatelessWidget {
                           : AppColors.textPrimary,
                     ),
                     Text(
-                      '${comment.likeCount}',
+                      lnum(comment.likeCount),
                       style: TextStyle(
                         fontSize: 12.sp,
                         color: AppColors.textPrimary,
@@ -165,7 +166,7 @@ class NameLine extends StatelessWidget {
               borderRadius: BorderRadius.circular(999.r),
             ),
             child: Text(
-              'Author',
+              l10n.author,
               style: TextStyle(
                 fontSize: 10.sp,
                 fontWeight: FontWeight.w700,

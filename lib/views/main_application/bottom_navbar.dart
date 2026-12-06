@@ -11,6 +11,7 @@ import 'package:tastetogether/views/main_application/explore.dart';
 import 'package:tastetogether/views/main_application/home_feed.dart';
 import 'package:tastetogether/views/user_activity/profile.dart';
 import 'package:tastetogether/views/user_activity/saved.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 //import 'package:tastetogether/viewmodels/main_application_models/home_feed_viewmodel/bottomnavbar_view_model.dart';
 
 class BottomNavbarScreen extends StatelessWidget {
@@ -73,8 +74,8 @@ class BottomNavbarScreen extends StatelessWidget {
             selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700),
             unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
             items: [
-              navItem(AppAssets.home, 'Home'),
-              navItem(AppAssets.explore, 'Explore'),
+              navItem(AppAssets.home, l10n.navHome),
+              navItem(AppAssets.explore, l10n.navExplore),
               BottomNavigationBarItem(
                 icon: SizedBox(
                   height: 24.h,
@@ -92,8 +93,8 @@ class BottomNavbarScreen extends StatelessWidget {
                 ),
                 label: '',
               ),
-              navItem(AppAssets.saved, 'Saved'),
-              navItem(AppAssets.profile, 'Profile'),
+              navItem(AppAssets.saved, l10n.navSaved),
+              navItem(AppAssets.profile, l10n.navProfile),
             ],
           ),
         ),

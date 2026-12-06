@@ -17,6 +17,7 @@ import 'package:tastetogether/widgets/common/section_header.dart';
 import 'package:tastetogether/widgets/common/star_row.dart';
 import 'package:tastetogether/widgets/restaurant_details/dish_tile.dart';
 import 'package:tastetogether/widgets/reviews/review_card.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class ResturantDetails extends StatelessWidget {
   ResturantDetails({super.key, required this.restaurantId});
@@ -49,7 +50,7 @@ class ResturantDetails extends StatelessWidget {
     return SafeArea(
       child: Stack(
         children: [
-          Positioned(top: 8.h, left: 8.w, child: const AppBackButton()),
+          PositionedDirectional(top: 8.h, start: 8.w, child: const AppBackButton()),
           Center(
             child: controller.isDetailsLoading.value
                 ? CircularProgressIndicator(color: AppColors.primary)
@@ -59,7 +60,7 @@ class ResturantDetails extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Could not load this restaurant.',
+                          l10n.couldNotLoadRestaurant,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15.sp,
@@ -69,7 +70,7 @@ class ResturantDetails extends StatelessWidget {
                         TextButton(
                           onPressed: () =>
                               controller.loadRestaurantDetails(restaurantId),
-                          child: const Text('Try again'),
+                          child: Text(l10n.tryAgain),
                         ),
                       ],
                     ),
@@ -115,7 +116,7 @@ class ResturantDetails extends StatelessWidget {
 
             return HeroSheet(
               photoLabel: resturant.name,
-              photoPrefix: 'Cover photo',
+              photoPrefix: l10n.coverPhoto,
               imageUrl: resturant.photoUrl,
               isSaved: controller.isRestaurantSaved(
                 resturant.id,
@@ -136,7 +137,7 @@ class ResturantDetails extends StatelessWidget {
                       fontSize: 26.sp,
                       height: 32 / 26,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
+                      letterSpacing: tracking(-0.5),
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -185,18 +186,18 @@ class ResturantDetails extends StatelessWidget {
                         spacing: 8.w,
                         children: [
                           Text(
-                            resturant.avgRating.toStringAsFixed(1),
+                            lnum(resturant.avgRating.toStringAsFixed(1)),
                             style: TextStyle(
                               fontSize: 28.sp,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
+                              letterSpacing: tracking(-0.5),
                               color: AppColors.textPrimary,
                             ),
                           ),
                           StarRow(rating: resturant.avgRating, size: 16),
                           Flexible(
                             child: Text(
-                              '${resturant.reviewCount} reviews',
+                              reviewsText(resturant.reviewCount),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -228,8 +229,8 @@ class ResturantDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 24.h),
                     child: SectionHeader(
-                      title: 'Popular dishes',
-                      trailingText: 'See all',
+                      title: l10n.popularDishes,
+                      trailingText: l10n.seeAll,
                       onTrailingTap: () => Get.to(
                         () => AllDishes(
                           restaurantId: resturant.id,
@@ -266,8 +267,8 @@ class ResturantDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 24.h),
                     child: SectionHeader(
-                      title: 'Customer reviews',
-                      trailingText: '${resturant.reviewCount}',
+                      title: l10n.customerReviews,
+                      trailingText: lnum(resturant.reviewCount),
                     ),
                   ),
                   // reviews: pehle 3, baqi "See all" mein
@@ -289,7 +290,7 @@ class ResturantDetails extends StatelessWidget {
                                 color: AppColors.primary,
                               )
                             : Text(
-                                'No reviews yet. Be the first to review this restaurant.',
+                                l10n.noReviewsYetRestaurant,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 14.sp,
@@ -301,7 +302,7 @@ class ResturantDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 4.h),
                     child: OutlinedWideButton(
-                      label: 'See all ${resturant.reviewCount} reviews',
+                      label: l10n.seeAllReviews(resturant.reviewCount, lnum(resturant.reviewCount)),
                       onPressed: () => Get.to(
                         () => AllReviews(
                           title: resturant.name,
@@ -319,7 +320,7 @@ class ResturantDetails extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: BottomActionBar(
-        label: 'Write a Review',
+        label: l10n.writeReviewTitle,
         icon: Icons.edit_outlined,
         onPressed: () async {
           final created = await Get.to(

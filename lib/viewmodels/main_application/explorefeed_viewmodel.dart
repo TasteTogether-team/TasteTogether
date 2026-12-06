@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/explorefeed_service.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class ExploreFeedViewModel extends GetxController {
@@ -45,7 +46,7 @@ class ExploreFeedViewModel extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
     } finally {
       isLoading.value = false;
     }

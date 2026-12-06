@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../theme/appcolors.dart';
 import '../../utils/app_assets.dart';
@@ -13,6 +12,7 @@ import '../../widgets/common/theme_toggle_button.dart';
 
 import 'package:tastetogether/views/authentication/login_view.dart';
 import 'package:tastetogether/views/authentication/signupscreen.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 1 of 4 - "01 · Welcome" in the design.
 /// No controller needed: it only navigates.
@@ -36,7 +36,7 @@ class WelcomeScreen extends StatelessWidget {
                   children: [
                     // Theme toggle (sun / moon)
                     const Align(
-                      alignment: Alignment.centerRight,
+                      alignment: AlignmentDirectional.centerEnd,
                       child: ThemeToggleButton(),
                     ),
 
@@ -92,8 +92,8 @@ class WelcomeScreen extends StatelessWidget {
                     const AppLogo(boxSize: 36, fontSize: 26),
                     SizedBox(height: 12.h),
                     Text(
-                      'Discover. Review. Connect.',
-                      style: GoogleFonts.dmSans(
+                      l10n.discoverReviewConnect,
+                      style: appFont(
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w500,
                         color: cs.onSurface,
@@ -103,9 +103,9 @@ class WelcomeScreen extends StatelessWidget {
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: 300.w),
                       child: Text(
-                        'Honest reviews and dish ratings from people who love to eat.',
+                        l10n.welcomeSubtitle,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.dmSans(
+                        style: appFont(
                           fontSize: 15.sp,
                           height: 1.5,
                           fontWeight: FontWeight.w400,
@@ -115,13 +115,13 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     CustomButton(
-                      text: 'Get Started',
+                      text: l10n.getStarted,
                       onPressed: () => Get.to(() => SignupScreen()),
                     ),
                     SizedBox(height: 8.h),
                     AuthFooterLink(
-                      question: 'Already have an account?',
-                      linkText: 'Log in',
+                      question: l10n.alreadyHaveAccount,
+                      linkText: l10n.logIn,
                       onTap: () => Get.to(() => LoginScreen()),
                     ),
                   ],
@@ -161,7 +161,7 @@ class PhotoTile extends StatelessWidget {
         SizedBox(height: 6.h),
         Text(
           label,
-          style: GoogleFonts.dmSans(
+          style: appFont(
             fontSize: 11.sp,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,

@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
 /// Poori app ke saare snackbars yahin se bante hain.
@@ -10,28 +11,28 @@ class AppSnack {
 
   static void success(
     String message, {
-    String title = 'Success',
+    String? title,
     SnackPosition position = SnackPosition.BOTTOM,
   }) =>
-      _show(title, message, AppColors.successBg, AppColors.snackText, position);
+      _show(title ?? l10n.success, message, AppColors.successBg, AppColors.snackText, position);
 
   static void error(
     String message, {
-    String title = 'Error',
+    String? title,
     SnackPosition position = SnackPosition.BOTTOM,
   }) =>
-      _show(title, message, AppColors.errorBg, AppColors.snackText, position);
+      _show(title ?? l10n.error, message, AppColors.errorBg, AppColors.snackText, position);
 
   /// Neutral message (na success, na error). Light mein charcoal, dark mein
   /// off-white box, taake dono mein background se alag nazar aaye.
   static void info(
     String message, {
-    String title = 'TasteTogether',
+    String? title,
     SnackPosition position = SnackPosition.BOTTOM,
     void Function(GetSnackBar)? onTap,
   }) =>
       _show(
-        title,
+        title ?? 'TasteTogether',
         message,
         AppColors.textPrimary,
         AppColors.background,

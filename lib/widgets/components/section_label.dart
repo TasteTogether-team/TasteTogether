@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Small grey heading above a card: "ACCOUNT", "SUPPORT", "FREQUENTLY ASKED".
 class SectionLabel extends StatelessWidget {
@@ -15,13 +15,13 @@ class SectionLabel extends StatelessWidget {
     return SizedBox(
       height: 28.h,
       child: Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(
           text.toUpperCase(),
-          style: GoogleFonts.dmSans(
+          style: appFont(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.52.sp,
+            letterSpacing: tracking(0.52.sp),
             color: AppColors.textMuted,
           ),
         ),

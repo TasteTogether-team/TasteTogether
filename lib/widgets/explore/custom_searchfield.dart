@@ -34,7 +34,7 @@ final String hintText;
         prefixIcon: prefixIcon == null
             ? null
             : Padding(
-          padding: const EdgeInsets.only(left: 14, right: 10),
+          padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
           child: prefixIcon,
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
@@ -42,7 +42,7 @@ final String hintText;
         suffixIcon: suffixIcon == null
             ? null
             : Padding(
-          padding: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsetsDirectional.only(end: 4),
           child: suffixIcon,
         ),
         suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),

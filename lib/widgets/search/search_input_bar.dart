@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Back arrow + orange border wala search box + clear (X) button
 class SearchInputBar extends StatelessWidget {
@@ -27,7 +28,7 @@ class SearchInputBar extends StatelessWidget {
     return SizedBox(
       height: 56.h,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(8.w, 0, 16.w, 0),
+        padding: EdgeInsetsDirectional.fromSTEB(8.w, 0, 16.w, 0),
         child: Row(
           spacing: 4.w,
           children: [
@@ -44,7 +45,7 @@ class SearchInputBar extends StatelessWidget {
             Expanded(
               child: Container(
                 height: 48.h,
-                padding: EdgeInsets.only(left: 14.w, right: 4.w),
+                padding: EdgeInsetsDirectional.only(start: 14.w, end: 4.w),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14.r),
@@ -71,7 +72,7 @@ class SearchInputBar extends StatelessWidget {
                           color: AppColors.textPrimary,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Search restaurants or dishes',
+                          hintText: l10n.searchRestaurantsOrDishes,
                           hintStyle: TextStyle(
                             fontSize: 15.sp,
                             color: AppColors.textMuted,

@@ -1,5 +1,6 @@
 import 'package:tastetogether/models/main_application/reviewapimodels/review_model.dart';
 import 'package:tastetogether/models/user_activity/notificationapimodel/notification_model.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 import 'package:tastetogether/utils/helpers.dart';
 
 
@@ -12,9 +13,9 @@ class AppNotification {
     required this.actorId,
     required this.username,
     required this.initials,
-    required this.message,
-    required this.timeAgo,
+    required this.createdAt,
     required this.isUnread,
+    this.dishName = '',
     this.avatarColor,
     this.avatarUrl,
     this.thumbnailUrl,
@@ -30,9 +31,23 @@ class AppNotification {
   final String username;
   final String initials;
 
-  /// Username ke baad ka hissa: "liked your review."
-  final String message;
-  final String timeAgo;
+  final DateTime createdAt;
+
+  /// Review ki dish ka naam (API data); khali ho to message mein dish nahi aata
+  final String dishName;
+
+  /// Username ke baad ka hissa: "liked your review." (language ke hisaab se har baar bante hain)
+  String get message {
+    final t = type.toLowerCase();
+    final has = dishName.isEmpty ? 'no' : 'yes';
+    if (t.contains('follow')) return l10n.notifFollowed;
+    if (t.contains('comment')) return l10n.notifCommented(has, dishName);
+    if (t.contains('like')) return l10n.notifLiked(has, dishName);
+    if (t.contains('save')) return l10n.notifSaved(has, dishName);
+    return l10n.notifGeneric;
+  }
+
+  String get timeAgo => formatTimeAgo(createdAt.toIso8601String());
   final bool isUnread;
 
   /// "#C96E5E" jaisa hex
@@ -64,22 +79,8 @@ class AppNotification {
         ? '?'
         : parts.take(2).map((p) => p[0].toUpperCase()).join();
 
-    final t = n.type.toLowerCase();
     // review mil jaye to "... your review of Skillet Biscuit."
     final dish = review?.dish.name.trim() ?? '';
-    final of = dish.isEmpty ? '' : ' of $dish';
-    final String message;
-    if (t.contains('follow')) {
-      message = 'started following you.';
-    } else if (t.contains('comment')) {
-      message = 'commented on your review$of.';
-    } else if (t.contains('like')) {
-      message = 'liked your review$of.';
-    } else if (t.contains('save')) {
-      message = 'saved your review$of.';
-    } else {
-      message = 'sent you a notification.';
-    }
 
     return AppNotification(
       id: n.id,
@@ -89,8 +90,8 @@ class AppNotification {
       actorId: actor.id,
       username: actor.username,
       initials: initials,
-      message: message,
-      timeAgo: formatTimeAgo(n.createdAt.toIso8601String()),
+      createdAt: n.createdAt,
+      dishName: dish,
       isUnread: !n.read,
       avatarColor: actor.avatarColor,
       avatarUrl: actor.avatarUrl,

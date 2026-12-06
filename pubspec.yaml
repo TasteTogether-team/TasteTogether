@@ -32,6 +32,11 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Localization (gen-l10n): English + Urdu.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^2.0.0
@@ -79,6 +84,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
+
   # The following line ensures that the Material Icons font is
   # included with your application.
   uses-material-design: true

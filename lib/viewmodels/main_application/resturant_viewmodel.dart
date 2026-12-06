@@ -10,6 +10,7 @@ import 'package:tastetogether/models/main_application/resturantapimodels/restura
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/restaurant_service.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class RestaurantViewModel extends GetxController {
   // API service
@@ -190,9 +191,9 @@ class RestaurantViewModel extends GetxController {
     } on ApiException catch (error) {
       showError(error.message);
     } on FormatException {
-      showError('Invalid server response. Please try again.');
+      showError(l10n.invalidServerResponse);
     } catch (_) {
-      showError('Something went wrong. Please try again.');
+      showError(l10n.somethingWentWrong);
     } finally {
       savingRestaurantIds.remove(restaurantId);
     }
@@ -214,9 +215,9 @@ class RestaurantViewModel extends GetxController {
     } on ApiException catch (error) {
       showError(error.message);
     } on FormatException {
-      showError('Invalid server response. Please try again.');
+      showError(l10n.invalidServerResponse);
     } catch (_) {
-      showError('Something went wrong. Please try again.');
+      showError(l10n.somethingWentWrong);
     } finally {
       savingRestaurantIds.remove(restaurantId);
     }
@@ -261,9 +262,9 @@ class RestaurantViewModel extends GetxController {
     } on ApiException catch (error) {
       showError(error.message);
     } on FormatException {
-      showError('Invalid server response. Please try again.');
+      showError(l10n.invalidServerResponse);
     } catch (_) {
-      showError('Something went wrong. Please try again.');
+      showError(l10n.somethingWentWrong);
     } finally {
       loading.value = false;
     }

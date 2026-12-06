@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class PreferenceTile extends StatelessWidget {
@@ -39,7 +39,7 @@ class PreferenceTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.dmSans(
+                      style: appFont(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textPrimary,
@@ -47,7 +47,7 @@ class PreferenceTile extends StatelessWidget {
                     ),
                     Text(
                       description,
-                      style: GoogleFonts.dmSans(
+                      style: appFont(
                         fontSize: 13.sp,
                         height: 18 / 13,
                         color: AppColors.textMuted,
@@ -85,7 +85,7 @@ class PreferenceSwitch extends StatelessWidget {
       ),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 180),
-        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+        alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
         child: Container(
           width: 26.r,
           height: 26.r,

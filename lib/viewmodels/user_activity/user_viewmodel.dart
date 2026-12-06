@@ -10,6 +10,7 @@ import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
 import 'package:tastetogether/services/api_services/user_service.dart';
 import 'package:tastetogether/services/fcm/fcm_sender.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Users API: my profile, other profile, reviews, followers, following, follow.
 ///
@@ -78,7 +79,7 @@ class UserViewModel extends GetxController {
     await _run(isUpdatingProfile, () async {
       currentUser.value = await userService.updateMyProfile(body: changes);
       ok = true;
-      _showSuccess('Profile updated successfully.');
+      _showSuccess(l10n.profileUpdated);
     });
     return ok;
   }
@@ -238,9 +239,9 @@ class UserViewModel extends GetxController {
     } on ApiException catch (error) {
       _showError(error.message);
     } on FormatException {
-      _showError('Invalid server response. Please try again.');
+      _showError(l10n.invalidServerResponse);
     } catch (_) {
-      _showError('Something went wrong. Please try again.');
+      _showError(l10n.somethingWentWrong);
     } finally {
       followingInFlight.remove(otherUserId);
     }
@@ -276,10 +277,10 @@ class UserViewModel extends GetxController {
       errorMessage.value = error.message;
       _showError(error.message);
     } on FormatException {
-      errorMessage.value = 'Invalid server response. Please try again.';
+      errorMessage.value = l10n.invalidServerResponse;
       _showError(errorMessage.value);
     } catch (_) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       _showError(errorMessage.value);
     } finally {
       flag.value = false;

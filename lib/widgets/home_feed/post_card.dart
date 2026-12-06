@@ -6,6 +6,7 @@ import 'package:tastetogether/utils/app_assets.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 
 import 'photo_placeholder.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class PostCard extends StatelessWidget {
   const PostCard({
@@ -69,7 +70,7 @@ class PostCard extends StatelessWidget {
         children: [
           // 1. Header
           Padding(
-            padding: EdgeInsets.fromLTRB(12.w, 12.h, 4.w, 0),
+            padding: EdgeInsetsDirectional.fromSTEB(12.w, 12.h, 4.w, 0),
             child: Row(
               spacing: 10.w,
               children: [
@@ -221,7 +222,7 @@ class PostCard extends StatelessWidget {
 
           // 3. Actions
           Padding(
-            padding: EdgeInsets.fromLTRB(8.w, 4.h, 6.w, 6.h),
+            padding: EdgeInsetsDirectional.fromSTEB(8.w, 4.h, 6.w, 6.h),
             child: Row(
               children: [
                 ActionButton(
@@ -300,7 +301,7 @@ class Stars extends StatelessWidget {
           ],
         ),
         Text(
-          rating.toStringAsFixed(1),
+          lnum(rating.toStringAsFixed(1)),
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
@@ -338,7 +339,7 @@ class ActionButton extends StatelessWidget {
           children: [
             icon,
             Text(
-              '$count',
+              lnum(count),
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w500,

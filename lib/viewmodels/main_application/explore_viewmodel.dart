@@ -5,6 +5,7 @@ import 'package:tastetogether/utils/app_snack.dart';
 
 import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_model.dart';
 import 'package:tastetogether/viewmodels/main_application/explorefeed_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Explore screen ka controller. Data API wale ExploreFeedViewModel se aata hai,
 /// category chip ka filter yahan hai.
@@ -50,7 +51,7 @@ class ExploreController extends GetxController {
       await _feed.fetchExploreFeed();
       errorMessage.value = _feed.errorMessage.value;
       if (errorMessage.value.isNotEmpty) {
-        AppSnack.error(errorMessage.value, title: 'Oops');
+        AppSnack.error(errorMessage.value, title: l10n.oops);
         return;
       }
 

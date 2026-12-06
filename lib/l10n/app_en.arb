@@ -1,0 +1,1354 @@
+{
+  "@@locale": "en",
+  "success": "Success",
+  "@success": {
+    "description": "Default title of a success snackbar"
+  },
+  "error": "Error",
+  "@error": {
+    "description": "Default title of an error snackbar"
+  },
+  "oops": "Oops",
+  "@oops": {
+    "description": "Title of error snackbars"
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Retry button label on error states"
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Retry button label"
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Link that opens the full list of a section"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Cancel button in sheets"
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Delete confirm button"
+  },
+  "all": "All",
+  "@all": {
+    "description": "Filter chip: everything"
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Tooltip of the back button"
+  },
+  "photo": "Photo",
+  "@photo": {
+    "description": "Label for a photo"
+  },
+  "addPhoto": "Add photo",
+  "@addPhoto": {
+    "description": "Button to add a photo to a review"
+  },
+  "dish": "Dish",
+  "@dish": {
+    "description": "Badge on a search/saved result that is a dish"
+  },
+  "dishes": "Dishes",
+  "@dishes": {
+    "description": "Filter chip: dishes"
+  },
+  "restaurant": "Restaurant",
+  "@restaurant": {
+    "description": "Label for a restaurant"
+  },
+  "restaurants": "Restaurants",
+  "@restaurants": {
+    "description": "Filter chip: restaurants"
+  },
+  "reviews": "Reviews",
+  "@reviews": {
+    "description": "Heading / stat label for reviews"
+  },
+  "followers": "Followers",
+  "@followers": {
+    "description": "Stat label for followers"
+  },
+  "following": "Following",
+  "@following": {
+    "description": "Tab / stat / button for people you follow"
+  },
+  "follow": "Follow",
+  "@follow": {
+    "description": "Follow button"
+  },
+  "community": "Community",
+  "@community": {
+    "description": "Home feed tab: everyone's posts"
+  },
+  "trending": "Trending",
+  "@trending": {
+    "description": "Community filter chip"
+  },
+  "newLabel": "New",
+  "@newLabel": {
+    "description": "Community filter chip and notifications section"
+  },
+  "earlier": "Earlier",
+  "@earlier": {
+    "description": "Notifications section for older items"
+  },
+  "save": "Save",
+  "@save": {
+    "description": "Title of the save-dish snackbar"
+  },
+  "comments": "Comments",
+  "@comments": {
+    "description": "Comments screen title / preference label"
+  },
+  "likes": "Likes",
+  "@likes": {
+    "description": "Preference label for likes"
+  },
+  "saves": "Saves",
+  "@saves": {
+    "description": "Preference label for saves"
+  },
+  "email": "Email",
+  "@email": {
+    "description": "Email field label / preference section"
+  },
+  "emailHint": "you@email.com",
+  "@emailHint": {
+    "description": "Example text inside email fields"
+  },
+  "password": "Password",
+  "@password": {
+    "description": "Password field label"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings title / tooltip"
+  },
+  "reply": "Reply",
+  "@reply": {
+    "description": "Reply button under a comment"
+  },
+  "author": "Author",
+  "@author": {
+    "description": "Badge on the review author's own replies"
+  },
+  "emailRequired": "Email is required.",
+  "@emailRequired": {
+    "description": "Validation message"
+  },
+  "emailInvalid": "Please enter a valid email address.",
+  "@emailInvalid": {
+    "description": "Validation message"
+  },
+  "fieldRequired": "This field is required.",
+  "@fieldRequired": {
+    "description": "Validation message"
+  },
+  "usernameRequired": "Username is required.",
+  "@usernameRequired": {
+    "description": "Validation message"
+  },
+  "usernameMinLength": "Username must contain at least 3 characters.",
+  "@usernameMinLength": {
+    "description": "Validation message"
+  },
+  "passwordRequired": "Password is required.",
+  "@passwordRequired": {
+    "description": "Validation message"
+  },
+  "passwordMinLength": "Password must contain at least 8 characters.",
+  "@passwordMinLength": {
+    "description": "Validation message"
+  },
+  "resetTokenRequired": "Reset token is required.",
+  "@resetTokenRequired": {
+    "description": "Validation message"
+  },
+  "confirmPasswordPrompt": "Please confirm your password.",
+  "@confirmPasswordPrompt": {
+    "description": "Validation message"
+  },
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "@passwordsDoNotMatch": {
+    "description": "Validation message"
+  },
+  "loginSuccessful": "Login successful.",
+  "@loginSuccessful": {
+    "description": "Success snackbar after login"
+  },
+  "accountCreated": "Your account has been created successfully.",
+  "@accountCreated": {
+    "description": "Success snackbar after sign up"
+  },
+  "resetInstructionsSent": "Password reset instructions have been sent.",
+  "@resetInstructionsSent": {
+    "description": "Success snackbar after forgot password"
+  },
+  "passwordUpdated": "Password updated successfully.",
+  "@passwordUpdated": {
+    "description": "Success snackbar after reset password"
+  },
+  "sessionExpired": "Your session has expired. Please log in again.",
+  "@sessionExpired": {
+    "description": "Shown when the login token expires"
+  },
+  "somethingWentWrong": "Something went wrong. Please try again.",
+  "@somethingWentWrong": {
+    "description": "Generic fallback error message"
+  },
+  "invalidServerResponse": "Invalid server response. Please try again.",
+  "@invalidServerResponse": {
+    "description": "Fallback when the server reply cannot be read"
+  },
+  "invalidServerResponseShort": "Invalid server response.",
+  "@invalidServerResponseShort": {
+    "description": "Short fallback when the server reply cannot be read"
+  },
+  "fullNameRequired": "Full name is required",
+  "@fullNameRequired": {
+    "description": "Edit profile validation"
+  },
+  "usernameRequiredShort": "Username is required",
+  "@usernameRequiredShort": {
+    "description": "Edit profile validation"
+  },
+  "usernameNoSpaces": "Username cannot contain spaces",
+  "@usernameNoSpaces": {
+    "description": "Edit profile validation"
+  },
+  "profileUpdated": "Profile updated successfully.",
+  "@profileUpdated": {
+    "description": "Success snackbar after editing the profile"
+  },
+  "serverTimeout": "Server response time out. Please try again.",
+  "@serverTimeout": {
+    "description": "Network timeout message"
+  },
+  "noInternet": "Internet connection error. Please check your connection.",
+  "@noInternet": {
+    "description": "No internet message"
+  },
+  "errorBadRequest": "Invalid request. Please check your input.",
+  "@errorBadRequest": {
+    "description": "Fallback for HTTP 400"
+  },
+  "errorUnauthorized": "Unauthorized. Please login again.",
+  "@errorUnauthorized": {
+    "description": "Fallback for HTTP 401"
+  },
+  "errorForbidden": "You do not have permission to perform this action.",
+  "@errorForbidden": {
+    "description": "Fallback for HTTP 403"
+  },
+  "errorNotFound": "Requested resource not found.",
+  "@errorNotFound": {
+    "description": "Fallback for HTTP 404"
+  },
+  "errorValidation": "Validation failed. Please check your input.",
+  "@errorValidation": {
+    "description": "Fallback for HTTP 422"
+  },
+  "errorServer": "Server error. Please try again later.",
+  "@errorServer": {
+    "description": "Fallback for HTTP 500/502/503"
+  },
+  "forgotPassword": "Forgot password?",
+  "@forgotPassword": {
+    "description": "Forgot password title and link"
+  },
+  "forgotPasswordSubtitle": "Enter the email linked to your account and we''ll send you a link to reset it.",
+  "@forgotPasswordSubtitle": {
+    "description": "Forgot password subtitle"
+  },
+  "sendResetLink": "Send reset link",
+  "@sendResetLink": {
+    "description": "Button on the forgot password screen"
+  },
+  "rememberedIt": "Remembered it?",
+  "@rememberedIt": {
+    "description": "Text before the Log in link"
+  },
+  "logIn": "Log in",
+  "@logIn": {
+    "description": "Log in button and link"
+  },
+  "checkYourInbox": "Check your inbox",
+  "@checkYourInbox": {
+    "description": "Title after the reset link is sent"
+  },
+  "resetLinkSent": "Reset link sent",
+  "@resetLinkSent": {
+    "description": "Snackbar title after the reset link is sent"
+  },
+  "backToLogIn": "Back to log in",
+  "@backToLogIn": {
+    "description": "Button on the inbox screen"
+  },
+  "haveResetCode": "Have a reset code? Reset password",
+  "@haveResetCode": {
+    "description": "Link on the inbox screen"
+  },
+  "didntGetIt": "Didn''t get it? Send again",
+  "@didntGetIt": {
+    "description": "Resend link on the inbox screen"
+  },
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {
+    "description": "Login title"
+  },
+  "loginSubtitle": "Log in to see what your friends are eating.",
+  "@loginSubtitle": {
+    "description": "Login subtitle"
+  },
+  "passwordHint": "Your password",
+  "@passwordHint": {
+    "description": "Hint of the login password field"
+  },
+  "newToApp": "New to TasteTogether?",
+  "@newToApp": {
+    "description": "Text before the Sign up link"
+  },
+  "signUp": "Sign up",
+  "@signUp": {
+    "description": "Sign up link"
+  },
+  "resetPassword": "Reset password",
+  "@resetPassword": {
+    "description": "Reset password title and button"
+  },
+  "resetPasswordSubtitle": "Enter the reset code from your email and choose a new password.",
+  "@resetPasswordSubtitle": {
+    "description": "Reset password subtitle"
+  },
+  "resetCode": "Reset code",
+  "@resetCode": {
+    "description": "Reset code field label"
+  },
+  "resetCodeHint": "Paste the code from your email",
+  "@resetCodeHint": {
+    "description": "Reset code field hint"
+  },
+  "newPassword": "New password",
+  "@newPassword": {
+    "description": "New password field label"
+  },
+  "passwordAtLeast8": "At least 8 characters",
+  "@passwordAtLeast8": {
+    "description": "Password field hint"
+  },
+  "confirmNewPassword": "Confirm new password",
+  "@confirmNewPassword": {
+    "description": "Field label"
+  },
+  "reenterPassword": "Re-enter your password",
+  "@reenterPassword": {
+    "description": "Field hint"
+  },
+  "createAccount": "Create account",
+  "@createAccount": {
+    "description": "Sign up title and button"
+  },
+  "joinCommunity": "Join a community of food lovers.",
+  "@joinCommunity": {
+    "description": "Sign up subtitle"
+  },
+  "fullName": "Full name",
+  "@fullName": {
+    "description": "Field label"
+  },
+  "fullNameHint": "Your full name",
+  "@fullNameHint": {
+    "description": "Field hint"
+  },
+  "username": "Username",
+  "@username": {
+    "description": "Field label"
+  },
+  "confirmPassword": "Confirm password",
+  "@confirmPassword": {
+    "description": "Field label"
+  },
+  "alreadyHaveAccount": "Already have an account?",
+  "@alreadyHaveAccount": {
+    "description": "Text before the Log in link"
+  },
+  "discoverReviewConnect": "Discover. Review. Connect.",
+  "@discoverReviewConnect": {
+    "description": "Welcome screen headline"
+  },
+  "welcomeSubtitle": "Honest reviews and dish ratings from people who love to eat.",
+  "@welcomeSubtitle": {
+    "description": "Welcome screen subtitle"
+  },
+  "getStarted": "Get Started",
+  "@getStarted": {
+    "description": "Welcome screen button"
+  },
+  "popularDishes": "Popular dishes",
+  "@popularDishes": {
+    "description": "Section title"
+  },
+  "popularRestaurants": "Popular restaurants",
+  "@popularRestaurants": {
+    "description": "Section title"
+  },
+  "trendingDishes": "Trending dishes",
+  "@trendingDishes": {
+    "description": "Section title"
+  },
+  "nearby": "Nearby",
+  "@nearby": {
+    "description": "Section title"
+  },
+  "searchRestaurantsOrDishes": "Search restaurants or dishes",
+  "@searchRestaurantsOrDishes": {
+    "description": "Search field hint"
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Bottom navigation label"
+  },
+  "navExplore": "Explore",
+  "@navExplore": {
+    "description": "Bottom navigation label"
+  },
+  "navSaved": "Saved",
+  "@navSaved": {
+    "description": "Bottom navigation label"
+  },
+  "navProfile": "Profile",
+  "@navProfile": {
+    "description": "Bottom navigation label"
+  },
+  "deleteComment": "Delete comment",
+  "@deleteComment": {
+    "description": "Action sheet item"
+  },
+  "couldNotLoadComments": "Could not load comments",
+  "@couldNotLoadComments": {
+    "description": "Error state title"
+  },
+  "noCommentsYet": "No comments yet",
+  "@noCommentsYet": {
+    "description": "Empty state title"
+  },
+  "startConversation": "Start the conversation.",
+  "@startConversation": {
+    "description": "Empty state message"
+  },
+  "addComment": "Add a comment",
+  "@addComment": {
+    "description": "Comment field hint"
+  },
+  "selectRestaurantTitle": "Select Restaurant",
+  "@selectRestaurantTitle": {
+    "description": "Sheet title"
+  },
+  "selectRestaurantSnack": "Select restaurant",
+  "@selectRestaurantSnack": {
+    "description": "Snackbar title"
+  },
+  "searchRestaurant": "Search restaurant",
+  "@searchRestaurant": {
+    "description": "Field hint"
+  },
+  "searchForRestaurant": "Search for a restaurant",
+  "@searchForRestaurant": {
+    "description": "Empty state hint"
+  },
+  "pleaseSelectRestaurantFirst": "Please select a restaurant first.",
+  "@pleaseSelectRestaurantFirst": {
+    "description": "Snackbar message"
+  },
+  "selectDishTitle": "Select Dish",
+  "@selectDishTitle": {
+    "description": "Sheet title"
+  },
+  "selectDishHint": "Select dish",
+  "@selectDishHint": {
+    "description": "Field hint"
+  },
+  "noDishesFound": "No dishes found for this restaurant.",
+  "@noDishesFound": {
+    "description": "Empty state message"
+  },
+  "writeReviewTitle": "Write a Review",
+  "@writeReviewTitle": {
+    "description": "Create review screen title / button"
+  },
+  "writeReviewShort": "Write a review",
+  "@writeReviewShort": {
+    "description": "Empty state button"
+  },
+  "dishName": "Dish name",
+  "@dishName": {
+    "description": "Field label"
+  },
+  "selectRestaurantFirst": "Select restaurant first",
+  "@selectRestaurantFirst": {
+    "description": "Disabled field hint"
+  },
+  "yourRating": "Your rating",
+  "@yourRating": {
+    "description": "Field label"
+  },
+  "yourReview": "Your review",
+  "@yourReview": {
+    "description": "Field label"
+  },
+  "tellOthers": "Tell others what you liked",
+  "@tellOthers": {
+    "description": "Review text hint"
+  },
+  "publishReview": "Publish review",
+  "@publishReview": {
+    "description": "Button"
+  },
+  "ratingPoor": "Poor",
+  "@ratingPoor": {
+    "description": "Star rating label"
+  },
+  "ratingFair": "Fair",
+  "@ratingFair": {
+    "description": "Star rating label"
+  },
+  "ratingGood": "Good",
+  "@ratingGood": {
+    "description": "Star rating label"
+  },
+  "ratingVeryGood": "Very good",
+  "@ratingVeryGood": {
+    "description": "Star rating label"
+  },
+  "ratingExcellent": "Excellent",
+  "@ratingExcellent": {
+    "description": "Star rating label"
+  },
+  "selectARating": "Select a rating",
+  "@selectARating": {
+    "description": "Star rating label when nothing is chosen"
+  },
+  "unableToSearchRestaurants": "Unable to search restaurants.",
+  "@unableToSearchRestaurants": {
+    "description": "Error message"
+  },
+  "unableToLoadDishes": "Unable to load restaurant dishes.",
+  "@unableToLoadDishes": {
+    "description": "Error message"
+  },
+  "selectDishFromRestaurant": "Select a dish from the selected restaurant.",
+  "@selectDishFromRestaurant": {
+    "description": "Validation message"
+  },
+  "unableToSelectPhoto": "Unable to select photo.",
+  "@unableToSelectPhoto": {
+    "description": "Error message"
+  },
+  "reviewPublishedSuccess": "Your review has been published successfully.",
+  "@reviewPublishedSuccess": {
+    "description": "Success message"
+  },
+  "reviewPublished": "Review published",
+  "@reviewPublished": {
+    "description": "Success snackbar title"
+  },
+  "unableToPublishReview": "Unable to publish review",
+  "@unableToPublishReview": {
+    "description": "Error snackbar title"
+  },
+  "dishPhoto": "Dish photo",
+  "@dishPhoto": {
+    "description": "Label of the dish photo placeholder"
+  },
+  "reviewsOfThisDish": "Reviews of this dish",
+  "@reviewsOfThisDish": {
+    "description": "Section title"
+  },
+  "noReviewsYetDish": "No reviews yet. Be the first to rate this dish.",
+  "@noReviewsYetDish": {
+    "description": "Empty state message"
+  },
+  "rateThisDish": "Rate this dish",
+  "@rateThisDish": {
+    "description": "Button"
+  },
+  "couldNotLoadRestaurant": "Could not load this restaurant.",
+  "@couldNotLoadRestaurant": {
+    "description": "Error state title"
+  },
+  "coverPhoto": "Cover photo",
+  "@coverPhoto": {
+    "description": "Label of the cover photo placeholder"
+  },
+  "customerReviews": "Customer reviews",
+  "@customerReviews": {
+    "description": "Section title"
+  },
+  "noReviewsYetRestaurant": "No reviews yet. Be the first to review this restaurant.",
+  "@noReviewsYetRestaurant": {
+    "description": "Empty state message"
+  },
+  "noResultsFound": "No results found",
+  "@noResultsFound": {
+    "description": "Search empty state"
+  },
+  "noPostsYet": "No posts yet",
+  "@noPostsYet": {
+    "description": "Following feed empty state"
+  },
+  "followFoodLovers": "Follow food lovers in the Community tab to see their reviews here.",
+  "@followFoodLovers": {
+    "description": "Following feed empty state message"
+  },
+  "findPeople": "Find people",
+  "@findPeople": {
+    "description": "Button"
+  },
+  "nothingHereYet": "Nothing here yet",
+  "@nothingHereYet": {
+    "description": "Community feed empty state"
+  },
+  "beFirstToReview": "Be the first to review a dish and start the conversation.",
+  "@beFirstToReview": {
+    "description": "Community feed empty state message"
+  },
+  "couldNotUpdateLike": "Could not update your like.",
+  "@couldNotUpdateLike": {
+    "description": "Error message"
+  },
+  "noDishToSave": "This post has no dish to save.",
+  "@noDishToSave": {
+    "description": "Error message"
+  },
+  "couldNotUpdateSavedDishes": "Could not update your saved dishes.",
+  "@couldNotUpdateSavedDishes": {
+    "description": "Error message"
+  },
+  "unableToLoadMoreReviews": "Unable to load more reviews.",
+  "@unableToLoadMoreReviews": {
+    "description": "Error message"
+  },
+  "couldNotPostComment": "Could not post your comment.",
+  "@couldNotPostComment": {
+    "description": "Error message"
+  },
+  "couldNotDeleteComment": "Could not delete your comment.",
+  "@couldNotDeleteComment": {
+    "description": "Error message"
+  },
+  "couldNotDeleteReview": "Could not delete your review.",
+  "@couldNotDeleteReview": {
+    "description": "Error message"
+  },
+  "unsaveDish": "Unsave dish",
+  "@unsaveDish": {
+    "description": "Action sheet item"
+  },
+  "saveDish": "Save dish",
+  "@saveDish": {
+    "description": "Action sheet item"
+  },
+  "deleteReview": "Delete review",
+  "@deleteReview": {
+    "description": "Action sheet item"
+  },
+  "deleteReviewQuestion": "Delete review?",
+  "@deleteReviewQuestion": {
+    "description": "Confirm sheet title"
+  },
+  "deleteReviewBody": "This will permanently delete your review.",
+  "@deleteReviewBody": {
+    "description": "Confirm sheet message"
+  },
+  "any": "Any",
+  "@any": {
+    "description": "Filter option: no minimum rating"
+  },
+  "sortBy": "Sort by",
+  "@sortBy": {
+    "description": "Sheet title and section"
+  },
+  "filters": "Filters",
+  "@filters": {
+    "description": "Sheet title"
+  },
+  "reset": "Reset",
+  "@reset": {
+    "description": "Reset filters button"
+  },
+  "minimumRating": "Minimum rating",
+  "@minimumRating": {
+    "description": "Filter section"
+  },
+  "apply": "Apply",
+  "@apply": {
+    "description": "Apply filters button"
+  },
+  "sortBestMatch": "Best match",
+  "@sortBestMatch": {
+    "description": "Sort option"
+  },
+  "sortTopRated": "Top rated",
+  "@sortTopRated": {
+    "description": "Sort option"
+  },
+  "editProfileTitle": "Edit Profile",
+  "@editProfileTitle": {
+    "description": "Screen title / profile button"
+  },
+  "editProfileRow": "Edit profile",
+  "@editProfileRow": {
+    "description": "Settings row"
+  },
+  "changeProfilePhoto": "Change profile photo",
+  "@changeProfilePhoto": {
+    "description": "Link under the avatar"
+  },
+  "bio": "Bio",
+  "@bio": {
+    "description": "Field label"
+  },
+  "bioHint": "Write a short bio",
+  "@bioHint": {
+    "description": "Field hint"
+  },
+  "saveChanges": "Save changes",
+  "@saveChanges": {
+    "description": "Button"
+  },
+  "searchFollowers": "Search followers",
+  "@searchFollowers": {
+    "description": "Search hint"
+  },
+  "searchFollowing": "Search following",
+  "@searchFollowing": {
+    "description": "Search hint"
+  },
+  "noResults": "No results",
+  "@noResults": {
+    "description": "Empty state title"
+  },
+  "tryDifferentName": "Try a different name or username.",
+  "@tryDifferentName": {
+    "description": "Empty state message"
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Button"
+  },
+  "helpAndSupport": "Help and support",
+  "@helpAndSupport": {
+    "description": "Screen title / settings row"
+  },
+  "frequentlyAsked": "Frequently asked",
+  "@frequentlyAsked": {
+    "description": "Section label"
+  },
+  "searchHelpArticles": "Search help articles",
+  "@searchHelpArticles": {
+    "description": "Search hint"
+  },
+  "noArticlesFound": "No articles found.",
+  "@noArticlesFound": {
+    "description": "Empty state"
+  },
+  "stillNeedHelp": "Still need help?",
+  "@stillNeedHelp": {
+    "description": "Card title"
+  },
+  "teamReplies": "Our team replies within one working day.",
+  "@teamReplies": {
+    "description": "Card text"
+  },
+  "contactUs": "Contact us",
+  "@contactUs": {
+    "description": "Button"
+  },
+  "reportProblem": "Report a problem",
+  "@reportProblem": {
+    "description": "Button"
+  },
+  "faq1Question": "How do I write a review?",
+  "@faq1Question": {
+    "description": "FAQ question"
+  },
+  "faq1Answer": "Tap the + button in the bottom bar, choose the restaurant, name the dish, give it a star rating and add a few words. Photos are optional.",
+  "@faq1Answer": {
+    "description": "FAQ answer"
+  },
+  "faq2Question": "How are ratings calculated?",
+  "@faq2Question": {
+    "description": "FAQ question"
+  },
+  "faq2Answer": "A restaurant or dish rating is the average of all star ratings from reviewers. It updates whenever a new review is published.",
+  "@faq2Answer": {
+    "description": "FAQ answer"
+  },
+  "faq3Question": "Can I edit or delete my review?",
+  "@faq3Question": {
+    "description": "FAQ question"
+  },
+  "faq3Answer": "Yes. Open your review from your profile, tap the menu and choose Edit or Delete.",
+  "@faq3Answer": {
+    "description": "FAQ answer"
+  },
+  "faq4Question": "How do I report a review?",
+  "@faq4Question": {
+    "description": "FAQ question"
+  },
+  "faq4Answer": "Tap the menu on any review and choose Report. We look at every report and remove content that breaks the community rules.",
+  "@faq4Answer": {
+    "description": "FAQ answer"
+  },
+  "faq5Question": "How do I delete my account?",
+  "@faq5Question": {
+    "description": "FAQ question"
+  },
+  "faq5Answer": "Go to Settings, then Privacy settings, then Delete account. This removes your profile and reviews for good.",
+  "@faq5Answer": {
+    "description": "FAQ answer"
+  },
+  "couldNotSavePreferences": "Could not save your preferences.",
+  "@couldNotSavePreferences": {
+    "description": "Error message"
+  },
+  "notificationPreferences": "Notification preferences",
+  "@notificationPreferences": {
+    "description": "Screen title / settings row"
+  },
+  "chooseWhatToHear": "Choose what you want to hear about. You can change this any time.",
+  "@chooseWhatToHear": {
+    "description": "Screen subtitle"
+  },
+  "couldNotLoadPreferences": "Could not load your preferences.",
+  "@couldNotLoadPreferences": {
+    "description": "Error state title"
+  },
+  "pushNotifications": "Push notifications",
+  "@pushNotifications": {
+    "description": "Section label"
+  },
+  "whenLike": "When someone likes your review",
+  "@whenLike": {
+    "description": "Preference description"
+  },
+  "whenComment": "When someone comments on your review",
+  "@whenComment": {
+    "description": "Preference description"
+  },
+  "newFollowers": "New followers",
+  "@newFollowers": {
+    "description": "Preference label"
+  },
+  "whenFollow": "When someone starts following you",
+  "@whenFollow": {
+    "description": "Preference description"
+  },
+  "whenSave": "When someone saves your review",
+  "@whenSave": {
+    "description": "Preference description"
+  },
+  "weeklyDigest": "Weekly digest",
+  "@weeklyDigest": {
+    "description": "Preference label"
+  },
+  "topReviewsFromFollowed": "Top reviews from people you follow",
+  "@topReviewsFromFollowed": {
+    "description": "Preference description"
+  },
+  "tipsAndUpdates": "Tips and updates",
+  "@tipsAndUpdates": {
+    "description": "Preference label"
+  },
+  "newsAboutFeatures": "News about new features",
+  "@newsAboutFeatures": {
+    "description": "Preference description"
+  },
+  "couldNotOpenReview": "Could not open this review.",
+  "@couldNotOpenReview": {
+    "description": "Error message"
+  },
+  "notifications": "Notifications",
+  "@notifications": {
+    "description": "Screen title"
+  },
+  "noNotificationsYet": "No notifications yet",
+  "@noNotificationsYet": {
+    "description": "Empty state title"
+  },
+  "noNotificationsMessage": "When people like, comment on or follow you, it will show up here.",
+  "@noNotificationsMessage": {
+    "description": "Empty state message"
+  },
+  "exploreRestaurants": "Explore restaurants",
+  "@exploreRestaurants": {
+    "description": "Empty state button"
+  },
+  "savedPlaces": "Saved places",
+  "@savedPlaces": {
+    "description": "Profile row"
+  },
+  "myReviews": "My reviews",
+  "@myReviews": {
+    "description": "Profile section"
+  },
+  "moreOptions": "More options",
+  "@moreOptions": {
+    "description": "Tooltip"
+  },
+  "shareProfile": "Share profile",
+  "@shareProfile": {
+    "description": "Action sheet item"
+  },
+  "copyProfileLink": "Copy profile link",
+  "@copyProfileLink": {
+    "description": "Action sheet item"
+  },
+  "profileLinkCopied": "Profile link copied.",
+  "@profileLinkCopied": {
+    "description": "Snackbar message"
+  },
+  "linkCopied": "Link copied",
+  "@linkCopied": {
+    "description": "Snackbar title"
+  },
+  "muteBody": "Their reviews won’t show in your Home or Community feed. You will still follow each other, and they are not told.",
+  "@muteBody": {
+    "description": "Mute confirm sheet message"
+  },
+  "mute": "Mute",
+  "@mute": {
+    "description": "Confirm button"
+  },
+  "blockBody": "They won’t be able to see your profile or reviews, and you won’t see theirs. They are not told that you blocked them.",
+  "@blockBody": {
+    "description": "Block confirm sheet message"
+  },
+  "block": "Block",
+  "@block": {
+    "description": "Confirm button"
+  },
+  "reportUser": "Report user",
+  "@reportUser": {
+    "description": "Action sheet item"
+  },
+  "savedPlacesTitle": "Saved Places",
+  "@savedPlacesTitle": {
+    "description": "Saved screen title"
+  },
+  "nothingSavedYet": "Nothing saved yet",
+  "@nothingSavedYet": {
+    "description": "Empty state title"
+  },
+  "tapBookmark": "Tap the bookmark on any restaurant or dish and it will show up here.",
+  "@tapBookmark": {
+    "description": "Empty state message"
+  },
+  "removeFromSaved": "Remove from saved",
+  "@removeFromSaved": {
+    "description": "Tooltip"
+  },
+  "account": "Account",
+  "@account": {
+    "description": "Settings section"
+  },
+  "privacySettings": "Privacy settings",
+  "@privacySettings": {
+    "description": "Settings row"
+  },
+  "darkMode": "Dark mode",
+  "@darkMode": {
+    "description": "Settings row"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Settings row and sheet"
+  },
+  "support": "Support",
+  "@support": {
+    "description": "Settings section"
+  },
+  "aboutApp": "About TasteTogether",
+  "@aboutApp": {
+    "description": "Settings row"
+  },
+  "logOut": "Log out",
+  "@logOut": {
+    "description": "Button"
+  },
+  "yourProfile": "Your profile",
+  "@yourProfile": {
+    "description": "Settings card when no name"
+  },
+  "timeNow": "now",
+  "@timeNow": {
+    "description": "Relative time: less than a minute"
+  },
+  "replyingTo": "Replying to {username}",
+  "@replyingTo": {
+    "description": "Banner above the comment field",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "noRestaurantsFoundFor": "No restaurants found for \"{query}\"",
+  "@noRestaurantsFoundFor": {
+    "description": "Search empty state",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewsCount": "{count, plural, =1{{countText} review} other{{countText} reviews}}",
+  "@reviewsCount": {
+    "description": "Number of reviews. count picks the plural form, countText is the formatted number",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllReviews": "{count, plural, =1{See all {countText} review} other{See all {countText} reviews}}",
+  "@seeAllReviews": {
+    "description": "Button that opens all reviews",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingsCount": "{count, plural, =1{{countText} rating} other{{countText} ratings}}",
+  "@ratingsCount": {
+    "description": "Number of ratings",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "dishesCount": "{count, plural, =1{{countText} dish} other{{countText} dishes}}",
+  "@dishesCount": {
+    "description": "Number of dishes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsCount": "{count, plural, =1{{countText} result} other{{countText} results}}",
+  "@resultsCount": {
+    "description": "Number of search results",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsForQuery": "{count, plural, =1{{countText} result for \"{query}\"} other{{countText} results for \"{query}\"}}",
+  "@resultsForQuery": {
+    "description": "Search result count with the typed query",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "trendingDishesCount": "{count, plural, =1{{countText} trending dish} other{{countText} trending dishes}}",
+  "@trendingDishesCount": {
+    "description": "Number of trending dishes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "restaurantsCount": "{count, plural, =1{{countText} restaurant} other{{countText} restaurants}}",
+  "@restaurantsCount": {
+    "description": "Number of restaurants",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "followersCount": "{count, plural, =1{{countText} Follower} other{{countText} Followers}}",
+  "@followersCount": {
+    "description": "Follower count on the followers screen",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "followingCountLabel": "{countText} Following",
+  "@followingCountLabel": {
+    "description": "Following count on the followers screen",
+    "placeholders": {
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "savedCount": "{countText} saved",
+  "@savedCount": {
+    "description": "Number of saved places",
+    "placeholders": {
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "savedItemsCount": "{count, plural, =1{{countText} restaurant or dish} other{{countText} restaurants and dishes}}",
+  "@savedItemsCount": {
+    "description": "Profile row: how many saved places",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "muteUser": "Mute {username}",
+  "@muteUser": {
+    "description": "Action sheet item",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "muteUserQuestion": "Mute {username}?",
+  "@muteUserQuestion": {
+    "description": "Confirm sheet title",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUser": "Block {username}",
+  "@blockUser": {
+    "description": "Action sheet item",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "blockUserQuestion": "Block {username}?",
+  "@blockUserQuestion": {
+    "description": "Confirm sheet title",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "viewUser": "View {username}",
+  "@viewUser": {
+    "description": "Action sheet item",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "dishWithRestaurant": "Dish · {restaurant}",
+  "@dishWithRestaurant": {
+    "description": "Subtitle of a saved dish",
+    "placeholders": {
+      "restaurant": {
+        "type": "String"
+      }
+    }
+  },
+  "restaurantWithNeighborhood": "Restaurant · {neighborhood}",
+  "@restaurantWithNeighborhood": {
+    "description": "Subtitle of a saved restaurant",
+    "placeholders": {
+      "neighborhood": {
+        "type": "String"
+      }
+    }
+  },
+  "bioLine": "Bio : {bio}",
+  "@bioLine": {
+    "description": "Bio line on a profile",
+    "placeholders": {
+      "bio": {
+        "type": "String"
+      }
+    }
+  },
+  "resetLinkSentPrefix": "We sent a reset link to ",
+  "@resetLinkSentPrefix": {
+    "description": "Text before the email address on the inbox screen"
+  },
+  "resetLinkSentSuffix": ". It expires in 30 minutes.",
+  "@resetLinkSentSuffix": {
+    "description": "Text after the email address on the inbox screen"
+  },
+  "reviewedMiddle": " reviewed ",
+  "@reviewedMiddle": {
+    "description": "Text between the user name and the dish name in a post summary"
+  },
+  "reviewedEnd": " ",
+  "@reviewedEnd": {
+    "description": "Text after the dish name in a post summary (empty in English)"
+  },
+  "timeMinutesAgo": "{n}m ago",
+  "@timeMinutesAgo": {
+    "description": "Relative time in minutes",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeHoursAgo": "{n}h ago",
+  "@timeHoursAgo": {
+    "description": "Relative time in hours",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeDaysAgo": "{n}d ago",
+  "@timeDaysAgo": {
+    "description": "Relative time in days",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeWeeksAgo": "{n}w ago",
+  "@timeWeeksAgo": {
+    "description": "Relative time in weeks",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeMonthsAgo": "{n}mo ago",
+  "@timeMonthsAgo": {
+    "description": "Relative time in months",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "timeYearsAgo": "{n}y ago",
+  "@timeYearsAgo": {
+    "description": "Relative time in years",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "compactThousands": "{n}K",
+  "@compactThousands": {
+    "description": "Short count in thousands, for example 1.2K",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "compactMillions": "{n}M",
+  "@compactMillions": {
+    "description": "Short count in millions, for example 3.4M",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFollowed": "started following you.",
+  "@notifFollowed": {
+    "description": "Notification text: someone followed you"
+  },
+  "notifCommented": "{hasDish, select, yes{commented on your review of {dish}.} other{commented on your review.}}",
+  "@notifCommented": {
+    "description": "Notification text: someone commented",
+    "placeholders": {
+      "hasDish": {
+        "type": "String"
+      },
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLiked": "{hasDish, select, yes{liked your review of {dish}.} other{liked your review.}}",
+  "@notifLiked": {
+    "description": "Notification text: someone liked",
+    "placeholders": {
+      "hasDish": {
+        "type": "String"
+      },
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSaved": "{hasDish, select, yes{saved your review of {dish}.} other{saved your review.}}",
+  "@notifSaved": {
+    "description": "Notification text: someone saved",
+    "placeholders": {
+      "hasDish": {
+        "type": "String"
+      },
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "notifGeneric": "sent you a notification.",
+  "@notifGeneric": {
+    "description": "Notification text: fallback"
+  }
+}

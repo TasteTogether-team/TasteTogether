@@ -24,7 +24,7 @@ class AppTabBar extends StatelessWidget {
 
       isScrollable: isScrollable,
       tabAlignment: isScrollable ? TabAlignment.start : null,
-      padding: isScrollable ? EdgeInsets.only(left: 4.w) : null,
+      padding: isScrollable ? EdgeInsetsDirectional.only(start: 4.w) : null,
       labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
 
       indicator:  UnderlineTabIndicator(

@@ -2,7 +2,6 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -14,6 +13,7 @@ import '../../widgets/auth/auth_footer_link.dart';
 import '../../widgets/auth/auth_page_layout.dart';
 import '../../widgets/common/custom_button.dart';
 import '../../widgets/common/custom_text_field.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 3 of 4 - Sign Up.
 class SignupScreen extends StatelessWidget {
@@ -30,12 +30,12 @@ class SignupScreen extends StatelessWidget {
 
         // Screen heading
         Text(
-          'Create account',
-          style: GoogleFonts.dmSans(
+          l10n.createAccount,
+          style: appFont(
             fontSize: 32.sp,
             height: 40 / 32,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.64.sp,
+            letterSpacing: tracking(-0.64.sp),
             color: AppColors.textPrimary,
           ),
         ),
@@ -44,8 +44,8 @@ class SignupScreen extends StatelessWidget {
 
         // Screen description
         Text(
-          'Join a community of food lovers.',
-          style: GoogleFonts.dmSans(
+          l10n.joinCommunity,
+          style: appFont(
             fontSize: 15.sp,
             height: 1.5,
             fontWeight: FontWeight.w400,
@@ -62,8 +62,8 @@ class SignupScreen extends StatelessWidget {
             children: [
               // Full name field
               CustomTextField(
-                label: 'Full name',
-                hint: 'Your full name',
+                label: l10n.fullName,
+                hint: l10n.fullNameHint,
                 prefixIcon: Icons.person_outline,
                 controller: controller.fullNameController,
                 validator: controller.validateRequired,
@@ -75,7 +75,7 @@ class SignupScreen extends StatelessWidget {
 
               // Username field
               CustomTextField(
-                label: 'Username',
+                label: l10n.username,
                 hint: 'choose_a_username',
                 prefixIcon: Icons.alternate_email,
                 controller: controller.usernameController,
@@ -86,8 +86,8 @@ class SignupScreen extends StatelessWidget {
 
               // Email field
               CustomTextField(
-                label: 'Email',
-                hint: 'you@email.com',
+                label: l10n.email,
+                hint: l10n.emailHint,
                 prefixIcon: Icons.mail_outline,
                 controller: controller.signupEmailController,
                 validator: controller.validateEmail,
@@ -98,8 +98,8 @@ class SignupScreen extends StatelessWidget {
 
               // Password field
               CustomTextField(
-                label: 'Password',
-                hint: 'At least 8 characters',
+                label: l10n.password,
+                hint: l10n.passwordAtLeast8,
                 prefixIcon: Icons.lock_outline,
                 controller: controller.signupPasswordController,
                 validator: controller.validateNewPassword,
@@ -110,8 +110,8 @@ class SignupScreen extends StatelessWidget {
 
               // Confirm password field
               CustomTextField(
-                label: 'Confirm password',
-                hint: 'Re-enter your password',
+                label: l10n.confirmPassword,
+                hint: l10n.reenterPassword,
                 prefixIcon: Icons.lock_outline,
                 controller: controller.confirmPasswordController,
                 validator: controller.validateSignupConfirmPassword,
@@ -128,7 +128,7 @@ class SignupScreen extends StatelessWidget {
         // Rebuilds the button when the loading state changes.
         Obx(
           () => CustomButton(
-            text: 'Create account',
+            text: l10n.createAccount,
             isLoading: controller.isLoading.value,
             onPressed: controller.signup,
           ),
@@ -138,8 +138,8 @@ class SignupScreen extends StatelessWidget {
 
         // Navigation to the login screen.
         AuthFooterLink(
-          question: 'Already have an account?',
-          linkText: 'Log in',
+          question: l10n.alreadyHaveAccount,
+          linkText: l10n.logIn,
           onTap: () => Get.off(() => LoginScreen()),
         ),
       ],

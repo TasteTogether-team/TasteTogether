@@ -4,9 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:tastetogether/l10n/app_localizations.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
 import 'package:tastetogether/services/fcm/fcm_service.dart';
 import 'package:tastetogether/theme/app_theme.dart';
+import 'package:tastetogether/viewmodels/Language/language_viewmodel.dart';
 import 'package:tastetogether/viewmodels/Theme/theme_viewmodel.dart';
 import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
 import 'package:tastetogether/views/authentication/welcomescreen.dart';
@@ -23,6 +25,9 @@ void main() async {
 
   // Light / Dark theme state
   Get.put(ThemeController(), permanent: true);
+
+  // Language state (English / Urdu). Pehli baar hamesha English.
+  Get.put(LanguageController(), permanent: true);
 
   // Login, logout, and 401 handling across the app
   Get.put(AuthController(), permanent: true);
@@ -60,6 +65,12 @@ class MyApp extends StatelessWidget {
       builder: (context, child) => GetMaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'TasteTogether',
+
+        // Localization (English default, Urdu). Phone ki language use nahi hoti.
+        locale: Get.find<LanguageController>().locale.value,
+        fallbackLocale: LanguageController.english,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
 
         // Design mein splash nahi: token hai to Home, warna Welcome
         home: TokenStorage.hasToken

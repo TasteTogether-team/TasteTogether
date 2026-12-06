@@ -20,6 +20,7 @@ import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/notifications/notification_tile.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 08 · Notifications (Home ke bell se khulti hai)
 class Notifications extends StatelessWidget {
@@ -57,7 +58,7 @@ class Notifications extends StatelessWidget {
       Get.to(() => Comments(post: Post.fromReview(review)));
     } catch (e) {
       AppSnack.error(
-        e is ApiException ? e.message : 'Could not open this review.',
+        e is ApiException ? e.message : l10n.couldNotOpenReview,
       );
     } finally {
       _opening.value = false;
@@ -86,11 +87,11 @@ class Notifications extends StatelessWidget {
           centerTitle: false,
           leading: const AppBackButton(),
           title: Text(
-            'Notifications',
+            l10n.notifications,
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              letterSpacing: tracking(-0.2),
             ),
           ),
         ),
@@ -123,7 +124,7 @@ class Notifications extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: controller.fetchNotifications,
-                        child: const Text('Try again'),
+                        child: Text(l10n.tryAgain),
                       ),
                     ],
                   ),
@@ -137,10 +138,10 @@ class Notifications extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: EmptyState(
                   icon: Icons.notifications_none_rounded,
-                  title: 'No notifications yet',
+                  title: l10n.noNotificationsYet,
                   message:
-                      'When people like, comment on or follow you, it will show up here.',
-                  actionLabel: 'Explore restaurants',
+                      l10n.noNotificationsMessage,
+                  actionLabel: l10n.exploreRestaurants,
                   onAction: () {
                     Get.back();
                     Get.find<BottomNavbarViewModel>().changeIndex(1);
@@ -163,11 +164,11 @@ class Notifications extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 if (unread.isNotEmpty) ...[
-                  const NotificationSectionLabel('New'),
+                  NotificationSectionLabel(l10n.newLabel),
                   for (var i = 0; i < unread.length; i++) tile(i, unread),
                 ],
                 if (earlier.isNotEmpty) ...[
-                  NotificationSectionLabel('Earlier', topGap: unread.isNotEmpty),
+                  NotificationSectionLabel(l10n.earlier, topGap: unread.isNotEmpty),
                   for (var i = 0; i < earlier.length; i++) tile(i, earlier),
                 ],
               ],
@@ -192,13 +193,13 @@ class NotificationSectionLabel extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(minHeight: 36.h),
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: Text(
           label.toUpperCase(),
           style: TextStyle(
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.52, // 0.04em
+            letterSpacing: tracking(0.52), // 0.04em
             color: AppColors.textMuted,
           ),
         ),

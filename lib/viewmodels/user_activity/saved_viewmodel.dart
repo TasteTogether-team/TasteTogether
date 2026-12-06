@@ -7,13 +7,11 @@ import 'package:tastetogether/services/api_services/restaurant_service.dart';
 import 'package:tastetogether/services/api_services/dish_service.dart';
 import 'package:tastetogether/services/api_services/saved_service.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class SavedViewModel extends GetxController {
-  static const List<String> filters = [
-    'All',
-    'Restaurants',
-    'Dishes',
-  ];
+  static List<String> get filters =>
+      [l10n.all, l10n.restaurants, l10n.dishes];
 
   final RxInt selectedFilter = 0.obs;
 
@@ -83,7 +81,7 @@ class SavedViewModel extends GetxController {
       _showError(e.message);
     } catch (_) {
       _showError(
-        'Server ka jawab samajh nahi aaya. Dobara try karein.',
+        l10n.invalidServerResponse,
       );
     } finally {
       isLoading.value = false;
@@ -120,7 +118,7 @@ class SavedViewModel extends GetxController {
       _showError(e.message);
     } catch (_) {
       _showError(
-        'Server ka jawab samajh nahi aaya. Dobara try karein.',
+        l10n.invalidServerResponse,
       );
     } finally {
       isLoadingMore.value = false;
@@ -156,7 +154,7 @@ class SavedViewModel extends GetxController {
       _showError(e.message);
     } catch (_) {
       _showError(
-        'Server ka jawab samajh nahi aaya. Dobara try karein.',
+        l10n.invalidServerResponse,
       );
     }
   }
@@ -178,6 +176,6 @@ class SavedViewModel extends GetxController {
   }
 
   void _showError(String message) {
-    AppSnack.error(message, title: 'Oops');
+    AppSnack.error(message, title: l10n.oops);
   }
 }
