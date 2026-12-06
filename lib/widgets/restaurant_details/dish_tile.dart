@@ -5,6 +5,7 @@ import 'package:tastetogether/models/main_application/resturantapimodels/restura
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 /// Restaurant Details ke "Popular dishes" ka card (148 wide, photo 112)
@@ -73,7 +74,7 @@ class DishTile extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   Text(
-                    dish.avgRating.toStringAsFixed(1),
+                    lnum(dish.avgRating.toStringAsFixed(1)),
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w700,
@@ -81,7 +82,7 @@ class DishTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '(${dish.reviewCount})',
+                    '(${lnum(dish.reviewCount)})',
                     style: TextStyle(
                       fontSize: 13.sp,
                       color: AppColors.textMuted,

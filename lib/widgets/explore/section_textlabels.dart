@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class SectionTextlabels extends StatelessWidget {
   const SectionTextlabels({
@@ -44,7 +45,7 @@ class SectionTextlabels extends StatelessWidget {
             ),
             // primaryDeep: chhota text hai, primary par contrast kam tha
             child: Text(
-              'See all',
+              l10n.seeAll,
               style: TextStyle(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w500,

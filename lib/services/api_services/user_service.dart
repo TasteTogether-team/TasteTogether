@@ -8,6 +8,7 @@ import 'package:tastetogether/models/user_activity/userapimodel/user_reviews_mod
 import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class UserService {
   // Convert API response into Map
@@ -16,7 +17,7 @@ class UserService {
       return response;
     }
 
-    throw ApiException('Invalid server response.');
+    throw ApiException(l10n.invalidServerResponseShort);
   }
 
   // Get the logged-in user's profile

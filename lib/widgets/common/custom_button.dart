@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Full-width button.
 /// Default: filled terracotta (52 high, radius 14).
@@ -80,7 +80,7 @@ class CustomButton extends StatelessWidget {
                       text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.dmSans(
+                      style: appFont(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColors.surface,

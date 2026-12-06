@@ -8,6 +8,7 @@ import 'package:tastetogether/models/main_application/search_result_model.dart';
 import 'package:tastetogether/viewmodels/main_application/dish_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/resturant_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/search_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Search Results screen ka controller: chips, filters aur text field yahan hain,
 /// data API wale SearchViewModel / RestaurantViewModel / DishViewModel se aata hai.
@@ -22,7 +23,8 @@ class SearchResultsViewModel extends GetxController {
        selectedFilter = initialFilter.obs,
        appliedFilters = filters.obs;
 
-  static const List<String> filters = ['All', 'Dishes', 'Restaurants'];
+  static List<String> get filters =>
+      [l10n.all, l10n.dishes, l10n.restaurants];
 
   final TextEditingController queryController;
   final RxString query = ''.obs;
@@ -61,14 +63,14 @@ class SearchResultsViewModel extends GetxController {
   String get countLabel {
     final n = filtered.length;
     final text = query.value;
-    if (text.isNotEmpty) return '$n results for "$text"';
+    if (text.isNotEmpty) return l10n.resultsForQuery(n, lnum(n), text);
     switch (selectedFilter.value) {
       case 1:
-        return '$n trending dishes';
+        return l10n.trendingDishesCount(n, lnum(n));
       case 2:
-        return '$n restaurants';
+        return l10n.restaurantsCount(n, lnum(n));
       default:
-        return '$n results';
+        return l10n.resultsCount(n, lnum(n));
     }
   }
 

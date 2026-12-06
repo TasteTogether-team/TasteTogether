@@ -2,6 +2,7 @@ import 'package:tastetogether/models/auth/auth_models.dart';
 import 'package:tastetogether/services/api/api_client.dart';
 import 'package:tastetogether/services/api/api_endpoints.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class AuthService {
   // Convert API response into Map
@@ -10,7 +11,7 @@ class AuthService {
       return response;
     }
 
-    throw ApiException('Invalid server response.');
+    throw ApiException(l10n.invalidServerResponseShort);
   }
 
   // Login

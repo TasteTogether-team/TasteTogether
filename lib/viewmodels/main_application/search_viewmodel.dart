@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/main_application/searchapimodel/search_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/search_service.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class SearchViewModel extends GetxController {
   final SearchService _searchService = SearchService();
@@ -72,7 +73,7 @@ class SearchViewModel extends GetxController {
     } catch (e) {
       restaurants.clear();
       dishes.clear();
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       hasSearched.value = true;
     } finally {
       isLoading.value = false;

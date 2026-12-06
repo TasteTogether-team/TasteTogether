@@ -12,6 +12,7 @@ import 'package:tastetogether/models/main_application/resturantapimodels/restura
 import 'package:tastetogether/widgets/create_review/labeled_field.dart';
 import 'package:tastetogether/widgets/create_review/photo_tiles.dart';
 import 'package:tastetogether/widgets/create_review/star_rating_picker.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class CreateReview extends StatelessWidget {
   CreateReview({
@@ -103,7 +104,7 @@ class CreateReview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select Restaurant',
+              l10n.selectRestaurantTitle,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.w700,
@@ -117,7 +118,7 @@ class CreateReview extends StatelessWidget {
               onChanged: controller.searchRestaurants,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                hintText: 'Search restaurant',
+                hintText: l10n.searchRestaurant,
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.surface,
@@ -153,8 +154,8 @@ class CreateReview extends StatelessWidget {
 
                   return _sheetMessage(
                     query.isEmpty
-                        ? 'Search for a restaurant'
-                        : 'No restaurants found for "$query"',
+                        ? l10n.searchForRestaurant
+                        : l10n.noRestaurantsFoundFor(query),
                   );
                 }
 
@@ -189,8 +190,8 @@ class CreateReview extends StatelessWidget {
   Future<void> showDishPicker(BuildContext context) async {
     if (controller.selectedRestaurantId.value == null) {
       AppSnack.info(
-        'Please select a restaurant first.',
-        title: 'Select restaurant',
+        l10n.pleaseSelectRestaurantFirst,
+        title: l10n.selectRestaurantSnack,
         position: SnackPosition.TOP,
       );
       return;
@@ -217,7 +218,7 @@ class CreateReview extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Select Dish',
+              l10n.selectDishTitle,
               style: TextStyle(
                 fontSize: 20.sp,
                 fontWeight: FontWeight.w700,
@@ -253,7 +254,7 @@ class CreateReview extends StatelessWidget {
                               controller.loadDishes(id);
                             }
                           },
-                          child: const Text('Retry'),
+                          child: Text(l10n.retry),
                         ),
                       ],
                     ),
@@ -261,7 +262,7 @@ class CreateReview extends StatelessWidget {
                 }
 
                 if (controller.dishes.isEmpty) {
-                  return _sheetMessage('No dishes found for this restaurant.');
+                  return _sheetMessage(l10n.noDishesFound);
                 }
 
                 final loadingMore = controller.isLoadingMoreDishes.value;
@@ -322,9 +323,9 @@ class CreateReview extends StatelessWidget {
                       SizedBox(
                         height: 56.h,
                         child: Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           child: Transform.translate(
-                            offset: Offset(-8.w, 0),
+                            offset: Offset(isUrdu ? 8.w : -8.w, 0),
                             child: IconButton(
                               onPressed: Get.back,
                               constraints: BoxConstraints.tightFor(
@@ -343,12 +344,12 @@ class CreateReview extends StatelessWidget {
                       ),
 
                       Text(
-                        'Write a Review',
+                        l10n.writeReviewTitle,
                         style: TextStyle(
                           fontSize: 28.sp,
                           height: 36 / 28,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
+                          letterSpacing: tracking(-0.5),
                           color: AppColors.textPrimary,
                         ),
                       ),
@@ -359,11 +360,11 @@ class CreateReview extends StatelessWidget {
                         spacing: 12.h,
                         children: [
                           LabeledField(
-                            label: 'Restaurant',
+                            label: l10n.restaurant,
                             child: IconTextField(
                               controller: controller.restaurantController,
                               icon: Icons.search_rounded,
-                              hintText: 'Search restaurant',
+                              hintText: l10n.searchRestaurant,
                               readOnly: true,
                               onTap: () => showRestaurantPicker(context),
                             ),
@@ -371,14 +372,14 @@ class CreateReview extends StatelessWidget {
 
                           Obx(
                             () => LabeledField(
-                              label: 'Dish name',
+                              label: l10n.dishName,
                               child: IconTextField(
                                 controller: controller.dishController,
                                 icon: Icons.restaurant_menu_rounded,
                                 hintText: controller.selectedRestaurantId.value ==
                                         null
-                                    ? 'Select restaurant first'
-                                    : 'Select dish',
+                                    ? l10n.selectRestaurantFirst
+                                    : l10n.selectDishHint,
                                 readOnly: true,
                                 enabled: controller.selectedRestaurantId.value !=
                                     null,
@@ -388,7 +389,7 @@ class CreateReview extends StatelessWidget {
                           ),
 
                           LabeledField(
-                            label: 'Your rating',
+                            label: l10n.yourRating,
                             child: Obx(
                               () => StarRatingPicker(
                                 rating: controller.rating.value,
@@ -399,7 +400,7 @@ class CreateReview extends StatelessWidget {
                           ),
 
                           LabeledField(
-                            label: 'Your review',
+                            label: l10n.yourReview,
                             child: SizedBox(
                               height: 112.h,
                               child: Stack(
@@ -425,7 +426,7 @@ class CreateReview extends StatelessWidget {
                                     ),
                                     decoration: InputDecoration(
                                       hintText:
-                                          'Tell others what you liked',
+                                          l10n.tellOthers,
                                       hintStyle: TextStyle(
                                         fontSize: 15.sp,
                                         color: AppColors.textMuted,
@@ -455,12 +456,12 @@ class CreateReview extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Positioned(
-                                    right: 14.w,
+                                  PositionedDirectional(
+                                    end: 14.w,
                                     bottom: 8.h,
                                     child: Obx(
                                       () => Text(
-                                        '${controller.reviewText.value.length} / ${CreateReviewViewModel.maxReviewLength}',
+                                        '${lnum(controller.reviewText.value.length)} / ${lnum(CreateReviewViewModel.maxReviewLength)}',
                                         style: TextStyle(
                                           fontSize: 12.sp,
                                           color: AppColors.textMuted,
@@ -474,9 +475,9 @@ class CreateReview extends StatelessWidget {
                           ),
 
                           LabeledField(
-                            label: 'Photo',
+                            label: l10n.photo,
                             child: Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Obx(
                                 () => Wrap(
                                   spacing: 12.w,
@@ -528,7 +529,7 @@ class CreateReview extends StatelessWidget {
                             ),
                           )
                         : Text(
-                            'Publish review',
+                            l10n.publishReview,
                             style: TextStyle(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w700,
@@ -616,7 +617,7 @@ class DishPickerTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        '${dish.reviewCount} reviews',
+        reviewsText(dish.reviewCount),
         style: TextStyle(
           fontSize: 12.sp,
           color: AppColors.textMuted,

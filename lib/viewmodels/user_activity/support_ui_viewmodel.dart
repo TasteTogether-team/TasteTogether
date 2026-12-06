@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:tastetogether/models/user_activity/support_models.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// ViewModel of the Help and support screen.
 class SupportController extends GetxController {
@@ -16,31 +17,31 @@ class SupportController extends GetxController {
 
   // The texts below are copied from the design.
   // TODO(backend): if FAQs are managed by the backend, load them from an API.
-  final List<FaqModel> faqs = const [
+  List<FaqModel> get faqs => [
     FaqModel(
       id: 1,
-      question: 'How do I write a review?',
-      answer: 'Tap the + button in the bottom bar, choose the restaurant, name the dish, give it a star rating and add a few words. Photos are optional.',
+      question: l10n.faq1Question,
+      answer: l10n.faq1Answer,
     ),
     FaqModel(
       id: 2,
-      question: 'How are ratings calculated?',
-      answer: 'A restaurant or dish rating is the average of all star ratings from reviewers. It updates whenever a new review is published.',
+      question: l10n.faq2Question,
+      answer: l10n.faq2Answer,
     ),
     FaqModel(
       id: 3,
-      question: 'Can I edit or delete my review?',
-      answer: 'Yes. Open your review from your profile, tap the menu and choose Edit or Delete.',
+      question: l10n.faq3Question,
+      answer: l10n.faq3Answer,
     ),
     FaqModel(
       id: 4,
-      question: 'How do I report a review?',
-      answer: 'Tap the menu on any review and choose Report. We look at every report and remove content that breaks the community rules.',
+      question: l10n.faq4Question,
+      answer: l10n.faq4Answer,
     ),
     FaqModel(
       id: 5,
-      question: 'How do I delete my account?',
-      answer: 'Go to Settings, then Privacy settings, then Delete account. This removes your profile and reviews for good.',
+      question: l10n.faq5Question,
+      answer: l10n.faq5Answer,
     ),
   ];
 

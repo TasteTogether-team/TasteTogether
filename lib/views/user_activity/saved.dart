@@ -11,6 +11,7 @@ import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
 import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 11 · Saved Places (bottom navbar ka 4th tab)
 class Saved extends StatelessWidget {
@@ -33,20 +34,20 @@ class Saved extends StatelessWidget {
         centerTitle: false,
         titleSpacing: 16.w,
         title: Text(
-          'Saved Places',
+          l10n.savedPlacesTitle,
           style: TextStyle(
             fontSize: 28.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.56,
+            letterSpacing: tracking(-0.56),
           ),
         ),
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16.w),
+            padding: EdgeInsetsDirectional.only(end: 16.w),
             child: Center(
               child: Obx(
                 () => Text(
-                  '${controller.places.length} saved',
+                  l10n.savedCount(lnum(controller.places.length)),
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w400,
@@ -89,9 +90,9 @@ class Saved extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: EmptyState(
                     icon: Icons.bookmark_border_rounded,
-                    title: 'Nothing saved yet',
-                    message: 'Tap the bookmark on any restaurant or dish and it will show up here.',
-                    actionLabel: 'Explore restaurants',
+                    title: l10n.nothingSavedYet,
+                    message: l10n.tapBookmark,
+                    actionLabel: l10n.exploreRestaurants,
                     // Explore bottom navbar ka 2nd tab hai
                     onAction: () =>
                         Get.find<BottomNavbarViewModel>().changeIndex(1),
@@ -135,13 +136,13 @@ class Saved extends StatelessWidget {
                     child: ResultTile(
                       name: isDish ? dish.name : restaurant!.name,
                       subtitle: isDish
-                          ? 'Dish · ${dish.restaurantName}'
+                          ? l10n.dishWithRestaurant(dish.restaurantName)
                           : (restaurant!.neighborhood.isEmpty
-                              ? 'Restaurant'
-                              : 'Restaurant · ${restaurant.neighborhood}'),
+                              ? l10n.restaurant
+                              : l10n.restaurantWithNeighborhood(restaurant.neighborhood)),
                       rating: isDish ? dish.avgRating : restaurant!.avgRating,
                       countLabel:
-                          '(${isDish ? dish.reviewCount : restaurant!.reviewCount})',
+                          '(${lnum(isDish ? dish.reviewCount : restaurant!.reviewCount)})',
                       imageUrl: isDish ? dish.photoUrl : restaurant!.photoUrl,
                       placeholderColor: colors[i % colors.length],
                       onTap: () => isDish
@@ -152,7 +153,7 @@ class Saved extends StatelessWidget {
                               ),
                             ),
                       trailing: IconButton(
-                        tooltip: 'Remove from saved',
+                        tooltip: l10n.removeFromSaved,
                         onPressed: () => controller.remove(place),
                         style: IconButton.styleFrom(
                           fixedSize: Size.square(44.r),

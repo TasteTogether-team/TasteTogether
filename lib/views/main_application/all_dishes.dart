@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
 import 'package:tastetogether/widgets/common/result_tile.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Restaurant details ke "Popular dishes" ka "See all"
 class AllDishes extends StatelessWidget {
@@ -54,11 +55,11 @@ class AllDishes extends StatelessWidget {
         centerTitle: false,
         leading: const AppBackButton(),
         title: Text(
-          'Popular dishes',
+          l10n.popularDishes,
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
+            letterSpacing: tracking(-0.2),
           ),
         ),
       ),
@@ -85,7 +86,7 @@ class AllDishes extends StatelessWidget {
                 return Padding(
                   padding: EdgeInsets.only(bottom: 12.h),
                   child: Text(
-                    '$restaurantName · ${dishes.length} dishes',
+                    '$restaurantName · ${l10n.dishesCount(dishes.length, lnum(dishes.length))}',
                     style: TextStyle(fontSize: 14.sp, color: AppColors.textMuted),
                   ),
                 );
@@ -105,7 +106,7 @@ class AllDishes extends StatelessWidget {
                   name: dish.name,
                   subtitle: restaurantName,
                   rating: dish.avgRating,
-                  countLabel: '(${dish.reviewCount})',
+                  countLabel: '(${lnum(dish.reviewCount)})',
                   imageUrl: dish.photoUrl,
                   placeholderColor: colors[(i - 1) % colors.length],
                   onTap: () => Get.to(() => DishDetails(dishId: dish.id)),

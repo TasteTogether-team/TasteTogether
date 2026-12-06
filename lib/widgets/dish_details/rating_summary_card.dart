@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../common/star_row.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 /// Badi rating (4.7) + stars + 5 se 1 tak ke bars
@@ -37,18 +38,18 @@ class RatingSummaryCard extends StatelessWidget {
             spacing: 4.h,
             children: [
               Text(
-                rating.toStringAsFixed(1),
+                lnum(rating.toStringAsFixed(1)),
                 style: TextStyle(
                   fontSize: 40.sp,
                   height: 44 / 40,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.8,
+                  letterSpacing: tracking(-0.8),
                   color: AppColors.textPrimary,
                 ),
               ),
               StarRow(rating: rating),
               Text(
-                '$ratingCount ratings',
+                l10n.ratingsCount(ratingCount, lnum(ratingCount)),
                 style: TextStyle(fontSize: 12.sp, color: AppColors.textMuted),
               ),
             ],
@@ -64,8 +65,8 @@ class RatingSummaryCard extends StatelessWidget {
                       SizedBox(
                         width: 8.w,
                         child: Text(
-                          '${5 - i}',
-                          textAlign: TextAlign.right,
+                          lnum(5 - i),
+                          textAlign: TextAlign.end,
                           style: TextStyle(
                             fontSize: 12.sp,
                             color: AppColors.textPrimary,

@@ -15,6 +15,7 @@ import 'package:tastetogether/widgets/explore/dish_card.dart';
 import 'package:tastetogether/widgets/explore/nearby_tile.dart';
 import 'package:tastetogether/widgets/explore/resturant_card.dart';
 import 'package:tastetogether/widgets/common/section_header.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class Explore extends StatelessWidget {
   Explore({super.key});
@@ -45,7 +46,7 @@ class Explore extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: SearchTextField(
                   controller: controller.searchController,
-                  hintText: 'Search restaurants or dishes',
+                  hintText: l10n.searchRestaurantsOrDishes,
                   onSubmitted: (value) {
                     if (value.trim().isEmpty) return;
                     Get.to(() => SearchResults(query: value.trim()));
@@ -114,7 +115,7 @@ class Explore extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: controller.fetchExplore,
-                        child: const Text('Try again'),
+                        child: Text(l10n.tryAgain),
                       ),
                     ],
                   ),
@@ -124,7 +125,11 @@ class Explore extends StatelessWidget {
               // Category chips
               Obx(
                 () => ChipRow(
-                  labels: controller.categories.toList(),
+                  // Index 0 hamesha "All" hai (ViewModel mein sentinel); baqi API ke naam jaise aate hain
+                  labels: [
+                    for (var i = 0; i < controller.categories.length; i++)
+                      i == 0 ? l10n.all : controller.categories[i],
+                  ],
                   selectedIndex: controller.selectedCategory.value,
                   onSelected: controller.selectCategory,
                 ),
@@ -140,8 +145,8 @@ class Explore extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     child: SectionHeader(
-                      title: 'Popular restaurants',
-                      trailingText: 'See all',
+                      title: l10n.popularRestaurants,
+                      trailingText: l10n.seeAll,
                       onTrailingTap: () =>
                           Get.to(() => SearchResults(initialFilter: 2)),
                     ),
@@ -186,8 +191,8 @@ class Explore extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     child: SectionHeader(
-                      title: 'Trending dishes',
-                      trailingText: 'See all',
+                      title: l10n.trendingDishes,
+                      trailingText: l10n.seeAll,
                       onTrailingTap: () =>
                           Get.to(() => SearchResults(initialFilter: 1)),
                     ),
@@ -229,8 +234,8 @@ class Explore extends StatelessWidget {
                       vertical: 6.h,
                     ),
                     child: SectionHeader(
-                      title: 'Nearby',
-                      trailingText: 'See all',
+                      title: l10n.nearby,
+                      trailingText: l10n.seeAll,
                       onTrailingTap: () =>
                           Get.to(() => SearchResults(initialFilter: 2)),
                     ),

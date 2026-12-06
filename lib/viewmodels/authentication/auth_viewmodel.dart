@@ -14,6 +14,7 @@ import 'package:tastetogether/services/api_services/auth_service.dart';
 import 'package:tastetogether/views/authentication/login_view.dart';
 import 'package:tastetogether/views/authentication/welcomescreen.dart';
 import 'package:tastetogether/views/main_application/bottom_navbar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class AuthController extends GetxController {
   // Form keys
@@ -59,13 +60,13 @@ class AuthController extends GetxController {
   // Email validation
   String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required.';
+      return l10n.emailRequired;
     }
 
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Please enter a valid email address.';
+      return l10n.emailInvalid;
     }
 
     return null;
@@ -74,7 +75,7 @@ class AuthController extends GetxController {
   // Required field validation
   String? validateRequired(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required.';
+      return l10n.fieldRequired;
     }
 
     return null;
@@ -83,11 +84,11 @@ class AuthController extends GetxController {
   // Username validation
   String? validateUsername(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Username is required.';
+      return l10n.usernameRequired;
     }
 
     if (value.trim().length < 3) {
-      return 'Username must contain at least 3 characters.';
+      return l10n.usernameMinLength;
     }
 
     return null;
@@ -96,7 +97,7 @@ class AuthController extends GetxController {
   // Login password validation
   String? validateLoginPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required.';
+      return l10n.passwordRequired;
     }
 
     return null;
@@ -105,11 +106,11 @@ class AuthController extends GetxController {
   // New password validation
   String? validateNewPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required.';
+      return l10n.passwordRequired;
     }
 
     if (value.length < 8) {
-      return 'Password must contain at least 8 characters.';
+      return l10n.passwordMinLength;
     }
 
     return null;
@@ -118,7 +119,7 @@ class AuthController extends GetxController {
   // Reset token validation
   String? validateResetToken(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Reset token is required.';
+      return l10n.resetTokenRequired;
     }
 
     return null;
@@ -127,11 +128,11 @@ class AuthController extends GetxController {
   // Reset password confirmation validation
   String? validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password.';
+      return l10n.confirmPasswordPrompt;
     }
 
     if (value != resetPasswordController.text) {
-      return 'Passwords do not match.';
+      return l10n.passwordsDoNotMatch;
     }
 
     return null;
@@ -140,11 +141,11 @@ class AuthController extends GetxController {
   // Signup password confirmation validation
   String? validateSignupConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password.';
+      return l10n.confirmPasswordPrompt;
     }
 
     if (value != signupPasswordController.text) {
-      return 'Passwords do not match.';
+      return l10n.passwordsDoNotMatch;
     }
 
     return null;
@@ -161,7 +162,7 @@ class AuthController extends GetxController {
       );
 
       await startSession(response);
-      showSuccess('Login successful.');
+      showSuccess(l10n.loginSuccessful);
     });
   }
 
@@ -178,7 +179,7 @@ class AuthController extends GetxController {
       );
 
       await startSession(response);
-      showSuccess('Your account has been created successfully.');
+      showSuccess(l10n.accountCreated);
     });
   }
 
@@ -196,7 +197,7 @@ class AuthController extends GetxController {
       }
 
       isEmailSent.value = true;
-      showSuccess('Password reset instructions have been sent.');
+      showSuccess(l10n.resetInstructionsSent);
     });
   }
 
@@ -214,7 +215,7 @@ class AuthController extends GetxController {
 
       Get.offAll(() => LoginScreen());
 
-      showSuccess('Password updated successfully.');
+      showSuccess(l10n.passwordUpdated);
     });
   }
 
@@ -246,7 +247,7 @@ class AuthController extends GetxController {
       loggingOut = false;
     });
 
-    showError('Your session has expired. Please log in again.');
+    showError(l10n.sessionExpired);
   }
 
   // Execute an API operation with common error handling
@@ -260,9 +261,9 @@ class AuthController extends GetxController {
     } on ApiException catch (error) {
       showError(error.message);
     } on FormatException {
-      showError('Invalid server response. Please try again.');
+      showError(l10n.invalidServerResponse);
     } catch (_) {
-      showError('Something went wrong. Please try again.');
+      showError(l10n.somethingWentWrong);
     } finally {
       isLoading.value = false;
     }

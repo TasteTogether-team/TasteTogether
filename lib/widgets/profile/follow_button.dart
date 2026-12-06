@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../common/outlined_wide_button.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 
@@ -25,7 +26,7 @@ class FollowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (isFollowing) {
       return OutlinedWideButton(
-        label: 'Following',
+        label: l10n.following,
         icon: compact ? null : Icons.check_rounded,
         compact: compact,
         onPressed: onPressed,
@@ -40,7 +41,7 @@ class FollowButton extends StatelessWidget {
       ),
     );
     final label = Text(
-      'Follow',
+      l10n.follow,
       style: TextStyle(
         fontSize: compact ? 14.sp : 15.sp,
         fontWeight: FontWeight.w700,

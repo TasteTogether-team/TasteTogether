@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/models/user_activity/support_models.dart';
@@ -12,6 +11,7 @@ import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class HelpSupportScreen extends StatelessWidget {
@@ -21,12 +21,12 @@ class HelpSupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: 'Help and support',
+      title: l10n.helpAndSupport,
       children: [
         SizedBox(height: 8.h),
         buildSearchField(),
         SizedBox(height: 20.h),
-        const SectionLabel('Frequently asked'),
+        SectionLabel(l10n.frequentlyAsked),
         buildFaqList(),
         SizedBox(height: 24.h),
         const Spacer(),
@@ -46,13 +46,13 @@ class HelpSupportScreen extends StatelessWidget {
       onChanged: controller.onSearchChanged,
       textInputAction: TextInputAction.search,
       cursorColor: AppColors.primary,
-      style: GoogleFonts.dmSans(
+      style: appFont(
         fontSize: 16.sp,
         color: AppColors.textPrimary,
       ).copyWith(fontSize: 15.sp),
       decoration: InputDecoration(
-        hintText: 'Search help articles',
-        hintStyle: GoogleFonts.dmSans(
+        hintText: l10n.searchHelpArticles,
+        hintStyle: appFont(
           fontSize: 16.sp,
           color: AppColors.textMuted,
         ).copyWith(fontSize: 15.sp),
@@ -60,7 +60,7 @@ class HelpSupportScreen extends StatelessWidget {
         fillColor: AppColors.surface,
         contentPadding: EdgeInsets.symmetric(vertical: 14.h),
         prefixIcon: Padding(
-          padding: EdgeInsets.only(left: 14.w, right: 10.w),
+          padding: EdgeInsetsDirectional.only(start: 14.w, end: 10.w),
           child: Icon(Icons.search, size: 20.sp, color: AppColors.textMuted),
         ),
         prefixIconConstraints: const BoxConstraints(),
@@ -81,8 +81,8 @@ class HelpSupportScreen extends StatelessWidget {
         return Padding(
           padding: EdgeInsets.symmetric(vertical: 16.h),
           child: Text(
-            'No articles found.',
-            style: GoogleFonts.dmSans(
+            l10n.noArticlesFound,
+            style: appFont(
               fontSize: 13.sp,
               color: AppColors.textMuted,
             ),
@@ -119,7 +119,7 @@ class HelpSupportScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       faq.question,
-                      style: GoogleFonts.dmSans(
+                      style: appFont(
                         fontSize: 15.sp,
                         height: 21 / 15,
                         fontWeight: FontWeight.w500,
@@ -146,7 +146,7 @@ class HelpSupportScreen extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 14.h),
             child: Text(
               faq.answer,
-              style: GoogleFonts.dmSans(
+              style: appFont(
                 fontSize: 14.sp,
                 height: 21 / 14,
                 color: AppColors.textMuted,
@@ -168,8 +168,8 @@ class HelpSupportScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Still need help?',
-            style: GoogleFonts.dmSans(
+            l10n.stillNeedHelp,
+            style: appFont(
               fontSize: 16.sp,
               fontWeight: FontWeight.w500,
               color: AppColors.textPrimary,
@@ -179,8 +179,8 @@ class HelpSupportScreen extends StatelessWidget {
           // TODO(backend/support): this promise is copied from the design.
           // Make sure it matches the real support response time.
           Text(
-            'Our team replies within one working day.',
-            style: GoogleFonts.dmSans(
+            l10n.teamReplies,
+            style: appFont(
               fontSize: 14.sp,
               height: 21 / 14,
               color: AppColors.textMuted,
@@ -191,7 +191,7 @@ class HelpSupportScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: CustomButton(
-                  text: 'Contact us',
+                  text: l10n.contactUs,
                   icon: Icons.mail_outline,
                   height: 48,
                   fontSize: 15,
@@ -201,7 +201,7 @@ class HelpSupportScreen extends StatelessWidget {
               SizedBox(width: 10.w),
               Expanded(
                 child: CustomButton(
-                  text: 'Report a problem',
+                  text: l10n.reportProblem,
                   isOutlined: true,
                   height: 48,
                   fontSize: 15,

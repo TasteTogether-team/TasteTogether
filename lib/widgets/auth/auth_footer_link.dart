@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Bottom line such as: "Already have an account? Log in".
 /// Used on all four screens.
@@ -27,7 +27,7 @@ class AuthFooterLink extends StatelessWidget {
         children: [
           Text(
             question,
-            style: GoogleFonts.dmSans(
+            style: appFont(
               fontSize: 15.sp,
               color: AppColors.textMuted,
             ),

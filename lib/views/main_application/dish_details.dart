@@ -19,6 +19,7 @@ import 'package:tastetogether/widgets/common/outlined_wide_button.dart';
 import 'package:tastetogether/widgets/common/section_header.dart';
 import 'package:tastetogether/widgets/dish_details/rating_summary_card.dart';
 import 'package:tastetogether/widgets/reviews/review_card.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class DishDetails extends StatelessWidget {
   DishDetails({super.key, required this.dishId});
@@ -75,7 +76,7 @@ class DishDetails extends StatelessWidget {
     return SafeArea(
       child: Stack(
         children: [
-          Positioned(top: 8.h, left: 8.w, child: const AppBackButton()),
+          PositionedDirectional(top: 8.h, start: 8.w, child: const AppBackButton()),
           Center(
             child: failed
                 ? Padding(
@@ -93,7 +94,7 @@ class DishDetails extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () => controller.loadDishDetails(dishId),
-                          child: const Text('Try again'),
+                          child: Text(l10n.tryAgain),
                         ),
                       ],
                     ),
@@ -133,7 +134,7 @@ class DishDetails extends StatelessWidget {
 
             return HeroSheet(
               photoLabel: dish.name,
-              photoPrefix: 'Dish photo',
+              photoPrefix: l10n.dishPhoto,
               imageUrl: dish.photoUrl,
               isSaved: controller.isDishSaved(dish.id),
               onBack: Get.back,
@@ -147,7 +148,7 @@ class DishDetails extends StatelessWidget {
                       fontSize: 26.sp,
                       height: 32 / 26,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
+                      letterSpacing: tracking(-0.5),
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -246,8 +247,8 @@ class DishDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 24.h),
                     child: SectionHeader(
-                      title: 'Reviews of this dish',
-                      trailingText: '${dish.reviewCount}',
+                      title: l10n.reviewsOfThisDish,
+                      trailingText: lnum(dish.reviewCount),
                     ),
                   ),
                   // reviews: pehle 3, baqi "See all" mein
@@ -271,7 +272,7 @@ class DishDetails extends StatelessWidget {
                             : Text(
                                 controller.reviewsErrorMessage.value.isNotEmpty
                                     ? controller.reviewsErrorMessage.value
-                                    : 'No reviews yet. Be the first to rate this dish.',
+                                    : l10n.noReviewsYetDish,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 14.sp,
@@ -283,7 +284,7 @@ class DishDetails extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: 4.h),
                     child: OutlinedWideButton(
-                      label: 'See all ${dish.reviewCount} reviews',
+                      label: l10n.seeAllReviews(dish.reviewCount, lnum(dish.reviewCount)),
                       onPressed: () => Get.to(
                         () => AllReviews(
                           title: dish.name,
@@ -303,7 +304,7 @@ class DishDetails extends StatelessWidget {
       bottomNavigationBar: Obx(() {
         final dish = controller.dishDetails.value;
         return BottomActionBar(
-          label: 'Rate this dish',
+          label: l10n.rateThisDish,
           icon: Icons.edit_outlined,
           onPressed: () async {
             final created = await Get.to(

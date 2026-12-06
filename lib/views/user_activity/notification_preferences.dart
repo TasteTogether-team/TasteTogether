@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/utils/app_snack.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/viewmodels/user_activity/notification_viewmodel.dart';
 import 'package:tastetogether/widgets/common/preference_tile.dart';
 import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Notification preferences (Settings se khulti hai).
 ///
@@ -58,9 +58,9 @@ class NotificationPreferencesScreen extends StatelessWidget {
     if (!ok) {
       AppSnack.error(
         controller.errorMessage.value.isEmpty
-            ? 'Could not save your preferences.'
+            ? l10n.couldNotSavePreferences
             : controller.errorMessage.value,
-        title: 'Oops',
+        title: l10n.oops,
       );
     }
   }
@@ -68,13 +68,13 @@ class NotificationPreferencesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: 'Notification preferences',
+      title: l10n.notificationPreferences,
       children: [
         Padding(
           padding: EdgeInsets.only(top: 8.h),
           child: Text(
-            'Choose what you want to hear about. You can change this any time.',
-            style: GoogleFonts.dmSans(
+            l10n.chooseWhatToHear,
+            style: appFont(
               fontSize: 15.sp,
               height: 22 / 15,
               color: AppColors.textMuted,
@@ -101,7 +101,7 @@ class NotificationPreferencesScreen extends StatelessWidget {
                 children: [
                   Text(
                     controller.errorMessage.value.isEmpty
-                        ? 'Could not load your preferences.'
+                        ? l10n.couldNotLoadPreferences
                         : controller.errorMessage.value,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -111,7 +111,7 @@ class NotificationPreferencesScreen extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: controller.fetchNotificationPreferences,
-                    child: const Text('Try again'),
+                    child: Text(l10n.tryAgain),
                   ),
                 ],
               ),
@@ -125,35 +125,35 @@ class NotificationPreferencesScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.only(top: 20.h),
-                child: const SectionLabel('Push notifications'),
+                child: SectionLabel(l10n.pushNotifications),
               ),
               AppCard(
                 child: Column(
                   children: [
                     PreferenceTile(
-                      title: 'Likes',
-                      description: 'When someone likes your review',
+                      title: l10n.likes,
+                      description: l10n.whenLike,
                       value: push.likes,
                       onChanged: (v) => _change('push', 'likes', v),
                     ),
                     divider(),
                     PreferenceTile(
-                      title: 'Comments',
-                      description: 'When someone comments on your review',
+                      title: l10n.comments,
+                      description: l10n.whenComment,
                       value: push.comments,
                       onChanged: (v) => _change('push', 'comments', v),
                     ),
                     divider(),
                     PreferenceTile(
-                      title: 'New followers',
-                      description: 'When someone starts following you',
+                      title: l10n.newFollowers,
+                      description: l10n.whenFollow,
                       value: push.follows,
                       onChanged: (v) => _change('push', 'follows', v),
                     ),
                     divider(),
                     PreferenceTile(
-                      title: 'Saves',
-                      description: 'When someone saves your review',
+                      title: l10n.saves,
+                      description: l10n.whenSave,
                       value: push.saves,
                       onChanged: (v) => _change('push', 'saves', v),
                     ),
@@ -163,21 +163,21 @@ class NotificationPreferencesScreen extends StatelessWidget {
 
               Padding(
                 padding: EdgeInsets.only(top: 16.h),
-                child: const SectionLabel('Email'),
+                child: SectionLabel(l10n.email),
               ),
               AppCard(
                 child: Column(
                   children: [
                     PreferenceTile(
-                      title: 'Weekly digest',
-                      description: 'Top reviews from people you follow',
+                      title: l10n.weeklyDigest,
+                      description: l10n.topReviewsFromFollowed,
                       value: email.digest,
                       onChanged: (v) => _change('email', 'digest', v),
                     ),
                     divider(),
                     PreferenceTile(
-                      title: 'Tips and updates',
-                      description: 'News about new features',
+                      title: l10n.tipsAndUpdates,
+                      description: l10n.newsAboutFeatures,
                       value: email.tips,
                       onChanged: (v) => _change('email', 'tips', v),
                     ),

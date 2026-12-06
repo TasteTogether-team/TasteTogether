@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/main_application/feedapimodels/homefeed_model.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/homefeed_service.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class HomeFeedViewModel extends GetxController {
@@ -57,7 +58,7 @@ class HomeFeedViewModel extends GetxController {
       errorMessage.value = e.message;
     } catch (e) {
       reviews.clear();
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
     } finally {
       isLoading.value = false;
     }
@@ -96,7 +97,7 @@ class HomeFeedViewModel extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (e) {
-      errorMessage.value = 'Unable to load more reviews.';
+      errorMessage.value = l10n.unableToLoadMoreReviews;
     } finally {
       isLoadingMore.value = false;
     }

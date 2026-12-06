@@ -12,6 +12,7 @@ import 'package:tastetogether/services/fcm/fcm_sender.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_viewmodel.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
 import 'package:tastetogether/viewmodels/user_activity/saved_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Home feed screen ka controller: tabs, Community chips aur like / save (dish).
 /// Posts API wale HomeFeedViewModel se aati hain (har tab ka apna).
@@ -46,7 +47,7 @@ class TabbarViewModel extends GetxController
 
   /// Community tab ke upar ki chips. Ek waqt mein ek select, shuru mein Trending.
   /// (Nearby / Top rated hata diye: unka data API se nahi aata.)
-  static const List<String> communityFilters = ['Trending', 'New'];
+  static List<String> get communityFilters => [l10n.trending, l10n.newLabel];
 
   final RxInt communityFilter = 0.obs;
 
@@ -151,8 +152,8 @@ class TabbarViewModel extends GetxController
       // API fail: pehle wali halat
       updatePost(id, (p) => p.copyWith(isLiked: wasLiked, likes: oldLikes));
       AppSnack.error(
-        e is ApiException ? e.message : 'Could not update your like.',
-        title: 'Oops',
+        e is ApiException ? e.message : l10n.couldNotUpdateLike,
+        title: l10n.oops,
       );
     } finally {
       _likeInFlight.remove(id);
@@ -175,7 +176,7 @@ class TabbarViewModel extends GetxController
     final dishId = post?.dishId ?? '';
     if (post == null) return;
     if (dishId.isEmpty) {
-      AppSnack.info('This post has no dish to save.', title: 'Save');
+      AppSnack.info(l10n.noDishToSave, title: l10n.save);
       return;
     }
     if (_saveInFlight.contains(dishId)) return;
@@ -204,8 +205,8 @@ class TabbarViewModel extends GetxController
     } catch (e) {
       store.setDish(dishId, wasSaved);
       AppSnack.error(
-        e is ApiException ? e.message : 'Could not update your saved dishes.',
-        title: 'Oops',
+        e is ApiException ? e.message : l10n.couldNotUpdateSavedDishes,
+        title: l10n.oops,
       );
     } finally {
       _saveInFlight.remove(dishId);
@@ -319,7 +320,7 @@ class TabbarViewModel extends GetxController
           ? _following.errorMessage.value
           : _community.errorMessage.value;
       if (error.isNotEmpty) {
-        AppSnack.error(error, title: 'Oops');
+        AppSnack.error(error, title: l10n.oops);
       }
     } finally {
       isLoading.value = false;

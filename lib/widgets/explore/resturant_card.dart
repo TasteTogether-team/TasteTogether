@@ -6,6 +6,7 @@ import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class RestaurantCard extends StatelessWidget {
@@ -84,7 +85,7 @@ class RestaurantCard extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         Text(
-                          restaurant.avgRating.toStringAsFixed(1),
+                          lnum(restaurant.avgRating.toStringAsFixed(1)),
                           style: TextStyle(
                             fontSize: 13.sp,
                             fontWeight: FontWeight.w700,
@@ -93,7 +94,7 @@ class RestaurantCard extends StatelessWidget {
                         ),
                         Flexible(
                           child: Text(
-                            '(${restaurant.reviewCount} reviews)',
+                            '(${reviewsText(restaurant.reviewCount)})',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

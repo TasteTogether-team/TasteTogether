@@ -66,14 +66,14 @@ class HeroSheet extends StatelessWidget {
         ),
 
         // back + save
-        Positioned(
+        PositionedDirectional(
           top: topInset + 8.h,
-          left: 16.w,
+          start: 16.w,
           child: CircleButton(icon: Icons.arrow_back_rounded, onTap: onBack),
         ),
-        Positioned(
+        PositionedDirectional(
           top: topInset + 8.h,
-          right: 16.w,
+          end: 16.w,
           child: CircleButton(
             icon: isSaved ? Icons.bookmark : Icons.bookmark_border_rounded,
             onTap: onSave,

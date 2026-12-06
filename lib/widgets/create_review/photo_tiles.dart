@@ -5,6 +5,7 @@ import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Select ki hui photo + remove button
 class SelectedPhotoTile extends StatelessWidget {
@@ -31,9 +32,9 @@ class SelectedPhotoTile extends StatelessWidget {
               child: Image.file(File(path), fit: BoxFit.cover),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             top: -8.r,
-            right: -8.r,
+            end: -8.r,
             child: GestureDetector(
               onTap: onRemove,
               child: Container(
@@ -79,7 +80,7 @@ class AddPhotoTile extends StatelessWidget {
                 color: AppColors.primaryDeep,
               ),
               Text(
-                'Add photo',
+                l10n.addPhoto,
                 style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,

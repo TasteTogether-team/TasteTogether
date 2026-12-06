@@ -1,9 +1,9 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 /// Shared frame of Edit Profile, Settings and Help and support:
@@ -53,10 +53,10 @@ class AppPageLayout extends StatelessWidget {
                           SizedBox(width: 4.w),
                           Text(
                             title,
-                            style: GoogleFonts.dmSans(
+                            style: appFont(
                               fontSize: 20.sp,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2.sp,
+                              letterSpacing: tracking(-0.2.sp),
                               color: AppColors.textPrimary,
                             ),
                           ),

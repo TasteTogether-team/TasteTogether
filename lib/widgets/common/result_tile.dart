@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Photo + naam + subtitle + rating wali card row.
 /// Search results aur Saved places dono yehi use karte hain:
@@ -43,7 +44,7 @@ class ResultTile extends StatelessWidget {
       ),
       child: Padding(
         // trailing button ho to right padding 4 (design), warna 10
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           10.r,
           10.r,
           trailing == null ? 10.r : 4.r,
@@ -93,7 +94,7 @@ class ResultTile extends StatelessWidget {
                           if (badge != null)
                             // Align: badge sirf text jitna chaudha rahe
                             Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Container(
                                 constraints: BoxConstraints(minHeight: 20.h),
                                 padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -144,7 +145,7 @@ class ResultTile extends StatelessWidget {
                                 color: AppColors.primary,
                               ),
                               Text(
-                                rating.toStringAsFixed(1),
+                                lnum(rating.toStringAsFixed(1)),
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w700,

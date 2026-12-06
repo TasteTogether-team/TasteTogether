@@ -1,6 +1,7 @@
 import 'package:tastetogether/models/main_application/dishesapimodels/trending_dishes_model.dart';
 import 'package:tastetogether/models/main_application/resturantapimodels/resturant_list_model.dart';
 import 'package:tastetogether/models/main_application/searchapimodel/search_model.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 /// Search screen ki ek row. API ke Search / Restaurant models ko aik shakal
@@ -25,7 +26,7 @@ class SearchResult {
   final int reviewCount;
   final String? photoUrl;
 
-  String get countLabel => '($reviewCount)';
+  String get countLabel => '(${lnum(reviewCount)})';
 
   static String _restaurantSubtitle(String cuisine, String neighborhood) =>
       neighborhood.isEmpty ? cuisine : '$cuisine · $neighborhood';

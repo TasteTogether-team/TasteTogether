@@ -1,3 +1,5 @@
+import 'package:tastetogether/l10n/l10n_helpers.dart';
+
 /// Filters sheet ke select kiye hue options (sirf UI state, API model nahi)
 class SearchFilters {
   const SearchFilters({
@@ -11,10 +13,7 @@ class SearchFilters {
   /// 0 = Any
   final double minRating;
 
-  static const List<String> sortOptions = [
-    'Best match',
-    'Top rated',
-  ];
+  static List<String> get sortOptions => [l10n.sortBestMatch, l10n.sortTopRated];
 
   SearchFilters copyWith({int? sort, double? minRating}) {
     return SearchFilters(

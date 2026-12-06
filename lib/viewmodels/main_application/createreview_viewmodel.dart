@@ -12,6 +12,7 @@ import 'package:tastetogether/services/api_services/search_service.dart';
 import 'package:tastetogether/services/api_services/restaurant_service.dart';
 import 'package:tastetogether/services/api_services/review_service.dart';
 import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class CreateReviewViewModel extends GetxController {
   CreateReviewViewModel({
@@ -76,17 +77,17 @@ class CreateReviewViewModel extends GetxController {
   String get ratingLabel {
     switch (rating.value) {
       case 1:
-        return 'Poor';
+        return l10n.ratingPoor;
       case 2:
-        return 'Fair';
+        return l10n.ratingFair;
       case 3:
-        return 'Good';
+        return l10n.ratingGood;
       case 4:
-        return 'Very good';
+        return l10n.ratingVeryGood;
       case 5:
-        return 'Excellent';
+        return l10n.ratingExcellent;
       default:
-        return 'Select a rating';
+        return l10n.selectARating;
     }
   }
 
@@ -170,7 +171,7 @@ class CreateReviewViewModel extends GetxController {
 
         debugPrint('[CreateReview] search error: $e');
         restaurantResults.clear();
-        searchError.value = 'Unable to search restaurants.';
+        searchError.value = l10n.unableToSearchRestaurants;
       } finally {
         if (requestId == _searchRequestId) {
           isSearchingRestaurants.value = false;
@@ -233,7 +234,7 @@ class CreateReviewViewModel extends GetxController {
     } catch (e) {
       debugPrint('[CreateReview] dishes error: $e');
       if (selectedRestaurantId.value == id) {
-        dishError.value = 'Unable to load restaurant dishes.';
+        dishError.value = l10n.unableToLoadDishes;
       }
     } finally {
       if (selectedRestaurantId.value == id) {
@@ -282,7 +283,7 @@ class CreateReviewViewModel extends GetxController {
     // Sirf tab reject karo jab dish par ID maujood ho aur dusre restaurant ki ho.
     if (dish.restaurantId.isNotEmpty &&
         dish.restaurantId != selectedRestaurantId.value) {
-      dishError.value = 'Select a dish from the selected restaurant.';
+      dishError.value = l10n.selectDishFromRestaurant;
       return;
     }
 
@@ -309,8 +310,8 @@ class CreateReviewViewModel extends GetxController {
       }
     } catch (_) {
       AppSnack.error(
-        'Unable to select photo.',
-        title: 'Photo',
+        l10n.unableToSelectPhoto,
+        title: l10n.photo,
         position: SnackPosition.TOP,
       );
     }
@@ -357,19 +358,19 @@ class CreateReviewViewModel extends GetxController {
       Get.back(result: result);
 
       AppSnack.success(
-        'Your review has been published successfully.',
-        title: 'Review published',
+        l10n.reviewPublishedSuccess,
+        title: l10n.reviewPublished,
         position: SnackPosition.TOP,
       );
     } on ApiException catch (e) {
       errorMessage.value = e.message;
       AppSnack.error(
         e.message,
-        title: 'Unable to publish review',
+        title: l10n.unableToPublishReview,
         position: SnackPosition.TOP,
       );
     } catch (_) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       AppSnack.error(errorMessage.value, position: SnackPosition.TOP);
     } finally {
       isSubmitting.value = false;
