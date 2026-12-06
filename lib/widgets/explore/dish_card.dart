@@ -6,6 +6,7 @@ import 'package:tastetogether/models/main_application/feedapimodels/explorefeed_
 import 'package:tastetogether/theme/appcolors.dart';
 
 import '../home_feed/photo_placeholder.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class DishCard extends StatelessWidget {
   final ExploreDishModel dish;
@@ -78,7 +79,7 @@ class DishCard extends StatelessWidget {
               children: [
                 Icon(Icons.star_rounded, size: 12.r, color: AppColors.primary),
                 Text(
-                  dish.avgRating.toStringAsFixed(1),
+                  lnum(dish.avgRating.toStringAsFixed(1)),
                   style: TextStyle(
                     fontSize: 12.sp,
                     height: 16 / 12,

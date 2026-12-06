@@ -1,5 +1,7 @@
 import 'dart:ui' show Color;
 
+import 'package:tastetogether/l10n/l10n_helpers.dart';
+
 /// "2026-11-20T05:21:26.950Z" -> "2h ago", "3d ago" (feed card par time).
 /// Parse na ho sake to khali string.
 String formatTimeAgo(String? isoDate) {
@@ -7,13 +9,13 @@ String formatTimeAgo(String? isoDate) {
   if (date == null) return '';
 
   final diff = DateTime.now().difference(date.toLocal());
-  if (diff.inMinutes < 1) return 'now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays < 7) return '${diff.inDays}d ago';
-  if (diff.inDays < 30) return '${diff.inDays ~/ 7}w ago';
-  if (diff.inDays < 365) return '${diff.inDays ~/ 30}mo ago';
-  return '${diff.inDays ~/ 365}y ago';
+  if (diff.inMinutes < 1) return l10n.timeNow;
+  if (diff.inMinutes < 60) return l10n.timeMinutesAgo(lnum(diff.inMinutes));
+  if (diff.inHours < 24) return l10n.timeHoursAgo(lnum(diff.inHours));
+  if (diff.inDays < 7) return l10n.timeDaysAgo(lnum(diff.inDays));
+  if (diff.inDays < 30) return l10n.timeWeeksAgo(lnum(diff.inDays ~/ 7));
+  if (diff.inDays < 365) return l10n.timeMonthsAgo(lnum(diff.inDays ~/ 30));
+  return l10n.timeYearsAgo(lnum(diff.inDays ~/ 365));
 }
 
 /// "#C96E5E" -> Color. Hex galat ya null ho to fallback.
@@ -53,7 +55,7 @@ String compactCount(int n) {
     return t.endsWith('.0') ? t.substring(0, t.length - 2) : t;
   }
 
-  if (n >= 1000000) return '${trim(n / 1000000)}M';
-  if (n >= 1000) return '${trim(n / 1000)}K';
-  return '$n';
+  if (n >= 1000000) return l10n.compactMillions(lnum(trim(n / 1000000)));
+  if (n >= 1000) return l10n.compactThousands(lnum(trim(n / 1000)));
+  return lnum(n);
 }

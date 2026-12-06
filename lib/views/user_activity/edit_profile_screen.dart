@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:tastetogether/viewmodels/user_activity/edit_profile_controller.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
 import 'package:tastetogether/widgets/common/custom_text_field.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 class EditProfileScreen extends StatelessWidget {
@@ -19,7 +19,7 @@ class EditProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: 'Edit Profile',
+      title: l10n.editProfileTitle,
       children: [
         SizedBox(height: 12.h),
 
@@ -36,8 +36,8 @@ class EditProfileScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 12.w),
                 ),
                 child: Text(
-                  'Change profile photo',
-                  style: GoogleFonts.dmSans(
+                  l10n.changeProfilePhoto,
+                  style: appFont(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.primaryDeep,
@@ -54,8 +54,8 @@ class EditProfileScreen extends StatelessWidget {
           child: Column(
             children: [
               CustomTextField(
-                label: 'Full name',
-                hint: 'Your full name',
+                label: l10n.fullName,
+                hint: l10n.fullNameHint,
                 prefixIcon: Icons.person_outline,
                 controller: controller.nameController,
                 validator: controller.validateName,
@@ -64,7 +64,7 @@ class EditProfileScreen extends StatelessWidget {
               ),
               SizedBox(height: 16.h),
               CustomTextField(
-                label: 'Username',
+                label: l10n.username,
                 hint: 'choose_a_username',
                 prefixIcon: Icons.alternate_email,
                 controller: controller.usernameController,
@@ -77,24 +77,24 @@ class EditProfileScreen extends StatelessWidget {
               Stack(
                 children: [
                   CustomTextField(
-                    label: 'Bio',
-                    hint: 'Write a short bio',
+                    label: l10n.bio,
+                    hint: l10n.bioHint,
                     controller: controller.bioController,
                     maxLines: 3,
                     maxLength: EditProfileController.bioMaxLength,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,
                   ),
-                  Positioned(
-                    right: 14.w,
+                  PositionedDirectional(
+                    end: 14.w,
                     bottom: 8.h,
                     // Rebuilds only this Text every time the bio text changes.
                     child: ValueListenableBuilder<TextEditingValue>(
                       valueListenable: controller.bioController,
                       builder: (context, value, child) {
                         return Text(
-                          '${value.text.length} / ${EditProfileController.bioMaxLength}',
-                          style: GoogleFonts.dmSans(
+                          '${lnum(value.text.length)} / ${lnum(EditProfileController.bioMaxLength)}',
+                          style: appFont(
                             fontSize: 12.sp,
                             color: AppColors.textMuted,
                           ),
@@ -112,7 +112,7 @@ class EditProfileScreen extends StatelessWidget {
         const Spacer(),
         Obx(
           () => CustomButton(
-            text: 'Save changes',
+            text: l10n.saveChanges,
             isLoading: controller.isLoading.value,
             onPressed: controller.saveProfile,
           ),
@@ -161,7 +161,7 @@ class EditProfileScreen extends StatelessWidget {
                         }
                         return Text(
                           initials,
-                          style: GoogleFonts.dmSans(
+                          style: appFont(
                             fontSize: 36.sp,
                             fontWeight: FontWeight.w700,
                             color: AppColors.surface,
@@ -171,8 +171,8 @@ class EditProfileScreen extends StatelessWidget {
                     ),
             );
           }),
-          Positioned(
-            right: -2.w,
+          PositionedDirectional(
+            end: -2.w,
             bottom: -2.w,
             child: GestureDetector(
               onTap: controller.pickPhoto,

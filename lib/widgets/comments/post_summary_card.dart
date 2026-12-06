@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/models/main_application/post_models.dart';
 
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Comments ke upar wala "amina.eats reviewed Charred Lamb Kofta" card
 class PostSummaryCard extends StatelessWidget {
@@ -41,8 +42,9 @@ class PostSummaryCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(text: post.username, style: bold),
-                      const TextSpan(text: ' reviewed '),
+                      TextSpan(text: l10n.reviewedMiddle),
                       TextSpan(text: post.dishName, style: bold),
+                      TextSpan(text: l10n.reviewedEnd),
                     ],
                   ),
                   style: TextStyle(
@@ -63,7 +65,7 @@ class PostSummaryCard extends StatelessWidget {
             children: [
               Icon(Icons.star_rounded, size: 14.r, color: AppColors.primary),
               Text(
-                post.rating.toStringAsFixed(1),
+                lnum(post.rating.toStringAsFixed(1)),
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w700,

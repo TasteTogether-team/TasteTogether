@@ -12,6 +12,7 @@ import 'package:tastetogether/widgets/common/empty_state.dart';
 import 'package:tastetogether/widgets/explore/custom_searchfield.dart';
 import 'package:tastetogether/widgets/home_feed/tabbar.dart';
 import 'package:tastetogether/widgets/profile/person_tile.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 18 · Followers / Following (profile ke stats par tap se khulti hai)
 class Followers extends StatelessWidget {
@@ -38,7 +39,7 @@ class Followers extends StatelessWidget {
             style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              letterSpacing: tracking(-0.2),
             ),
           ),
         ),
@@ -48,12 +49,16 @@ class Followers extends StatelessWidget {
           // 2 barabar tabs (design: flex 1 + flex 1)
           Obx(() {
             final user = controller.user.viewedUser.value;
+            final followerCount = controller.user.followerCountOf(
+              userId,
+              fallback: user?.followerCount ?? 0,
+            );
             return AppTabBar(
               isScrollable: false,
               controller: controller.tabController,
               tabs: [
-                '${compactCount(controller.user.followerCountOf(userId, fallback: user?.followerCount ?? 0))} Followers',
-                '${compactCount(user?.followingCount ?? 0)} Following',
+                l10n.followersCount(followerCount, compactCount(followerCount)),
+                l10n.followingCountLabel(compactCount(user?.followingCount ?? 0)),
               ],
             );
           }),
@@ -62,8 +67,8 @@ class Followers extends StatelessWidget {
             child: Obx(
               () => SearchTextField(
                 hintText: controller.currentTab.value == 0
-                    ? 'Search followers'
-                    : 'Search following',
+                    ? l10n.searchFollowers
+                    : l10n.searchFollowing,
                 controller: controller.searchController,
                 onChanged: controller.search,
                 prefixIcon: Icon(
@@ -98,7 +103,7 @@ class Followers extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: controller.reload,
-                        child: const Text('Try again'),
+                        child: Text(l10n.tryAgain),
                       ),
                     ],
                   ),
@@ -108,9 +113,9 @@ class Followers extends StatelessWidget {
                 return SingleChildScrollView(
                   child: EmptyState(
                     icon: Icons.search_off_rounded,
-                    title: 'No results',
-                    message: 'Try a different name or username.',
-                    actionLabel: 'Clear search',
+                    title: l10n.noResults,
+                    message: l10n.tryDifferentName,
+                    actionLabel: l10n.clearSearch,
                     onAction: controller.clearSearch,
                   ),
                 );

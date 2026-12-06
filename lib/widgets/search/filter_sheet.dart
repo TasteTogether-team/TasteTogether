@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:tastetogether/models/main_application/search_filters_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 import 'package:tastetogether/widgets/common/chip_row.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 
 
@@ -37,7 +38,8 @@ class FilterSheet extends StatefulWidget {
 
 class FilterSheetState extends State<FilterSheet> {
   static const ratings = [0.0, 4.0, 4.5, 4.8];
-  static const ratingLabels = ['Any', '4.0+', '4.5+', '4.8+'];
+  static List<String> get ratingLabels =>
+      [l10n.any, lnum('4.0+'), lnum('4.5+'), lnum('4.8+')];
 
   late SearchFilters draft = widget.initial;
 
@@ -82,11 +84,11 @@ class FilterSheetState extends State<FilterSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    widget.sortOnly ? 'Sort by' : 'Filters',
+                    widget.sortOnly ? l10n.sortBy : l10n.filters,
                     style: TextStyle(
                       fontSize: 20.sp,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
+                      letterSpacing: tracking(-0.2),
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -98,7 +100,7 @@ class FilterSheetState extends State<FilterSheet> {
                         : const SearchFilters(),
                   ),
                   child: Text(
-                    'Reset',
+                    l10n.reset,
                     style: TextStyle(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
@@ -108,7 +110,7 @@ class FilterSheetState extends State<FilterSheet> {
               ],
             ),
             section(
-              'Sort by',
+              l10n.sortBy,
               ChipRow(
                 padding: EdgeInsets.zero,
                 labels: SearchFilters.sortOptions,
@@ -119,7 +121,7 @@ class FilterSheetState extends State<FilterSheet> {
             ),
             if (!widget.sortOnly) ...[
               section(
-                'Minimum rating',
+                l10n.minimumRating,
                 ChipRow(
                   padding: EdgeInsets.zero,
                   labels: ratingLabels,
@@ -133,7 +135,7 @@ class FilterSheetState extends State<FilterSheet> {
             FilledButton(
               onPressed: () => Get.back(result: draft),
               child: Text(
-                'Apply',
+                l10n.apply,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w700),
               ),
             ),

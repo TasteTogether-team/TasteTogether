@@ -2,12 +2,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class PhotoPlaceholder extends StatelessWidget {
   const PhotoPlaceholder({
     super.key,
     this.label,
-    this.labelPrefix = 'Photo',
+    this.labelPrefix,
     this.imageUrl,
     this.placeholderColor, // default: AppColors.photoPlaceholder2 (#DCC5B3), photoHolder() mein
     this.iconSize = 28,
@@ -16,7 +17,7 @@ class PhotoPlaceholder extends StatelessWidget {
   });
 
   final String? label; // null ho to sirf prefix likha aata hai
-  final String labelPrefix; // e.g. 'Photo', 'Cover photo', 'Dish photo'
+  final String? labelPrefix; // e.g. 'Photo', 'Cover photo', 'Dish photo'
   final String? imageUrl;
   final Color? placeholderColor;
   final double iconSize;
@@ -39,7 +40,8 @@ class PhotoPlaceholder extends StatelessWidget {
   }
 
   Widget photoHolder() {
-    final text = label == null ? labelPrefix : '$labelPrefix · $label';
+    final prefix = labelPrefix ?? l10n.photo;
+    final text = label == null ? prefix : '$prefix · $label';
     return Container(
       color: placeholderColor ?? AppColors.photoPlaceholder2,
       child: Column(

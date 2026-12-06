@@ -7,6 +7,7 @@ import 'package:tastetogether/utils/helpers.dart';
 import 'package:tastetogether/theme/appcolors.dart';
 
 import 'package:tastetogether/widgets/common/user_avatar.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Avatar + 3 stats (Reviews / Followers / Following) + naam + bio.
 /// Profile aur Other user's profile dono yehi use karte hain.
@@ -74,16 +75,16 @@ class ProfileSummary extends StatelessWidget {
                 children: [
                   Stat(
                     value: compactCount(profile.reviewCount),
-                    label: 'Reviews',
+                    label: l10n.reviews,
                   ),
                   Stat(
                     value: compactCount(followerCount ?? profile.followerCount),
-                    label: 'Followers',
+                    label: l10n.followers,
                     onTap: onFollowersTap,
                   ),
                   Stat(
                     value: compactCount(profile.followingCount),
-                    label: 'Following',
+                    label: l10n.following,
                     onTap: onFollowingTap,
                   ),
                 ],
@@ -107,7 +108,7 @@ class ProfileSummary extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(top: 2.h),
             child: Text(
-              bioWithLabel ? 'Bio : ${profile.bio.trim()}' : profile.bio,
+              bioWithLabel ? l10n.bioLine(profile.bio.trim()) : profile.bio,
               style: TextStyle(
                 fontSize: 14.sp,
                 height: 21 / 14,

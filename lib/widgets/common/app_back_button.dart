@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// AppBar ke leading mein lagne wala back arrow
 class AppBackButton extends StatelessWidget {
@@ -10,7 +11,7 @@ class AppBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: 'Back',
+      tooltip: l10n.back,
       onPressed: Get.back,
       icon: Icon(Icons.arrow_back_rounded, size: 24.r),
     );

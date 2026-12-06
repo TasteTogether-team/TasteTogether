@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Neeche se aane wali "Are you sure?" sheet (Block confirm, Mute confirm).
 /// Design: title 22 bold, message 15 muted, bara terracotta button, neeche Cancel.
@@ -13,13 +14,13 @@ class ConfirmSheet extends StatelessWidget {
     required this.message,
     required this.confirmLabel,
     required this.onConfirm,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel,
   });
 
   final String title;
   final String message;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
 
   /// Confirm dabane par pehle sheet band hoti hai, phir ye chalta hai
   final VoidCallback onConfirm;
@@ -29,7 +30,7 @@ class ConfirmSheet extends StatelessWidget {
     required String message,
     required String confirmLabel,
     required VoidCallback onConfirm,
-    String cancelLabel = 'Cancel',
+    String? cancelLabel,
   }) {
     return Get.bottomSheet(
       ConfirmSheet(
@@ -111,7 +112,7 @@ class ConfirmSheet extends StatelessWidget {
                   ),
                   shape: buttonShape,
                 ),
-                child: Text(cancelLabel, style: labelStyle),
+                child: Text(cancelLabel ?? l10n.cancel, style: labelStyle),
               ),
             ),
           ],

@@ -12,7 +12,6 @@ class Post {
     required this.initials,
     required this.restaurant,
     required this.restaurantId,
-    required this.timeAgo,
     required this.dishName,
     required this.rating,
     required this.review,
@@ -34,7 +33,9 @@ class Post {
   final String restaurant;
   final String restaurantId;
   final String? dishId;
-  final String timeAgo;
+  /// "2h ago" / "۲ گھنٹے پہلے": createdAt se, language ke hisaab se har baar bante hain
+  String get timeAgo => formatTimeAgo(createdAt?.toIso8601String());
+
   final String dishName;
   final double rating;
   final String review;
@@ -69,7 +70,6 @@ class Post {
       restaurant: r.restaurant.name,
       restaurantId: r.restaurantId,
       dishId: r.dishId,
-      timeAgo: formatTimeAgo(r.createdAt?.toIso8601String()),
       dishName: r.dish?.name ?? '',
       rating: r.rating.toDouble(),
       review: r.text,
@@ -100,7 +100,6 @@ class Post {
       restaurant: r.restaurant.name,
       restaurantId: r.restaurantId,
       dishId: r.dishId.isEmpty ? null : r.dishId,
-      timeAgo: formatTimeAgo(r.createdAt.toIso8601String()),
       dishName: r.dish.name,
       rating: r.rating.toDouble(),
       review: r.text,
@@ -123,7 +122,6 @@ class Post {
     restaurant: restaurant,
     restaurantId: restaurantId,
     dishId: dishId,
-    timeAgo: timeAgo,
     dishName: dishName,
     rating: rating,
     review: review,

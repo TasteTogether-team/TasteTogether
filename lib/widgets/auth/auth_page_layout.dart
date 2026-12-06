@@ -38,11 +38,11 @@ class AuthPageLayout extends StatelessWidget {
                     SizedBox(
                       height: 56.h,
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: IconButton(
                           onPressed: onBack ?? () => Get.back(),
                           padding: EdgeInsets.zero,
-                          alignment: Alignment.centerLeft,
+                          alignment: AlignmentDirectional.centerStart,
                           constraints: BoxConstraints(
                             minWidth: 44.w,
                             minHeight: 44.h,

@@ -15,6 +15,7 @@ import 'package:tastetogether/widgets/common/nav_card.dart';
 import 'package:tastetogether/widgets/common/outlined_wide_button.dart';
 import 'package:tastetogether/widgets/profile/profile_summary.dart';
 import 'package:tastetogether/widgets/profile/reviews_section.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 09 · User Profile (bottom navbar ka 5th tab)
 class Profile extends StatelessWidget {
@@ -61,7 +62,7 @@ class Profile extends StatelessWidget {
                         await controller.loadUserReviews(otherUserId: id);
                       }
                     },
-                    child: const Text('Try again'),
+                    child: Text(l10n.tryAgain),
                   ),
                 ],
               ),
@@ -81,7 +82,7 @@ class Profile extends StatelessWidget {
           // Username upar nahi dikhana (full name neeche summary mein hai)
           actions: [
             IconButton(
-              tooltip: 'Settings',
+              tooltip: l10n.settings,
               onPressed: () => Get.to(() => SettingsScreen()),
               icon: Icon(Icons.settings_outlined, size: 24.r),
             ),
@@ -137,7 +138,7 @@ class Profile extends StatelessWidget {
                                   top: 4.h,
                                 ), // 12 + 4 = 16
                                 child: OutlinedWideButton(
-                                  label: 'Edit Profile',
+                                  label: l10n.editProfileTitle,
                                   onPressed: () =>
                                       Get.to(() => EditProfileScreen()),
                                 ),
@@ -145,9 +146,12 @@ class Profile extends StatelessWidget {
                               Obx(
                                 () => NavCard(
                                   icon: Icons.bookmark_border_rounded,
-                                  title: 'Saved places',
+                                  title: l10n.savedPlaces,
                                   subtitle:
-                                      '${Get.find<SavedViewModel>().places.length} restaurants and dishes',
+                                      l10n.savedItemsCount(
+                                        Get.find<SavedViewModel>().places.length,
+                                        lnum(Get.find<SavedViewModel>().places.length),
+                                      ),
                                   // Saved bottom navbar ka 4th tab hai
                                   onTap: () => Get.find<BottomNavbarViewModel>()
                                       .changeIndex(3),
@@ -159,7 +163,7 @@ class Profile extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(top: 12.h),
                           child: ReviewsSection(
-                            label: 'My reviews',
+                            label: l10n.myReviews,
                             reviews: controller.userReviews.toList(),
                             onTap: (review) => Get.to(
                               () => review.dishId != null

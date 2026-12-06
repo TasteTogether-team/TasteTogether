@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class AppTheme {
   
@@ -26,7 +26,7 @@ class AppTheme {
         surfaceTint: Colors.transparent,
       ),
 
-      textTheme: GoogleFonts.dmSansTextTheme(
+      textTheme: appTextTheme(
         ThemeData.light().textTheme,
       ).apply(
         bodyColor: const Color(0xFF292929),
@@ -39,7 +39,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.dmSans(
+        titleTextStyle: appFont(
           fontSize: 18.sp,
           fontWeight: FontWeight.w700,
           color: const Color(0xFF292929),
@@ -120,7 +120,7 @@ class AppTheme {
         surfaceTint: Colors.transparent,
       ),
 
-      textTheme: GoogleFonts.dmSansTextTheme(
+      textTheme: appTextTheme(
         ThemeData.dark().textTheme,
       ).apply(
         bodyColor: const Color(0xFFF8F7F4),
@@ -133,7 +133,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: GoogleFonts.dmSans(
+        titleTextStyle: appFont(
           fontSize: 18.sp,
           fontWeight: FontWeight.w700,
           color: const Color(0xFFF8F7F4),

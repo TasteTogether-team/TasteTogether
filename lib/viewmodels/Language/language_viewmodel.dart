@@ -2,30 +2,36 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:tastetogether/utils/localization/app_language.dart';
 
-/// Selected app language. Saved in GetStorage, same way as ThemeController.
-/// First launch (nothing saved) = English.
+/// App ki language (English / Urdu). ThemeController ki tarah GetStorage mein
+/// save hoti hai. Pehli baar app khule to hamesha English (phone ki language nahi).
 class LanguageController extends GetxController {
+  static LanguageController get to => Get.find<LanguageController>();
+
   static const key = 'languageCode';
+  static const Locale english = Locale('en');
+  static const Locale urdu = Locale('ur');
+
   final storage = GetStorage();
 
-  final Rx<AppLanguage> current = AppLanguages.fallback.obs;
+  final Rx<Locale> locale = english.obs;
 
-  Locale get locale => current.value.locale;
+  bool get isUrdu => locale.value.languageCode == 'ur';
 
   @override
   void onInit() {
     super.onInit();
-    current.value = AppLanguages.fromCode(storage.read<String>(key));
+    final saved = storage.read<String>(key);
+    locale.value = saved == 'ur' ? urdu : english;
   }
 
-  /// Switches the whole app to [language] right away (no restart) and
-  /// remembers it for the next launch.
-  Future<void> changeLanguage(AppLanguage language) async {
-    if (language.languageCode == current.value.languageCode) return;
-    current.value = language; // first update state, then rebuild the app
-    await storage.write(key, language.languageCode);
-    Get.updateLocale(language.locale);
+  /// [code] = 'en' ya 'ur'. Language badalte hi poori app foran update hoti hai.
+  Future<void> changeLanguage(String code) async {
+    final next = code == 'ur' ? urdu : english;
+    if (next.languageCode == locale.value.languageCode) return;
+    locale.value = next;
+    await storage.write(key, next.languageCode);
+    Get.updateLocale(next);
+    Get.forceAppUpdate(); // ThemeController ki tarah: poori app rebuild
   }
 }

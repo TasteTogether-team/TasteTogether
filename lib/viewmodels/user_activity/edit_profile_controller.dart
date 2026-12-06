@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tastetogether/models/auth/auth_models.dart';
 import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// ViewModel of the Edit Profile screen.
 /// Fields UserViewModel.currentUser se bharte hain, Save par PATCH /users/me.
@@ -65,13 +66,13 @@ class EditProfileController extends GetxController {
   }
 
   String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Full name is required';
+    if (value == null || value.trim().isEmpty) return l10n.fullNameRequired;
     return null;
   }
 
   String? validateUsername(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Username is required';
-    if (value.contains(' ')) return 'Username cannot contain spaces';
+    if (value == null || value.trim().isEmpty) return l10n.usernameRequiredShort;
+    if (value.contains(' ')) return l10n.usernameNoSpaces;
     return null;
   }
 

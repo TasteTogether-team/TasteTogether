@@ -8,6 +8,7 @@ import 'package:tastetogether/models/main_application/dishesapimodels/trending_d
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api_services/dish_service.dart';
 import 'package:tastetogether/viewmodels/shared/saved_state_store.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class DishViewModel extends GetxController {
   final DishService _dishService = DishService();
@@ -331,7 +332,7 @@ class DishViewModel extends GetxController {
       errorState.value = error.message;
     } else {
       errorState.value =
-          'Something went wrong. Please try again.';
+          l10n.somethingWentWrong;
     }
   }
 }

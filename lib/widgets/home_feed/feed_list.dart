@@ -18,6 +18,7 @@ import 'package:tastetogether/utils/helpers.dart';
 import '../common/action_sheet.dart';
 import '../common/confirm_sheet.dart';
 import 'post_card.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class FeedList extends StatelessWidget {
   const FeedList({
@@ -66,8 +67,8 @@ class FeedList extends StatelessWidget {
       onRefresh();
     } catch (e) {
       AppSnack.error(
-        e is ApiException ? e.message : 'Could not delete your review.',
-        title: 'Oops',
+        e is ApiException ? e.message : l10n.couldNotDeleteReview,
+        title: l10n.oops,
       );
     }
   }
@@ -87,23 +88,23 @@ class FeedList extends StatelessWidget {
       if ((post.dishId ?? '').isNotEmpty)
         SheetAction(
           icon: saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-          label: saved ? 'Unsave dish' : 'Save dish',
+          label: saved ? l10n.unsaveDish : l10n.saveDish,
           onTap: () => onSave(post.id),
         ),
       SheetAction(
         icon: Icons.person_outline_rounded,
-        label: 'View ${post.username}',
+        label: l10n.viewUser(post.username),
         onTap: () => openProfile(post),
       ),
       if (isMine(post))
         SheetAction(
           icon: Icons.delete_outline_rounded,
-          label: 'Delete review',
+          label: l10n.deleteReview,
           destructive: true,
           onTap: () => ConfirmSheet.show(
-            title: 'Delete review?',
-            message: 'This will permanently delete your review.',
-            confirmLabel: 'Delete',
+            title: l10n.deleteReviewQuestion,
+            message: l10n.deleteReviewBody,
+            confirmLabel: l10n.delete,
             onConfirm: () => deleteReview(post),
           ),
         ),

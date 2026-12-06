@@ -5,13 +5,13 @@ import 'package:tastetogether/viewmodels/authentication/auth_viewmodel.dart';
 import 'package:tastetogether/views/authentication/forgetpasswordscreen.dart';
 import 'package:tastetogether/views/authentication/signupscreen.dart';
 import 'package:tastetogether/theme/appcolors.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/widgets/auth/auth_footer_link.dart';
 import 'package:tastetogether/widgets/auth/auth_page_layout.dart';
 import 'package:tastetogether/widgets/common/app_logo.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
 import 'package:tastetogether/widgets/common/custom_text_field.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Screen 2 of 4 - "02 · Login".
 class LoginScreen extends StatelessWidget {
@@ -29,19 +29,19 @@ class LoginScreen extends StatelessWidget {
         const AppLogo(),
         SizedBox(height: 24.h),
         Text(
-          'Welcome back',
-          style: GoogleFonts.dmSans(
+          l10n.welcomeBack,
+          style: appFont(
             fontSize: 32.sp,
             height: 40 / 32,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.64.sp,
+            letterSpacing: tracking(-0.64.sp),
             color: AppColors.textPrimary,
           ),
         ),
         SizedBox(height: 8.h),
         Text(
-          'Log in to see what your friends are eating.',
-          style: GoogleFonts.dmSans(
+          l10n.loginSubtitle,
+          style: appFont(
             fontSize: 15.sp,
             height: 1.5,
             fontWeight: FontWeight.w400,
@@ -56,8 +56,8 @@ class LoginScreen extends StatelessWidget {
           child: Column(
             children: [
               CustomTextField(
-                label: 'Email',
-                hint: 'you@email.com',
+                label: l10n.email,
+                hint: l10n.emailHint,
                 prefixIcon: Icons.mail_outline,
                 controller: controller.loginEmailController,
                 validator: controller.validateEmail,
@@ -66,8 +66,8 @@ class LoginScreen extends StatelessWidget {
               ),
               SizedBox(height: 16.h),
               CustomTextField(
-                label: 'Password',
-                hint: 'Your password',
+                label: l10n.password,
+                hint: l10n.passwordHint,
                 prefixIcon: Icons.lock_outline,
                 controller: controller.loginPasswordController,
                 validator: controller.validateLoginPassword,
@@ -82,7 +82,7 @@ class LoginScreen extends StatelessWidget {
 
         SizedBox(height: 10.h),
         Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerEnd,
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -91,8 +91,8 @@ class LoginScreen extends StatelessWidget {
                 height: 44.h,
                 child: Center(
                   child: Text(
-                    'Forgot password?',
-                    style: GoogleFonts.dmSans(
+                    l10n.forgotPassword,
+                    style: appFont(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w500,
                       color: AppColors.primaryDeep,
@@ -107,7 +107,7 @@ class LoginScreen extends StatelessWidget {
         // Obx rebuilds only this button when isLoading changes.
         Obx(
           () => CustomButton(
-            text: 'Log in',
+            text: l10n.logIn,
             isLoading: controller.isLoading.value,
             onPressed: controller.login,
           ),
@@ -115,8 +115,8 @@ class LoginScreen extends StatelessWidget {
 
         const Spacer(),
         AuthFooterLink(
-          question: 'New to TasteTogether?',
-          linkText: 'Sign up',
+          question: l10n.newToApp,
+          linkText: l10n.signUp,
           // Replaces the login screen so the Back button does not return to Login.
           onTap: () => Get.off(() => SignupScreen()),
         ),

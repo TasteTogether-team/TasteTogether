@@ -8,6 +8,7 @@ import 'package:tastetogether/services/api/api_endpoints.dart';
 import 'package:tastetogether/services/api/api_exception.dart';
 import 'package:tastetogether/services/api/api_headers.dart';
 import 'package:tastetogether/services/api/token_storage.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class ApiClient {
   static const Duration requestTimeout = Duration(seconds: 30);
@@ -105,12 +106,12 @@ class ApiClient {
       return handleResponse(response, auth: auth);
     } on TimeoutException {
       throw ApiException(
-        'Server response time out. Please try again.',
+        l10n.serverTimeout,
         isNetworkError: true,
       );
     } on http.ClientException {
       throw ApiException(
-        'Internet connection error. Please check your connection.',
+        l10n.noInternet,
         isNetworkError: true,
       );
     }
@@ -165,21 +166,21 @@ class ApiClient {
 
     switch (statusCode) {
       case 400:
-        return 'Invalid request. Please check your input.';
+        return l10n.errorBadRequest;
       case 401:
-        return 'Unauthorized. Please login again.';
+        return l10n.errorUnauthorized;
       case 403:
-        return 'You do not have permission to perform this action.';
+        return l10n.errorForbidden;
       case 404:
-        return 'Requested resource not found.';
+        return l10n.errorNotFound;
       case 422:
-        return 'Validation failed. Please check your input.';
+        return l10n.errorValidation;
       case 500:
       case 502:
       case 503:
-        return 'Server error. Please try again later.';
+        return l10n.errorServer;
       default:
-        return 'Something went wrong. Please try again.';
+        return l10n.somethingWentWrong;
     }
   }
 

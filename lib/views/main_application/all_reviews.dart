@@ -8,6 +8,7 @@ import 'package:tastetogether/viewmodels/main_application/dish_viewmodel.dart';
 import 'package:tastetogether/viewmodels/main_application/resturant_viewmodel.dart';
 import 'package:tastetogether/widgets/common/app_back_button.dart';
 import 'package:tastetogether/widgets/reviews/review_card.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// "See all N reviews" (Restaurant details aur Dish details dono se).
 ///
@@ -98,11 +99,11 @@ class AllReviews extends StatelessWidget {
         centerTitle: false,
         leading: const AppBackButton(),
         title: Text(
-          'Reviews',
+          l10n.reviews,
           style: TextStyle(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.2,
+            letterSpacing: tracking(-0.2),
           ),
         ),
       ),
@@ -130,7 +131,7 @@ class AllReviews extends StatelessWidget {
                 return Padding(
                   padding: EdgeInsets.only(bottom: 12.h),
                   child: Text(
-                    '$title · ${totalCount ?? reviews.length} reviews',
+                    '$title · ${reviewsText(totalCount ?? reviews.length)}',
                     style: TextStyle(
                       fontSize: 14.sp,
                       color: AppColors.textMuted,

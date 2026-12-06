@@ -1,8 +1,8 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 /// Label + rounded input with an optional left icon, as in the design.
 /// Set isPassword: true to get the eye icon that shows / hides the text.
@@ -63,7 +63,7 @@ class CustomTextFieldState extends State<CustomTextField> {
       children: [
         Text(
           widget.label,
-          style: GoogleFonts.dmSans(
+          style: appFont(
             fontSize: 14.sp,
             fontWeight: FontWeight.w500,
             color: AppColors.textPrimary,
@@ -87,22 +87,22 @@ class CustomTextFieldState extends State<CustomTextField> {
           cursorColor: AppColors.primary,
           // The Bio text is slightly smaller (15 / 22) in the design.
           style: isMultiline
-              ? GoogleFonts.dmSans(
+              ? appFont(
                   fontSize: 16.sp,
                   color: AppColors.textPrimary,
                 ).copyWith(fontSize: 15.sp, height: 22 / 15)
-              : GoogleFonts.dmSans(
+              : appFont(
                   fontSize: 16.sp,
                   color: AppColors.textPrimary,
                 ),
           decoration: InputDecoration(
             hintText: widget.hint,
             hintStyle: isMultiline
-                ? GoogleFonts.dmSans(
+                ? appFont(
                     fontSize: 16.sp,
                     color: AppColors.textMuted,
                   ).copyWith(fontSize: 15.sp)
-                : GoogleFonts.dmSans(
+                : appFont(
                     fontSize: 16.sp,
                     color: AppColors.textMuted,
                   ),
@@ -120,7 +120,7 @@ class CustomTextFieldState extends State<CustomTextField> {
             // Icon: 16 left padding, 20 icon, 12 gap (like the design)
             prefixIcon: hasIcon
                 ? Padding(
-                    padding: EdgeInsets.only(left: 16.w, right: 12.w),
+                    padding: EdgeInsetsDirectional.only(start: 16.w, end: 12.w),
                     child: Icon(
                       widget.prefixIcon,
                       size: 20.sp,
@@ -141,7 +141,7 @@ class CustomTextFieldState extends State<CustomTextField> {
                     ),
                   )
                 : null,
-            errorStyle: GoogleFonts.dmSans(
+            errorStyle: appFont(
               fontSize: 12.sp,
               color: AppColors.primaryDeep,
             ),

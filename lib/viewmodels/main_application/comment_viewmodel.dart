@@ -10,6 +10,7 @@ import 'package:tastetogether/services/api_services/comment_service.dart';
 import 'package:tastetogether/services/fcm/fcm_sender.dart';
 import 'package:tastetogether/viewmodels/main_application/homefeed_tabbar_viewmodel.dart';
 import 'package:tastetogether/viewmodels/user_activity/user_viewmodel.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class CommentsViewModel extends GetxController {
   CommentsViewModel({required this.reviewId, this.initialCount = 0});
@@ -87,7 +88,7 @@ class CommentsViewModel extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
     } finally {
       isLoading.value = false;
     }
@@ -113,7 +114,7 @@ class CommentsViewModel extends GetxController {
       errorMessage.value = e.message;
       return null;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       return null;
     } finally {
       isAddingComment.value = false;
@@ -142,7 +143,7 @@ class CommentsViewModel extends GetxController {
       errorMessage.value = e.message;
       return null;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       return null;
     } finally {
       isAddingComment.value = false;
@@ -166,7 +167,7 @@ class CommentsViewModel extends GetxController {
       errorMessage.value = e.message;
       return null;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       return null;
     } finally {
       isUpdatingLike.value = false;
@@ -190,7 +191,7 @@ class CommentsViewModel extends GetxController {
       errorMessage.value = e.message;
       return null;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       return null;
     } finally {
       isUpdatingLike.value = false;
@@ -214,7 +215,7 @@ class CommentsViewModel extends GetxController {
       errorMessage.value = e.message;
       return false;
     } catch (e) {
-      errorMessage.value = 'Something went wrong. Please try again.';
+      errorMessage.value = l10n.somethingWentWrong;
       return false;
     } finally {
       isDeletingComment.value = false;
@@ -231,7 +232,7 @@ class CommentsViewModel extends GetxController {
   void _showError(String fallback) {
     AppSnack.error(
       errorMessage.value.isEmpty ? fallback : errorMessage.value,
-      title: 'Oops',
+      title: l10n.oops,
     );
   }
 
@@ -261,7 +262,7 @@ class CommentsViewModel extends GetxController {
           );
 
     if (response == null) {
-      _showError('Could not post your comment.');
+      _showError(l10n.couldNotPostComment);
       return;
     }
     // push: review ke malik ko, reply ho to parent comment ke author ko bhi
@@ -276,7 +277,7 @@ class CommentsViewModel extends GetxController {
     final response = c.isLiked
         ? await unlikeComment(reviewId: reviewId, commentId: c.id)
         : await likeComment(reviewId: reviewId, commentId: c.id);
-    if (response == null) _showError('Could not update your like.');
+    if (response == null) _showError(l10n.couldNotUpdateLike);
   }
 
   /// Apna comment / reply delete (long press ke sheet se)
@@ -284,7 +285,7 @@ class CommentsViewModel extends GetxController {
     if (isDeletingComment.value) return;
     final ok = await deleteComment(reviewId: reviewId, commentId: c.id);
     if (!ok) {
-      _showError('Could not delete your comment.');
+      _showError(l10n.couldNotDeleteComment);
       return;
     }
     if (replyingTo.value?.id == c.id) replyingTo.value = null;

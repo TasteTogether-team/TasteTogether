@@ -7,16 +7,16 @@ import 'package:tastetogether/viewmodels/user_activity/setting_ui_viewmodel.dart
 import 'package:tastetogether/views/user_activity/notification_preferences.dart';
 import 'package:tastetogether/views/user_activity/edit_profile_screen.dart';
 import 'package:tastetogether/views/user_activity/help_support_screen.dart';
-import 'package:tastetogether/views/user_activity/language_screen.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:tastetogether/widgets/common/action_sheet.dart';
 import 'package:tastetogether/widgets/common/custom_button.dart';
 import 'package:tastetogether/widgets/common/preference_tile.dart';
 import 'package:tastetogether/widgets/common/user_avatar.dart';
 import 'package:tastetogether/widgets/components/app_card.dart';
 import 'package:tastetogether/widgets/components/app_page_layout.dart';
 import 'package:tastetogether/widgets/components/section_label.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -25,34 +25,51 @@ class SettingsScreen extends StatelessWidget {
 
   Widget divider() => Divider(height: 1, thickness: 1, color: AppColors.border);
 
+  /// Language chunne ki bottom sheet (existing ActionSheet). Chuni hui language par tick.
+  void openLanguageSheet() {
+    final language = Get.find<LanguageController>();
+    ActionSheet.show([
+      SheetAction(
+        icon: language.isUrdu ? Icons.language : Icons.check_rounded,
+        label: 'English',
+        onTap: () => language.changeLanguage('en'),
+      ),
+      SheetAction(
+        icon: language.isUrdu ? Icons.check_rounded : Icons.language,
+        label: 'اردو',
+        onTap: () => language.changeLanguage('ur'),
+      ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppPageLayout(
-      title: 'Settings',
+      title: l10n.settings,
       children: [
         SizedBox(height: 8.h),
         buildProfileCard(),
         SizedBox(height: 20.h),
 
-        const SectionLabel('Account'),
+        SectionLabel(l10n.account),
         AppCard(
           child: Column(
             children: [
               SettingsRow(
                 icon: Icons.person_outline,
-                title: 'Edit profile',
+                title: l10n.editProfileRow,
                 onTap: () => Get.to(() => EditProfileScreen()),
               ),
               divider(),
               SettingsRow(
                 icon: Icons.notifications_none,
-                title: 'Notification preferences',
+                title: l10n.notificationPreferences,
                 onTap: () => Get.to(() => NotificationPreferencesScreen()),
               ),
               divider(),
               SettingsRow(
                 icon: Icons.shield_outlined,
-                title: 'Privacy settings',
+                title: l10n.privacySettings,
                 // TODO: this screen is not part of this task. Add its route later.
                 onTap: null,
               ),
@@ -65,40 +82,41 @@ class SettingsScreen extends StatelessWidget {
                   icon: isDark
                       ? Icons.dark_mode_outlined
                       : Icons.light_mode_outlined,
-                  title: 'Dark mode',
+                  title: l10n.darkMode,
                   onTap: theme.toggleTheme,
                   trailing: PreferenceSwitch(value: isDark),
                 );
               }),
               divider(),
-              // App language (state LanguageController mein, GetStorage mein save)
-              Obx(
-                    () => SettingsRow(
+              // Language (English / Urdu). State LanguageController mein, GetStorage mein save
+              Obx(() {
+                final language = Get.find<LanguageController>();
+                return SettingsRow(
                   icon: Icons.language,
-                  title: 'language_title'.tr,
-                  trailingText:
-                  Get.find<LanguageController>().current.value.nativeName,
-                  onTap: () => Get.to(() => const LanguageScreen()),
-                ),
-              ),
+                  title: l10n.language,
+                  // Language ke naam hamesha apni zubaan mein dikhte hain (translate nahi hote)
+                  trailingText: language.isUrdu ? 'اردو' : 'English',
+                  onTap: openLanguageSheet,
+                );
+              }),
             ],
           ),
         ),
         SizedBox(height: 16.h),
 
-        const SectionLabel('Support'),
+        SectionLabel(l10n.support),
         AppCard(
           child: Column(
             children: [
               SettingsRow(
                 icon: Icons.help_outline,
-                title: 'Help and support',
+                title: l10n.helpAndSupport,
                 onTap: () => Get.to(() => HelpSupportScreen()),
               ),
               divider(),
               SettingsRow(
                 icon: Icons.info_outline,
-                title: 'About TasteTogether',
+                title: l10n.aboutApp,
                 trailingText: SettingsController.appVersion,
                 // TODO: no "About" screen exists in this task.
                 onTap: null,
@@ -110,7 +128,7 @@ class SettingsScreen extends StatelessWidget {
         SizedBox(height: 24.h),
         const Spacer(),
         CustomButton(
-          text: 'Log out',
+          text: l10n.logOut,
           icon: Icons.logout,
           isOutlined: true,
           onPressed: controller.logout,
@@ -143,18 +161,18 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     child: initials.isEmpty
                         ? Icon(
-                      Icons.person_outline,
-                      size: 26.sp,
-                      color: AppColors.surface,
-                    )
+                            Icons.person_outline,
+                            size: 26.sp,
+                            color: AppColors.surface,
+                          )
                         : Text(
-                      initials,
-                      style: GoogleFonts.dmSans(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.surface,
-                      ),
-                    ),
+                            initials,
+                            style: appFont(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.surface,
+                            ),
+                          ),
                   ),
                   SizedBox(width: 14.w),
                   Expanded(
@@ -163,8 +181,8 @@ class SettingsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          name.isEmpty ? 'Your profile' : name,
-                          style: GoogleFonts.dmSans(
+                          name.isEmpty ? l10n.yourProfile : name,
+                          style: appFont(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w500,
                             color: AppColors.textPrimary,
@@ -176,7 +194,7 @@ class SettingsScreen extends StatelessWidget {
                             controller.userEmail.value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.dmSans(
+                            style: appFont(
                               fontSize: 13.sp,
                               color: AppColors.textMuted,
                             ),
@@ -243,7 +261,7 @@ class SettingsRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.dmSans(
+                  style: appFont(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w500,
                     color: AppColors.textPrimary,
@@ -253,7 +271,7 @@ class SettingsRow extends StatelessWidget {
               if (trailingText != null) ...[
                 Text(
                   trailingText!,
-                  style: GoogleFonts.dmSans(
+                  style: appFont(
                     fontSize: 13.sp,
                     color: AppColors.textMuted,
                   ),

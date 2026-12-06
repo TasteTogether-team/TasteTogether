@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:tastetogether/models/user_activity/userapimodel/user_reviews_model.dart';
 import 'package:tastetogether/theme/appcolors.dart';
+import 'package:tastetogether/l10n/l10n_helpers.dart';
 
 class ReviewsSection extends StatelessWidget {
   const ReviewsSection({
@@ -119,8 +120,8 @@ class ReviewThumb extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => ColoredBox(color: color),
               ),
-            Positioned(
-              left: 6.w,
+            PositionedDirectional(
+              start: 6.w,
               bottom: 6.h,
               child: Container(
                 constraints: BoxConstraints(minHeight: 22.h),
@@ -139,7 +140,7 @@ class ReviewThumb extends StatelessWidget {
                       color: AppColors.primary,
                     ),
                     Text(
-                      review.rating.toStringAsFixed(1),
+                      lnum(review.rating.toStringAsFixed(1)),
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,
